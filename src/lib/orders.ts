@@ -10,6 +10,7 @@ import { skuKey, skuPrice } from '@/modules/catalog/sku-price';
 import { calculateTotals, formatPaise, generateOrderNumber } from '@/lib/money';
 import { recordAllocations, releaseOrderStock, reserveStock } from '@/lib/inventory';
 import { MAX_QUANTITY_PER_SKU } from '@/lib/cart';
+import { BUSY, withCheckoutSlot } from '@/lib/checkout-gate';
 import { checkServiceability } from '@/modules/shipping/shiprocket';
 import { COD_MAX_PAISE } from '@/modules/shipping/cod-policy';
 import { quoteBag } from '@/modules/offers/store';
@@ -100,7 +101,7 @@ export type CheckoutInput = z.infer<typeof checkoutSchema>;
 
 export type CreateOrderResult =
   | { ok: true; orderNumber: string; orderId: string; totalPaise: number }
-  | { ok: false; error: string; code?: 'price_changed' | 'phone_unverified' };
+  | { ok: false; error: string; code?: 'price_changed' | 'phone_unverified' | 'busy' };
 
 /**
  * Was this the idempotency index rejecting a duplicate?
@@ -196,7 +197,19 @@ async function sellableProductIds(ids: string[]): Promise<Set<string>> {
   return new Set(rows.map((r) => r.id));
 }
 
+/** The message a turned-away checkout carries; the checkout page replaces it with its own waiting line. */
+export const BUSY_MESSAGE = 'Lots of people are checking out right now. Please try again in a few seconds.';
+
+/**
+ * Places an order, if this server has a checkout slot free (lib/checkout-gate.ts).
+ * A `busy` answer means nothing was read or written, so the page may simply retry.
+ */
 export async function createOrder(input: CheckoutInput, userId?: string | null): Promise<CreateOrderResult> {
+  const result = await withCheckoutSlot(() => placeOrderNow(input, userId));
+  return result === BUSY ? { ok: false, code: 'busy', error: BUSY_MESSAGE } : result;
+}
+
+async function placeOrderNow(input: CheckoutInput, userId?: string | null): Promise<CreateOrderResult> {
   // Sample inventory is never sold as real stock (lib/catalogue-mode.ts).
   if (sampleOrdersBlocked()) return { ok: false, error: SAMPLE_ORDER_MESSAGE };
   const parsed = checkoutSchema.safeParse(input);

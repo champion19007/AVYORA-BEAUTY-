@@ -1,128 +1,61 @@
-# Scaling to 50,000 concurrent visitors
+# Scaling: from a free demo to a 50,000-person sale
 
-## Where things stand
+Written December 2026, after Vercel's free plan paused the site for running out
+of CPU time. Prices are from render.com/pricing, render.com/docs/scaling and
+neon.com/docs/introduction/plans as of that date; check them before buying.
 
-The storefront itself is now in good shape for that load. Everything below is
-what changed, followed by an honest account of what still blocks a real launch.
+## Where the site stands
 
-### Done
+| Ready now | Why it matters under load |
+| --- | --- |
+| Shop pages are built ahead of time and cached | Browsers mostly fetch ready-made pages; servers do little per visitor |
+| Stock is reserved inside the order's own database transaction | No overselling, proven with 60 buyers racing for 10 units (`docs/stress-testing.md`) |
+| One idempotency key per checkout, signed payment webhooks | No double orders or double charges when people retry or Cashfree resends |
+| Database reached through Neon's connection pooler (`prepare: false`) | Many server copies can share one database without running out of connections |
+| Rate limits stored in Postgres | Limits hold across server copies, not per copy |
+| **Checkout waiting room** (`src/lib/checkout-gate.ts`) | Each server copy runs at most `CHECKOUT_CONCURRENCY` checkouts (default 10) at once; the rest are told "busy" before anything is written, and the checkout page retries by itself with growing, randomised gaps, showing "keeping your place" |
+| Host-neutral (`src/lib/hosting.ts`, `render.yaml`) | Runs on Render or Vercel; moving again is configuration, not code |
 
-**Every storefront page is prerendered to static HTML.** After adding
-`generateStaticParams`, the build reports all 27 product pages plus the home,
-collections, routine finder and track-order routes as static. Static HTML is
-served from Vercel's CDN edge, so 50,000 concurrent readers are absorbed by the
-CDN and never reach an application server. This is the single most important
-factor and it is in place.
+## What limits capacity, in order
 
-**Catalogue lookups are indexed.** `src/lib/catalogue.ts` builds id, slug,
-category and concern indexes once per process. Previously every lookup was a
-linear `PRODUCTS.find(...)` repeated per request and per render.
+1. **The database.** Every checkout takes the stock rows it buys, briefly, so
+   that two buyers cannot take the last unit. Buyers of the *same* product
+   therefore queue on that product's row: roughly tens of orders a second per
+   product, however many servers there are. A bigger database shortens each
+   turn; it does not remove the queue. The waiting room keeps that queue
+   orderly instead of letting it time out.
+2. **Server copies.** One copy served about 160 requests a second in the
+   September load test. 50,000 people browsing produce thousands a second, so
+   the pages must come from a cache (they do) and checkout needs several copies.
+3. **The free plans.** Render's free plan is one small copy (0.1 CPU) that
+   sleeps when idle; Neon's free plan is its smallest database. Fine for a demo
+   and early customers, not for a sale.
 
-**Static work hoisted out of render.** The header rebuilt a concern `Set` and
-scanned the product array on every single render. Both are now module-level
-constants.
+## The cheap path, step by step
 
-**The mutable singleton is gone.** `ProductService` held a mutable copy of the
-catalogue and exposed `updateProductPrice`. On serverless that is actively
-harmful: each instance keeps its own copy, so an edit applies only to the
-instance that served the request, is invisible to every other instance, and
-vanishes when that instance recycles. Under load, different customers would see
-different prices for the same product. Reads are now pure functions; the write
-path is disabled pending a database.
+| Stage | Traffic | Setup | Rough monthly cost |
+| --- | --- | --- | --- |
+| **Demo** (now) | a few people at once | Render free + Neon free | $0 |
+| **Launch** | a few hundred at once | One always-on Render instance (no sleeping), Neon Launch plan | small: one instance plus Neon compute at $0.106 per compute-hour, no minimum |
+| **Sale day** | thousands at once, 50,000 visitors | Render **Pro** workspace ($25/month) for autoscaling: one copy normally, scaling out during the sale. Neon autoscaling up to 4 compute units for those hours. A domain (needed anyway) behind Cloudflare's free plan, so cached pages and images are served from Cloudflare | $25 + instances, plus a few dollars of database for the sale hours |
 
-**Admin charts are deterministic.** They used `Math.random()`, so the chart
-changed on every render and disagreed between server and client — a hydration
-mismatch producing numbers nobody could act on. Now seeded from the SKU id.
+Extra server copies bill only for the hours they run: a sale that runs ten
+copies for four hours costs a fraction of ten copies for a month. Neon's
+example: 1 compute unit for 10 hours costs $1.06.
 
-**Delivery tuning.** AVIF/WebP output, a 30-day optimised-image cache so the
-image optimiser is not re-invoked per viewer, long-lived cache headers on brand
-assets, `optimizePackageImports` for `lucide-react` / `recharts` / `date-fns`,
-and baseline security headers.
+**Apply for credits first.** Render for Startups offers up to $100K in credits
+(render.com/startups); Neon and Cloudflare run similar programmes. For a funded
+or incubated company these cover the sale-day setup.
 
-## What still blocks a real launch
+## Before a real sale
 
-Serving 50,000 readers and *transacting* with 50,000 customers are different
-problems. The site currently does the first, not the second.
-
-### 1. Admin authentication — resolved
-
-Admin login is now verified server-side and enforced by middleware.
-
-- Credentials live in `ADMIN_USERNAME`, `ADMIN_PASSWORD_HASH` and
-  `SESSION_SECRET`, never in the bundle. The password is stored as a PBKDF2
-  hash (210k iterations, SHA-256, per-password salt) and compared in constant
-  time.
-- A successful login issues an HMAC-signed, httpOnly, SameSite=Lax session
-  cookie with an eight-hour expiry. Page scripts cannot read or forge it.
-- `src/middleware.ts` verifies that signature before `/admin` renders, so the
-  old localStorage bypass grants nothing.
-- Missing configuration **fails closed**: an unconfigured deployment refuses
-  every admin login rather than accepting any.
-
-Generate credentials with:
-
-```bash
-node scripts/hash-password.mjs 'your-admin-password'
-```
-
-then set the three variables in Vercel under Project Settings → Environment
-Variables. Nothing works until you do, which is the intended behaviour.
-
-Note the hash is colon-delimited, not `$`-delimited: `$` is a variable
-expansion sigil in `.env` files, and a `$`-delimited hash is silently mangled
-on load, producing a failure that looks exactly like a wrong password.
-
-### 2. There is no backend
-
-- The cart lives in `localStorage`. It does not survive a device change and the
-  server never sees it.
-- There is no checkout, no payment integration, no order persistence.
-- There is no inventory, so nothing prevents overselling.
-- `track-order` has no orders to track.
-
-Static pages scale effortlessly precisely because nothing is written. The
-moment real carts, orders and stock exist, the bottleneck moves to that
-datastore, and this document's conclusions will need revisiting.
-
-### 3. Product imagery points at `picsum.photos`
-
-Every product photo is fetched from a random-image service. During local
-testing this rate-limited and returned 504s, and the hung upstream requests
-saturated Next's image optimiser badly enough to stall the dev server.
-
-At 50,000 concurrent visitors this fails outright. Real photography served from
-the project's own storage or CDN is required — this is a launch blocker, not a
-placeholder nicety.
-
-### 4. Mock data is compiled into the bundle
-
-`src/data/mock-data.ts` is imported directly by client components, so the whole
-catalogue ships to the browser. Fine at 27 SKUs; it will not stay fine. Moving
-the catalogue behind a data source keeps client payloads flat as the range
-grows.
-
-## Suggested order of work
-
-1. ~~Server-side auth for `/admin`~~ — done; set the env vars in Vercel
-2. Real product photography on owned storage (launch blocker)
-3. Database for catalogue, cart and orders
-4. Checkout and payments
-5. Inventory and overselling protection
-6. Load testing against the real checkout path
-
-## Testing notes
-
-`reserveStock` is covered by integration tests
-(`src/lib/__tests__/inventory.integration.test.ts`) running against PGlite —
-Postgres compiled to WebAssembly, so the SQL semantics are real without needing
-a container. A mocked database would have tested the mock rather than the
-conditional UPDATE the whole design rests on.
-
-Those tests were themselves verified by removing the `quantity >= n` guard:
-four of them fail, including the one asserting that twenty attempts against ten
-units grant exactly ten.
-
-What they do **not** cover is genuine parallelism. PGlite serialises through a
-single connection, so a naive read-then-write implementation could still pass.
-Exercising that needs a real multi-connection Postgres — worth adding to CI as
-a service container before launch.
+1. Raise `CHECKOUT_CONCURRENCY` to match the database: about the connection
+   pool size per copy (`DATABASE_POOL_MAX`) times two.
+2. Turn on Render autoscaling (Pro workspace) with a minimum of 2 copies, so
+   a copy restarting never leaves the shop with none.
+3. Move the Neon database to the Launch plan and set autoscaling to 1–4 units.
+4. Put the domain behind Cloudflare (free plan), proxied.
+5. Run the load test (`docs/stress-testing.md`) against a scratch copy at the
+   expected peak, including checkout. Do not guess: measure.
+6. Watch it live: Render metrics (CPU, instance count, response codes) and
+   Sentry for errors.

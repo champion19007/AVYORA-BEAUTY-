@@ -17,6 +17,13 @@ describe('trusted client address', () => {
     expect(trustedClientIp(h({ 'x-forwarded-for': '2001:DB8::1' }), 'vercel')).toBe('2001:db8::1');
   });
 
+  it("on Render, uses the edge's true-client-ip and never the spoofable first forwarded entry", () => {
+    expect(proxyMode({ RENDER: 'true' })).toBe('render');
+    const spoofed = h({ 'x-forwarded-for': '6.6.6.6, 203.0.113.7', 'true-client-ip': '203.0.113.7' });
+    expect(trustedClientIp(spoofed, 'render')).toBe('203.0.113.7');
+    expect(trustedClientIp(h({ 'x-forwarded-for': '203.0.113.7' }), 'render')).toBeNull();
+  });
+
   it('ignores forwarded headers when no proxy is trusted (they are client-controlled)', () => {
     expect(trustedClientIp(h({ 'x-forwarded-for': '203.0.113.7' }), 'none')).toBeNull();
   });

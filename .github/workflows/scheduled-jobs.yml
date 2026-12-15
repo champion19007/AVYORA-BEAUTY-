@@ -1,0 +1,44 @@
+# The daily jobs vercel.json used to schedule, for hosts without cron (Render's free plan).
+#
+# Needs two repository secrets (Settings → Secrets and variables → Actions):
+#   SITE_URL     the live address, e.g. https://avyora-beauty.onrender.com
+#   CRON_SECRET  the same value as the site's CRON_SECRET (Render generates it)
+# Without them the job reports that it is not configured and stops.
+name: Scheduled jobs
+
+on:
+  schedule:
+    # 03:15 and 03:45 UTC, the times vercel.json used.
+    - cron: '15 3 * * *'
+    - cron: '45 3 * * *'
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Call the site
+        env:
+          SITE_URL: ${{ secrets.SITE_URL }}
+          CRON_SECRET: ${{ secrets.CRON_SECRET }}
+          SCHEDULE: ${{ github.event.schedule }}
+        run: |
+          if [ -z "$SITE_URL" ] || [ -z "$CRON_SECRET" ]; then
+            echo "::warning::SITE_URL or CRON_SECRET is not set; nothing to run."
+            exit 0
+          fi
+          # A manual run does both; a scheduled run does the one its time belongs to.
+          case "$SCHEDULE" in
+            '15 3 * * *') paths="sweep" ;;
+            '45 3 * * *') paths="events" ;;
+            *) paths="sweep events" ;;
+          esac
+          for p in $paths; do
+            # A sleeping free instance takes about a minute to wake: allow for it and retry once.
+            curl --fail-with-body --silent --show-error --max-time 150 --retry 1 --retry-delay 20 \
+              -H "Authorization: Bearer $CRON_SECRET" "${SITE_URL%/}/api/cron/$p"
+            echo
+          done

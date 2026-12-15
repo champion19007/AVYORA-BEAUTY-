@@ -3,7 +3,8 @@ import { eq } from 'drizzle-orm';
 import { auth } from '@/auth';
 import { db, isDatabaseConfigured } from '@/db';
 import { orders } from '@/db/schema';
-import { createOrder, findByIdempotencyKey, type CheckoutInput } from '@/lib/orders';
+import { BUSY_MESSAGE, createOrder, findByIdempotencyKey, type CheckoutInput } from '@/lib/orders';
+import { checkoutFull } from '@/lib/checkout-gate';
 import { withIdempotency } from '@/infrastructure/idempotency/idempotency';
 import { applyPaymentSignalInTx } from '@/modules/payments/payment-service';
 import { scheduleReconciliation } from '@/modules/payments/jobs';
@@ -37,6 +38,11 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: 'Invalid request.' }, { status: 400 });
   const input = body.json as CheckoutInput;
 
+  // Turned away before the attempt is counted, so the page's automatic retries cost the buyer nothing.
+  if (checkoutFull()) {
+    return NextResponse.json({ error: BUSY_MESSAGE, code: 'busy' }, { status: 503, headers: { 'Retry-After': '3' } });
+  }
+
   const session = await auth().catch(() => null);
   const limited = await limit([
     {
@@ -61,7 +67,9 @@ export async function POST(request: Request) {
   if (!created.ok) {
     return NextResponse.json(
       { error: created.error, code: created.code },
-      { status: created.code === 'price_changed' ? 409 : 400 }
+      created.code === 'busy'
+        ? { status: 503, headers: { 'Retry-After': '3' } }
+        : { status: created.code === 'price_changed' ? 409 : 400 }
     );
   }
 

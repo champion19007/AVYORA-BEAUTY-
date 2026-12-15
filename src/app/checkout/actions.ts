@@ -3,7 +3,8 @@
 import { headers } from 'next/headers';
 import { auth } from '@/auth';
 import { isDatabaseConfigured } from '@/db';
-import { createOrder, type CheckoutInput } from '@/lib/orders';
+import { BUSY_MESSAGE, createOrder, type CheckoutInput } from '@/lib/orders';
+import { checkoutFull } from '@/lib/checkout-gate';
 import { createOrderAccessToken } from '@/lib/order-access';
 import { limit, limitMessage } from '@/lib/rate-limit';
 import { trustedClientIp } from '@/lib/client-ip';
@@ -20,7 +21,7 @@ import { guestPhoneCheckRequired, normalisePhone, signPhoneProof } from '@/lib/c
  */
 export type PlaceOrderResult =
   | { ok: true; orderNumber: string; accessToken: string | null }
-  | { ok: false; error: string; code?: 'price_changed' | 'phone_unverified' };
+  | { ok: false; error: string; code?: 'price_changed' | 'phone_unverified' | 'busy' };
 
 export async function placeOrder(input: CheckoutInput): Promise<PlaceOrderResult> {
   // Server actions receive no Request object, so the address comes from the
@@ -31,6 +32,9 @@ export async function placeOrder(input: CheckoutInput): Promise<PlaceOrderResult
       error: 'Checkout is not available yet: this deployment has no database configured.',
     };
   }
+
+  // Turned away before the attempt is counted, so the page's automatic retries cost the buyer nothing.
+  if (checkoutFull()) return { ok: false, code: 'busy', error: BUSY_MESSAGE };
 
   const session = await auth().catch(() => null);
   const address = trustedClientIp(await headers());

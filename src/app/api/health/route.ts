@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { sql } from 'drizzle-orm';
 import { db, isDatabaseConfigured } from '@/db';
+import { deployedCommit } from '@/lib/hosting';
 
 /**
  * Liveness and readiness for uptime monitors.
@@ -53,7 +54,7 @@ export async function GET() {
   const body: HealthResponse = {
     status: database === 'down' ? 'degraded' : 'ok',
     database,
-    commit: process.env.VERCEL_GIT_COMMIT_SHA?.slice(0, 7) ?? null,
+    commit: deployedCommit(),
   };
   return NextResponse.json(body, {
     status: database === 'down' ? 503 : 200,

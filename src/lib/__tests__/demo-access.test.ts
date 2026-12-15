@@ -27,6 +27,17 @@ describe('demo access', () => {
     }
   });
 
+  it('is off on a Render deployment too', () => {
+    process.env.DEMO_IDENTIFIERS = 'owner@example.com';
+    process.env.RENDER = 'true';
+    try {
+      expect(demoModeEnabled()).toBe(false);
+      expect(isDemoIdentifier('owner@example.com')).toBe(false);
+    } finally {
+      delete process.env.RENDER;
+    }
+  });
+
   it('is off when the variable is unset', () => {
     delete process.env.DEMO_IDENTIFIERS;
 

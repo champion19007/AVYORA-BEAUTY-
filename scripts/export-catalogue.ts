@@ -52,5 +52,5 @@ async function main() {
 
 main().catch((err) => {
   console.error('catalogue: could not read products from the database.', err instanceof Error ? err.message : err);
-  process.exit(process.env.VERCEL ? 1 : 0);
+  process.exit(process.env.VERCEL || process.env.RENDER ? 1 : 0);
 });
