@@ -68,7 +68,10 @@ const nextConfig: NextConfig = {
       // Product photos uploaded in the admin, served from the storage bucket.
       ...(uploadsHost ? [{ protocol: 'https' as const, hostname: uploadsHost, port: '', pathname: '/**' }] : []),
     ],
-    formats: ['image/avif', 'image/webp'],
+    // WebP only. AVIF is a little smaller but many times slower to encode, and
+    // on a small server (Render's free plan: a tenth of a CPU, cache wiped on
+    // every sleep) each first view of an image waited seconds for it.
+    formats: ['image/webp'],
     // Optimised images are immutable once generated; cache them hard so the
     // optimiser is not re-invoked per viewer under load.
     minimumCacheTTL: 60 * 60 * 24 * 30,
