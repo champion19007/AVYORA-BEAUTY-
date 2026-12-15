@@ -23,12 +23,13 @@ export default async function CheckoutPage() {
   // Sample inventory cannot be ordered in production builds: say so before anyone types an address.
   if (sampleOrdersBlocked()) {
     return (
-      <main className="container mx-auto max-w-2xl py-24 text-center">
-        <h1 className="text-4xl font-medium tracking-tight">Orders are not open yet</h1>
-        <p className="mt-4 text-[15px] text-muted-foreground">
-          {SAMPLE_ORDER_MESSAGE} Your bag is kept on this device.
-        </p>
-        <Link href="/collections" className="mt-8 inline-block underline">
+      <main className="container mx-auto max-w-2xl px-4 py-16 text-center sm:py-24">
+        <h1 className="font-headline text-3xl font-bold tracking-tight sm:text-4xl">Orders are not open yet</h1>
+        <p className="mt-4 text-base text-muted-foreground">{SAMPLE_ORDER_MESSAGE} Your bag is kept on this device.</p>
+        <Link
+          href="/collections"
+          className="mt-8 inline-flex h-11 items-center rounded-full bg-primary px-6 text-sm font-medium text-primary-foreground hover:bg-primary/90"
+        >
           Back to the shop
         </Link>
       </main>

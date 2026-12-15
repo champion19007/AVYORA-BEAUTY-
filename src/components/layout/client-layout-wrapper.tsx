@@ -112,17 +112,17 @@ export function ClientLayoutWrapper({
           <div className="flex min-h-screen w-full flex-col bg-nv-page text-nv-ink">
             <a
               href="#main"
-              className="nv-focus sr-only z-50 rounded-nv-pill bg-nv-ink px-6 py-3 text-white focus:not-sr-only focus:fixed focus:left-4 focus:top-4"
+              className="nv-focus sr-only z-50 rounded-nv-pill bg-nv-accent px-6 py-3 text-white focus:not-sr-only focus:fixed focus:left-4 focus:top-4"
             >
               Skip to content
             </a>
             <SiteHeader />
+            <SampleNotice />
             <main id="main" className="w-full flex-1">
               {children}
             </main>
             {footer}
             <CartDrawer />
-            <SampleNotice />
             <Toaster />
           </div>
         </AppProvider>
@@ -133,15 +133,15 @@ export function ClientLayoutWrapper({
   return (
     <MaybeSession enabled={authEnabled}>
       <AppProvider>
-        <div className="flex min-h-screen w-full flex-col bg-background text-foreground transition-colors duration-300">
+        <div className="flex min-h-screen w-full flex-col bg-background text-foreground transition-colors duration-200">
           <AnnouncementBar />
           <Header deliverTo={deliverTo} />
-          <main key={pathname} className="flex-1 w-full animate-in fade-in duration-700">
+          <SampleNotice />
+          <main key={pathname} className="w-full flex-1">
             {children}
           </main>
           <Footer />
           <CartDrawer />
-          <SampleNotice />
           <Toaster />
         </div>
       </AppProvider>

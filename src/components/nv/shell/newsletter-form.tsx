@@ -46,20 +46,20 @@ export function NewsletterForm({
     if (res?.ok) onSubscribed?.();
   };
 
-  const control = large ? 'h-[52px] text-nv-label' : 'h-10 text-sm';
+  const control = large ? 'h-12 text-base' : 'h-11 text-base';
   return (
     <form
       onSubmit={submit}
-      className={cn(large ? 'w-full max-w-[560px]' : 'mt-8 max-w-sm')}
+      className={cn(large ? 'w-full max-w-[560px]' : 'mt-6 max-w-sm')}
       aria-labelledby={heading ? `${id}-heading` : undefined}
       aria-label={heading ? undefined : buttonLabel}
     >
       {heading && (
-        <p id={`${id}-heading`} className="text-nv-label text-nv-faint">
+        <p id={`${id}-heading`} className="text-nv-small uppercase tracking-wider text-nv-faint">
           {heading}
         </p>
       )}
-      <div className={cn('flex gap-2', heading && 'mt-2', large && 'flex-col sm:flex-row')}>
+      <div className={cn('flex flex-col gap-2 sm:flex-row', heading && 'mt-2')}>
         <label htmlFor={`${id}-email`} className="sr-only">
           Email address
         </label>
@@ -71,7 +71,7 @@ export function NewsletterForm({
           value={email}
           onChange={(e) => setEmail(e.target.value)}
           className={cn(
-            'nv-focus-light flex-1 rounded-full bg-white/10 px-5 text-white placeholder:text-white/55',
+            'nv-focus-light min-w-0 flex-1 rounded-full bg-white/10 px-5 text-white placeholder:text-white/55',
             control
           )}
           placeholder={placeholder}
@@ -80,22 +80,24 @@ export function NewsletterForm({
           type="submit"
           disabled={!consent || busy}
           className={cn(
-            'nv-focus-light rounded-full bg-white px-6 text-nv-ink transition-colors hover:bg-white/90 disabled:opacity-50',
+            'nv-focus-light shrink-0 rounded-full bg-white px-6 font-medium text-nv-ink transition-colors hover:bg-white/90 disabled:opacity-50',
             control
           )}
         >
           {buttonLabel}
         </button>
       </div>
-      <label className={cn('mt-3 flex items-start gap-2 text-white/70', large ? 'text-nv-small' : 'text-xs')}>
+      <label
+        className={cn('mt-3 flex min-h-[44px] items-start gap-2.5 text-white/75', large ? 'text-nv-small' : 'text-xs')}
+      >
         <input
           type="checkbox"
           autoComplete="off"
           checked={consent}
           onChange={(e) => setConsent(e.target.checked)}
-          className="mt-0.5"
+          className="mt-0.5 h-4 w-4 shrink-0"
         />
-        Email me Avyora news. I can unsubscribe from any email.
+        <span>Email me Avyora news. I can unsubscribe from any email.</span>
       </label>
       {message && (
         <p

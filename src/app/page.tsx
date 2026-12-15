@@ -35,8 +35,8 @@ export default async function Home() {
     return (
       <>
         <Hero />
-        <About />
         <Results products={featuredProducts(prices, stock)} />
+        <About />
         <Vision />
         <Features />
         <Services />

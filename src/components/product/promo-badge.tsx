@@ -15,7 +15,7 @@ export function PromoBadge({ productId, className }: { productId: string; classN
   return (
     <span
       className={cn(
-        'rounded-full bg-amber-300 px-3 py-1 text-[9px] font-semibold uppercase tracking-[0.18em] text-amber-950',
+        'rounded-full bg-amber-200/95 px-2.5 py-0.5 text-[10px] font-semibold tracking-wide text-amber-950',
         className
       )}
     >
@@ -31,7 +31,7 @@ export function PromoDetails({ productId }: { productId: string }) {
   return (
     <ul className="space-y-2" aria-label="Offers on this product">
       {offers.map((p) => (
-        <li key={p.id} className="rounded-lg border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-950">
+        <li key={p.id} className="rounded-[14px] border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-950">
           <p className="font-semibold">{promotionBadge(p)}</p>
           <p className="mt-0.5 leading-relaxed">{promotionDetail(p)}</p>
           {p.productIds && (

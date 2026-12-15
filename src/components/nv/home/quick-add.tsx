@@ -33,7 +33,7 @@ export function QuickAdd({
   const inBag = cart.some((c) => c.productId === productId && c.size === sku.size);
   const tone = onImage
     ? 'border-white/40 bg-white/15 text-white backdrop-blur-sm'
-    : 'border-nv-line bg-nv-card text-nv-ink';
+    : 'border-nv-line bg-nv-page text-nv-ink';
 
   return (
     <div className="flex flex-wrap items-center gap-2">
@@ -46,7 +46,7 @@ export function QuickAdd({
             id={id}
             value={size}
             onChange={(e) => setSize(e.target.value)}
-            className={cn('nv-focus h-10 rounded-nv-pill border px-4 text-nv-label', tone)}
+            className={cn('nv-focus h-11 min-w-0 flex-1 rounded-nv-pill border px-3.5 text-base sm:text-sm', tone)}
           >
             {skus.map((s) => (
               <option key={s.size} value={s.size} className="text-nv-ink">
@@ -57,7 +57,7 @@ export function QuickAdd({
           </select>
         </>
       ) : (
-        <span className={cn('inline-flex h-10 items-center rounded-nv-pill border px-4 text-nv-label', tone)}>
+        <span className={cn('inline-flex h-11 items-center rounded-nv-pill border px-3.5 text-sm', tone)}>
           {sku.size} · {formatPaise(sku.pricePaise)}
         </span>
       )}
@@ -66,10 +66,10 @@ export function QuickAdd({
         disabled={!sku.inStock || inBag}
         onClick={() => addToCart(productId, sku.size, 1)}
         className={cn(
-          'inline-flex h-10 items-center gap-2 rounded-nv-pill px-4 text-nv-label transition-colors duration-nv-control disabled:cursor-not-allowed',
+          'inline-flex h-11 shrink-0 items-center justify-center gap-2 rounded-nv-pill px-4 text-sm font-medium transition-colors duration-nv-control disabled:cursor-not-allowed',
           onImage
             ? 'nv-focus-light bg-white text-nv-ink hover:bg-white/90 disabled:bg-white/60'
-            : 'nv-focus bg-nv-ink text-white hover:bg-nv-accent disabled:bg-nv-faint'
+            : 'nv-focus bg-nv-accent text-white hover:bg-nv-accent/90 disabled:bg-nv-line disabled:text-nv-muted'
         )}
       >
         {inBag ? (

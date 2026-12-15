@@ -44,18 +44,18 @@ export default async function OrderPage({
 
   if (!order || (!ownsOrder && !hasToken)) {
     return (
-      <div className="container mx-auto max-w-lg px-4 py-24 text-center">
+      <div className="container mx-auto max-w-lg px-4 py-16 text-center sm:py-24">
         <Lock className="mx-auto h-10 w-10 text-muted-foreground" />
-        <h1 className="mt-6 font-headline text-2xl font-normal tracking-tight">This order is private</h1>
+        <h1 className="mt-6 font-headline text-2xl font-bold tracking-tight">This order is private</h1>
         <p className="mt-4 text-sm leading-relaxed text-muted-foreground">
           Open it from the link in your confirmation email, or sign in with the account used to place it.
         </p>
-        <div className="mt-8 flex justify-center gap-3">
-          <Link href="/login">
-            <Button className="rounded-md px-8 py-6 text-xs font-semibold uppercase tracking-[0.2em]">Sign in</Button>
+        <div className="mt-8 flex flex-col justify-center gap-3 sm:flex-row">
+          <Link href="/login" className="w-full sm:w-auto">
+            <Button className="h-11 w-full rounded-full px-8 text-sm font-medium sm:w-auto">Sign in</Button>
           </Link>
-          <Link href="/track-order">
-            <Button variant="outline" className="rounded-md px-8 py-6 text-xs font-semibold uppercase tracking-[0.2em]">
+          <Link href="/track-order" className="w-full sm:w-auto">
+            <Button variant="outline" className="h-11 w-full rounded-full px-8 text-sm font-medium sm:w-auto">
               Track an order
             </Button>
           </Link>
@@ -67,20 +67,20 @@ export default async function OrderPage({
   const address = order.shippingAddress as Record<string, string> | null;
 
   return (
-    <div className="container mx-auto max-w-3xl px-4 py-16">
+    <div className="container mx-auto max-w-3xl px-4 py-10 sm:py-16">
       <div className="text-center">
         <CheckCircle2 className="mx-auto h-12 w-12 text-primary" />
-        <h1 className="mt-6 font-headline text-4xl font-normal tracking-tight md:text-5xl">
+        <h1 className="mt-5 font-headline text-3xl font-bold tracking-tight md:text-4xl">
           {order.status === 'cancelled' ? 'Order cancelled' : 'Thank you'}
         </h1>
-        <p className="mt-4 text-muted-foreground">
+        <p className="mt-3 text-muted-foreground">
           Your order <span className="font-medium text-foreground">{order.orderNumber}</span>{' '}
           {order.status === 'cancelled' ? 'is cancelled.' : `is confirmed. We have sent the details to ${order.email}.`}
         </p>
       </div>
 
       {/* Where the parcel is, in words a customer uses. */}
-      <div className="mt-10">
+      <div className="mt-8 sm:mt-10">
         <OrderTracker status={order.status} />
         {order.awb && (
           <p className="mt-4 text-sm text-muted-foreground">
@@ -89,7 +89,7 @@ export default async function OrderPage({
               href={trackingUrl(order.awb)}
               target="_blank"
               rel="noreferrer"
-              className="font-mono text-foreground underline underline-offset-2"
+              className="break-all font-mono text-foreground underline underline-offset-2"
             >
               {order.awb}
             </a>
@@ -98,19 +98,19 @@ export default async function OrderPage({
         )}
       </div>
 
-      <div className="mt-6 rounded-xl border border-border bg-card p-6">
-        <h2 className="font-headline text-xl font-normal tracking-tight">Order summary</h2>
+      <div className="mt-6 rounded-[20px] border border-border bg-card p-5 sm:p-6">
+        <h2 className="font-headline text-xl font-bold tracking-tight">Order summary</h2>
         <ul className="mt-5 divide-y divide-border">
           {order.items.map((item) => (
             <li key={item.id} className="flex justify-between gap-4 py-3 text-sm">
-              <span>
+              <span className="min-w-0">
                 {item.productName}
                 <span className="text-muted-foreground">
                   {' '}
                   · {item.size} × {item.quantity}
                 </span>
               </span>
-              <span className="tabular-nums">{formatPaise(item.lineTotal)}</span>
+              <span className="shrink-0 tabular-nums">{formatPaise(item.lineTotal)}</span>
             </li>
           ))}
         </ul>
@@ -124,7 +124,7 @@ export default async function OrderPage({
             <dt className="text-muted-foreground">Delivery</dt>
             <dd className="tabular-nums">{order.shipping === 0 ? 'Free' : formatPaise(order.shipping)}</dd>
           </div>
-          <div className="flex justify-between border-t border-border pt-3 text-base font-medium">
+          <div className="flex justify-between border-t border-border pt-3 text-base font-bold">
             <dt>Total</dt>
             <dd className="tabular-nums">{formatPaise(order.total)}</dd>
           </div>
@@ -136,8 +136,8 @@ export default async function OrderPage({
       </div>
 
       {address && (
-        <div className="mt-6 rounded-xl border border-border p-6">
-          <h2 className="font-headline text-xl font-normal tracking-tight">Delivering to</h2>
+        <div className="mt-6 rounded-[20px] border border-border bg-card p-5 sm:p-6">
+          <h2 className="font-headline text-xl font-bold tracking-tight">Delivering to</h2>
           <address className="mt-3 text-sm not-italic leading-relaxed text-muted-foreground">
             {address.fullName}
             <br />
@@ -154,7 +154,7 @@ export default async function OrderPage({
       {order.paymentProvider === 'cod' && order.status === 'pending' && !order.codConfirmedAt && (
         <form
           action={confirmCodAction}
-          className="mt-6 flex flex-wrap items-center justify-between gap-4 rounded-xl border border-primary/40 bg-primary/5 p-6"
+          className="mt-6 flex flex-wrap items-center justify-between gap-4 rounded-[20px] border border-primary/40 bg-accent/60 p-5 sm:p-6"
         >
           <input type="hidden" name="orderNumber" value={order.orderNumber} />
           {t && <input type="hidden" name="t" value={t} />}
@@ -164,7 +164,7 @@ export default async function OrderPage({
               We pack it as soon as you confirm. Keep {formatPaise(order.total)} ready at delivery.
             </span>
           </p>
-          <Button type="submit" className="rounded-md px-8 py-5 text-xs font-semibold uppercase tracking-[0.2em]">
+          <Button type="submit" className="h-11 w-full rounded-full px-8 text-sm font-medium sm:w-auto">
             Confirm order
           </Button>
         </form>
@@ -172,15 +172,18 @@ export default async function OrderPage({
 
       <OrderReturns order={order} token={t} done={done === '1'} error={error?.slice(0, 300)} />
 
-      <div className="mt-10 flex flex-wrap justify-center gap-4">
+      <div className="mt-8 flex flex-col justify-center gap-3 sm:mt-10 sm:flex-row sm:flex-wrap">
         {/* Carries the access token through, so a guest keeps their access. */}
-        <Link href={t ? `/orders/${orderNumber}/invoice?t=${encodeURIComponent(t)}` : `/orders/${orderNumber}/invoice`}>
-          <Button variant="outline" className="rounded-md px-8 py-6 text-xs font-semibold uppercase tracking-[0.2em]">
+        <Link
+          href={t ? `/orders/${orderNumber}/invoice?t=${encodeURIComponent(t)}` : `/orders/${orderNumber}/invoice`}
+          className="w-full sm:w-auto"
+        >
+          <Button variant="outline" className="h-11 w-full rounded-full px-8 text-sm font-medium sm:w-auto">
             Tax invoice
           </Button>
         </Link>
-        <Link href="/collections">
-          <Button variant="outline" className="rounded-md px-8 py-6 text-xs font-semibold uppercase tracking-[0.2em]">
+        <Link href="/collections" className="w-full sm:w-auto">
+          <Button variant="outline" className="h-11 w-full rounded-full px-8 text-sm font-medium sm:w-auto">
             Continue shopping
           </Button>
         </Link>

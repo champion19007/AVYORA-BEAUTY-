@@ -9,7 +9,7 @@ import { cn } from '@/lib/utils';
 type Errors = Partial<Record<'name' | 'email' | 'message' | 'contactConsent', string>>;
 
 const field =
-  'nv-focus-light w-full border-0 border-b border-white/40 bg-transparent px-0 py-3 text-nv-body text-white placeholder:text-white/50 focus:border-white';
+  'nv-focus-light min-h-[44px] w-full border-0 border-b border-white/40 bg-transparent px-0 py-2.5 text-base text-white placeholder:text-white/50 focus:border-white';
 
 /**
  * The consultation form, sent to POST /api/support. A real request staff
@@ -135,16 +135,16 @@ export function SupportForm() {
         </p>
       </div>
       <div>
-        <label className="flex items-start gap-3 text-nv-label text-white/90">
+        <label className="flex min-h-[44px] items-start gap-3 py-1 text-nv-label text-white/90">
           <input
             type="checkbox"
             checked={values.contactConsent}
             onChange={(e) => setValues({ ...values, contactConsent: e.target.checked })}
             aria-invalid={Boolean(errors.contactConsent) || undefined}
             aria-describedby={describe('contactConsent')}
-            className="mt-1 h-4 w-4 accent-white"
+            className="mt-1 h-4 w-4 shrink-0 accent-white"
           />
-          Reply to me by email about this request. No marketing.
+          <span>Reply to me by email about this request. No marketing.</span>
         </label>
         {err('contactConsent')}
       </div>
@@ -153,11 +153,11 @@ export function SupportForm() {
           {state.text} You can also email {SUPPORT_EMAIL}.
         </p>
       )}
-      <div className="flex flex-wrap items-center gap-6">
+      <div className="flex flex-wrap items-center gap-4 sm:gap-6">
         <button
           type="submit"
           disabled={state.kind === 'sending'}
-          className="nv-focus-light inline-flex h-[60px] items-center gap-2 rounded-[40px] bg-white px-6 text-nv-label text-nv-ink transition-colors hover:bg-white/90 disabled:opacity-70"
+          className="nv-focus-light inline-flex h-12 w-full items-center justify-center gap-2 rounded-nv-pill bg-nv-accent px-6 text-base font-medium text-white transition-colors hover:bg-nv-accent/90 disabled:opacity-70 sm:w-auto"
         >
           {state.kind === 'sending' && <Loader2 className="nv-motion h-4 w-4 animate-spin" aria-hidden="true" />}
           {state.kind === 'sending' ? 'Sending…' : 'Send request'}

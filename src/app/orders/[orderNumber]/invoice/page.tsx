@@ -53,12 +53,12 @@ export default async function InvoicePage({
   });
 
   return (
-    <div className="mx-auto max-w-3xl px-6 py-12 print:px-0 print:py-0">
+    <div className="mx-auto max-w-3xl px-4 py-10 sm:px-6 sm:py-12 print:px-0 print:py-0">
       <style>{`@media print { @page { margin: 16mm; } .no-print { display: none !important; } }`}</style>
 
-      <div className="mb-8 flex items-start justify-between gap-6">
+      <div className="mb-8 flex flex-wrap items-start justify-between gap-6">
         <div>
-          <h1 className="font-headline text-3xl font-normal tracking-tight">Tax invoice</h1>
+          <h1 className="font-headline text-3xl font-bold tracking-tight">Tax invoice</h1>
           <p className="mt-1 text-[13px] text-muted-foreground">
             {invoice.invoiceNumber} ·{' '}
             {invoice.issuedOn.toLocaleDateString('en-IN', {
@@ -93,31 +93,33 @@ export default async function InvoicePage({
         <p className="text-muted-foreground">{invoice.buyer.email}</p>
       </div>
 
-      <table className="w-full text-left text-[14px]">
-        <thead className="border-b border-border text-[11px] uppercase tracking-[0.12em] text-muted-foreground">
-          <tr>
-            <th className="py-2 font-semibold">Item</th>
-            <th className="py-2 font-semibold">HSN</th>
-            <th className="py-2 text-right font-semibold">Qty</th>
-            <th className="py-2 text-right font-semibold">Rate</th>
-            <th className="py-2 text-right font-semibold">Amount</th>
-          </tr>
-        </thead>
-        <tbody className="divide-y divide-border">
-          {invoice.lines.map((line, i) => (
-            <tr key={i}>
-              <td className="py-3">
-                {line.productName}
-                <span className="block text-[12px] text-muted-foreground">{line.size}</span>
-              </td>
-              <td className="py-3 text-muted-foreground">{line.hsn}</td>
-              <td className="py-3 text-right tabular-nums">{line.quantity}</td>
-              <td className="py-3 text-right tabular-nums">{formatPaise(line.unitPrice)}</td>
-              <td className="py-3 text-right tabular-nums">{formatPaise(line.lineTotal)}</td>
+      <div className="overflow-x-auto">
+        <table className="w-full min-w-[520px] text-left text-[14px]">
+          <thead className="border-b border-border text-[11px] uppercase tracking-[0.12em] text-muted-foreground">
+            <tr>
+              <th className="py-2 font-semibold">Item</th>
+              <th className="py-2 font-semibold">HSN</th>
+              <th className="py-2 text-right font-semibold">Qty</th>
+              <th className="py-2 text-right font-semibold">Rate</th>
+              <th className="py-2 text-right font-semibold">Amount</th>
             </tr>
-          ))}
-        </tbody>
-      </table>
+          </thead>
+          <tbody className="divide-y divide-border">
+            {invoice.lines.map((line, i) => (
+              <tr key={i}>
+                <td className="py-3">
+                  {line.productName}
+                  <span className="block text-[12px] text-muted-foreground">{line.size}</span>
+                </td>
+                <td className="py-3 text-muted-foreground">{line.hsn}</td>
+                <td className="py-3 text-right tabular-nums">{line.quantity}</td>
+                <td className="py-3 text-right tabular-nums">{formatPaise(line.unitPrice)}</td>
+                <td className="py-3 text-right tabular-nums">{formatPaise(line.lineTotal)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
 
       <dl className="mt-6 space-y-1.5 border-t border-border pt-5 text-[14px]">
         <Row label="Taxable value" value={formatPaise(invoice.taxableValue)} />

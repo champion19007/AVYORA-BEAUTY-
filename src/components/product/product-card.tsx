@@ -13,6 +13,7 @@ import { stockLabel } from '@/lib/stock-label';
 import { skuPrice, type SkuPrice } from '@/modules/catalog/sku-price';
 import { IS_PREVIEW, IS_SAMPLE_CATALOGUE } from '@/lib/catalogue-mode';
 import { PromoBadge } from './promo-badge';
+import { productTint } from './product-tint';
 
 /**
  * Availability for the whole catalogue, keyed `productId::size`.
@@ -84,83 +85,95 @@ export function ProductCard({
     setCurrentImage((prev) => (prev - 1 + product.images.length) % product.images.length);
   };
 
+  const tint = productTint(product.id, product.category);
+
   return (
-    <article className="group relative flex flex-col overflow-hidden rounded-lg border border-border bg-card transition-all duration-500 hover:-translate-y-1 hover:border-primary/40 hover:shadow-luxe-lg">
-      <Link href={`/products/${product.slug}`} className="relative aspect-[4/5] overflow-hidden bg-muted">
+    <article className="nv-card-hover group relative flex min-w-0 flex-col overflow-hidden rounded-[20px] border border-border bg-card transition-colors duration-200 hover:border-primary/40">
+      <Link
+        href={`/products/${product.slug}`}
+        className="relative aspect-[4/5] overflow-hidden"
+        style={{ backgroundColor: tint }}
+      >
         <Image
           src={product.images[currentImage]}
           alt={product.name}
           fill
-          sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
-          className="object-cover transition-transform [transition-duration:1200ms] ease-out group-hover:scale-105"
+          sizes="(max-width: 767px) 50vw, (max-width: 1023px) 33vw, 25vw"
+          className="object-cover transition-transform duration-500 ease-out group-hover:scale-105"
           data-ai-hint="skincare product"
         />
 
         {product.images.length > 1 && (
-          <div className="absolute inset-0 z-10 flex items-center justify-between px-3 opacity-0 transition-opacity duration-300 group-focus-within:opacity-100 group-hover:opacity-100 motion-reduce:transition-none">
+          <div className="absolute inset-0 z-10 flex items-center justify-between px-2 opacity-0 transition-opacity duration-200 group-focus-within:opacity-100 group-hover:opacity-100 motion-reduce:transition-none">
             <button
+              type="button"
               onClick={prevImage}
               aria-label="Previous image"
-              className="rounded-full bg-background/85 p-2 backdrop-blur-sm transition-colors hover:bg-primary hover:text-primary-foreground"
+              className="flex h-11 w-11 items-center justify-center rounded-full bg-white/85 text-foreground backdrop-blur-sm transition-colors hover:bg-primary hover:text-primary-foreground"
             >
-              <ChevronLeft className="h-4 w-4" />
+              <ChevronLeft className="h-4 w-4" aria-hidden="true" />
             </button>
             <button
+              type="button"
               onClick={nextImage}
               aria-label="Next image"
-              className="rounded-full bg-background/85 p-2 backdrop-blur-sm transition-colors hover:bg-primary hover:text-primary-foreground"
+              className="flex h-11 w-11 items-center justify-center rounded-full bg-white/85 text-foreground backdrop-blur-sm transition-colors hover:bg-primary hover:text-primary-foreground"
             >
-              <ChevronRight className="h-4 w-4" />
+              <ChevronRight className="h-4 w-4" aria-hidden="true" />
             </button>
           </div>
         )}
 
-        <div className="absolute left-4 top-4 z-10 flex flex-col items-start gap-2">
+        <div className="absolute left-2.5 top-2.5 z-10 flex flex-col items-start gap-1.5 sm:left-3.5 sm:top-3.5">
           <PromoBadge productId={product.id} />
           {IS_SAMPLE_CATALOGUE && (
-            <span className="rounded-full bg-background/90 px-3 py-1 text-[9px] font-semibold uppercase tracking-[0.18em] text-foreground">
+            <span className="rounded-full bg-white/90 px-2.5 py-0.5 text-[10px] font-semibold tracking-wide text-foreground backdrop-blur-sm">
               Sample
             </span>
           )}
           {product.isBestSeller && (
-            <span className="rounded-full bg-foreground/90 px-3 py-1 text-[9px] font-semibold uppercase tracking-[0.18em] text-background backdrop-blur-sm">
+            <span className="rounded-full bg-foreground/90 px-2.5 py-0.5 text-[10px] font-semibold tracking-wide text-background backdrop-blur-sm">
               Our pick
             </span>
           )}
           {product.isNewLaunch && (
-            <span className="rounded-full bg-primary px-3 py-1 text-[9px] font-semibold uppercase tracking-[0.18em] text-primary-foreground">
+            <span className="rounded-full bg-primary px-2.5 py-0.5 text-[10px] font-semibold tracking-wide text-primary-foreground">
               New
             </span>
           )}
         </div>
 
         <button
+          type="button"
           onClick={(e) => {
             e.preventDefault();
             toggleWishlist(product.id);
           }}
           aria-label={isWishlisted ? `Remove ${product.name} from wishlist` : `Save ${product.name} to wishlist`}
           aria-pressed={isWishlisted}
-          className="absolute right-4 top-4 z-10 rounded-full border border-border/60 bg-background/70 p-2 backdrop-blur-sm transition-all hover:bg-background"
+          className="absolute right-2 top-2 z-10 flex h-11 w-11 items-center justify-center rounded-full border border-border/60 bg-white/85 backdrop-blur-sm transition-colors hover:bg-white sm:right-3 sm:top-3"
         >
           <Heart
             className={cn('h-4 w-4 transition-colors', isWishlisted ? 'fill-primary text-primary' : 'text-foreground')}
+            aria-hidden="true"
           />
         </button>
       </Link>
 
-      <div className="flex flex-1 flex-col p-5">
-        <h3 className="font-headline text-xl font-semibold leading-snug tracking-wide">
+      <div className="flex flex-1 flex-col p-3 sm:p-5">
+        <h3 className="font-headline text-sm font-bold leading-snug tracking-tight text-foreground sm:text-base lg:text-lg">
           <Link href={`/products/${product.slug}`} className="transition-colors hover:text-primary">
             {product.name}
           </Link>
         </h3>
-        <p className="mt-2 line-clamp-2 text-[15px] leading-relaxed text-muted-foreground">{product.tagline}</p>
+        <p className="mt-1 line-clamp-2 text-xs leading-relaxed text-muted-foreground sm:mt-1.5 sm:text-sm">
+          {product.tagline}
+        </p>
 
         {/* Only genuine, published reviews are shown (re-audit A19); none means none. */}
         {reviews && reviews.count > 0 ? (
-          <div className="mt-4 flex items-center gap-2">
-            <span className="flex items-center gap-1 text-[13px] font-medium">
+          <div className="mt-2.5 flex items-center gap-1.5 sm:mt-3">
+            <span className="flex items-center gap-1 text-xs font-medium">
               <Star className="h-3.5 w-3.5 fill-primary text-primary" aria-hidden="true" />
               <span className="sr-only">Rated</span> {reviews.average}
               <span className="sr-only"> out of 5</span>
@@ -170,12 +183,12 @@ export function ProductCard({
             </span>
           </div>
         ) : (
-          <p className="mt-4 text-xs text-muted-foreground">No reviews yet</p>
+          <p className="mt-2.5 text-xs text-muted-foreground sm:mt-3">No reviews yet</p>
         )}
         {compare && (
           <label
             className={cn(
-              'mt-3 flex w-fit items-center gap-2 text-xs',
+              'mt-2 inline-flex min-h-[36px] w-fit cursor-pointer items-center gap-2 text-xs text-muted-foreground',
               compare.disabled && !compare.selected && 'opacity-50'
             )}
           >
@@ -185,22 +198,24 @@ export function ProductCard({
               checked={compare.selected}
               disabled={compare.disabled && !compare.selected}
               onChange={compare.onToggle}
+              className="h-4 w-4 accent-primary"
             />
             Compare
           </label>
         )}
 
         {product.sizes.length > 1 && (
-          <div className="mt-5 flex flex-wrap gap-2" role="group" aria-label="Select size">
+          <div className="mt-3 flex flex-wrap gap-1.5 sm:mt-4 sm:gap-2" role="group" aria-label="Select size">
             {product.sizes.map((size) => (
               <button
+                type="button"
                 key={size.label}
                 onClick={() => setSelectedSize(size.label)}
                 aria-pressed={selectedSize === size.label}
                 className={cn(
-                  'rounded-full border px-3.5 py-1.5 text-xs font-medium transition-all',
+                  'rounded-full border px-3 py-1 text-xs font-medium transition-colors',
                   selectedSize === size.label
-                    ? 'border-primary bg-primary/10 text-foreground'
+                    ? 'border-primary bg-accent text-primary'
                     : 'border-border text-muted-foreground hover:border-primary/50 hover:text-foreground'
                 )}
               >
@@ -210,20 +225,20 @@ export function ProductCard({
           </div>
         )}
 
-        <div className="mt-auto pt-6">
-          <div className="mb-4 flex items-baseline gap-2">
-            <Price amount={currentPrice} was={wasPrice} size="lg" />
+        <div className="mt-auto pt-3 sm:pt-5">
+          <div className="mb-3 flex flex-wrap items-baseline gap-2">
+            <Price amount={currentPrice} was={wasPrice} size="base" />
             {product.sizes.length === 1 && (
               <span className="ml-auto text-xs text-muted-foreground">{activeSize.label}</span>
             )}
           </div>
           {availability && availability.tone !== 'in' && (
-            <p className={cn('mb-3 text-xs font-medium', soldOut ? 'text-muted-foreground' : 'text-primary')}>
+            <p className={cn('mb-2 text-xs font-medium', soldOut ? 'text-muted-foreground' : 'text-primary')}>
               {availability.label}
             </p>
           )}
           <Button
-            className="w-full rounded-md bg-foreground py-6 text-xs font-semibold uppercase tracking-[0.2em] text-background transition-colors duration-300 hover:bg-primary hover:text-primary-foreground"
+            className="h-11 w-full rounded-full bg-primary text-xs font-medium tracking-normal text-primary-foreground transition-colors duration-200 hover:bg-primary/90 sm:text-sm"
             onClick={() =>
               addToCart(product.id, selectedSize, 1, stock ? (stock[`${product.id}::${selectedSize}`] ?? 0) : undefined)
             }

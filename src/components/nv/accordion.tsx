@@ -31,7 +31,7 @@ export function Accordion({
         const buttonId = `${base}-${item.id}-button`;
         const panelId = `${base}-${item.id}-panel`;
         return (
-          <div key={item.id} className="rounded-nv-card bg-nv-card px-6">
+          <div key={item.id} className="rounded-nv-card border border-nv-line bg-nv-card px-5 sm:px-6">
             <H className="m-0">
               <button
                 id={buttonId}
@@ -39,12 +39,12 @@ export function Accordion({
                 aria-expanded={expanded}
                 aria-controls={panelId}
                 onClick={() => setOpen(expanded ? null : item.id)}
-                className="nv-focus flex w-full items-center justify-between gap-6 py-[24px] text-left text-nv-intro font-medium text-nv-ink"
+                className="nv-focus flex min-h-[44px] w-full items-center justify-between gap-4 py-5 text-left font-headline text-base font-semibold text-nv-ink sm:text-lg"
               >
                 <span>{item.question}</span>
                 <span
                   aria-hidden="true"
-                  className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-nv-ink text-white"
+                  className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-nv-accent-soft text-nv-accent"
                 >
                   {expanded ? <Minus className="h-4 w-4" /> : <Plus className="h-4 w-4" />}
                 </span>
@@ -55,9 +55,9 @@ export function Accordion({
               role="region"
               aria-labelledby={buttonId}
               hidden={!expanded}
-              className={cn('nv-motion text-nv-body text-nv-muted', expanded && 'pb-6')}
+              className={cn('nv-motion text-nv-body text-nv-muted', expanded && 'pb-5')}
             >
-              <div className="max-w-[520px]">{item.answer}</div>
+              <div className="max-w-[560px]">{item.answer}</div>
             </div>
           </div>
         );
