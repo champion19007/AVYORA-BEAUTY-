@@ -18,7 +18,7 @@ permissions: {}
 jobs:
   run:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 15
     steps:
       - name: Call the site
         env:
@@ -36,9 +36,12 @@ jobs:
             '45 3 * * *') paths="events" ;;
             *) paths="sweep events" ;;
           esac
+          # A sleeping free instance takes about a minute to wake. Wake it with the
+          # health check first, so each job runs on a warm server within its own time limit.
+          curl --fail --silent --show-error --output /dev/null --max-time 30 \
+            --retry 8 --retry-delay 15 --retry-all-errors "${SITE_URL%/}/api/health"
           for p in $paths; do
-            # A sleeping free instance takes about a minute to wake: allow for it and retry once.
-            curl --fail-with-body --silent --show-error --max-time 150 --retry 1 --retry-delay 20 \
+            curl --fail-with-body --silent --show-error --max-time 180 \
               -H "Authorization: Bearer $CRON_SECRET" "${SITE_URL%/}/api/cron/$p"
             echo
           done

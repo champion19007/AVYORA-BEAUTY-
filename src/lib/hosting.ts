@@ -24,3 +24,17 @@ export const siteUrl = () =>
     /\/$/,
     ''
   );
+
+/**
+ * The address visitors reach this request on, for links sent to other
+ * services (payment return and webhook URLs).
+ *
+ * Not `request.url`: behind a host's proxy (Render) the app can see plain
+ * http or an internal address, and a payment webhook (sent only to https)
+ * would then be dropped. The Host header is the public one (isSameOrigin
+ * relies on it too), and a deployed site is always https.
+ */
+export function publicOrigin(request: Request, env: Record<string, string | undefined> = process.env): string {
+  const url = new URL(request.url);
+  return `${isDeployed(env) ? 'https:' : url.protocol}//${request.headers.get('host') ?? url.host}`;
+}

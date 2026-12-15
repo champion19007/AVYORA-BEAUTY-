@@ -19,7 +19,8 @@ if (dsn) {
   void Promise.all([import('@sentry/nextjs'), import('@/lib/observability')]).then(([S, { scrubDeep }]) => {
     S.init({
       dsn,
-      environment: process.env.NEXT_PUBLIC_VERCEL_ENV ?? 'development',
+      // NODE_ENV is inlined into browser code too, so Render (no VERCEL_ENV) reports 'production'.
+      environment: process.env.NEXT_PUBLIC_VERCEL_ENV ?? process.env.NODE_ENV,
       tracesSampleRate: 0.1,
       // Session replay is deliberately off: it records what customers type,
       // which on a checkout page means addresses and phone numbers.

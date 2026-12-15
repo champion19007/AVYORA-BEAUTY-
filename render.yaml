@@ -68,6 +68,10 @@ services:
         sync: false
       - key: EMAIL_FROM
         sync: false
+      # Owner sign-in emails a code here. Until EMAIL_FROM's domain is verified in
+      # Resend, Resend only delivers to your own Resend account address, so use that
+      # address here. If email ever breaks and you are locked out, OWNER_TWO_STEP=off
+      # is the emergency switch (src/app/api/admin/login/route.ts); remove it after.
       - key: OWNER_EMAIL
         sync: false
 
@@ -85,6 +89,9 @@ services:
       - key: WHATSAPP_PHONE_NUMBER_ID
         sync: false
       - key: WHATSAPP_TO
+        sync: false
+      # The approved message template's name: Meta drops plain-text alerts outside a 24-hour chat window.
+      - key: WHATSAPP_TEMPLATE
         sync: false
       - key: WHATSAPP_TEMPLATE_LANG
         sync: false

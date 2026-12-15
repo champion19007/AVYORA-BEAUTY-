@@ -5,6 +5,7 @@ import { db, isDatabaseConfigured } from '@/db';
 import { orders } from '@/db/schema';
 import { BUSY_MESSAGE, createOrder, findByIdempotencyKey, type CheckoutInput } from '@/lib/orders';
 import { checkoutFull } from '@/lib/checkout-gate';
+import { publicOrigin } from '@/lib/hosting';
 import { withIdempotency } from '@/infrastructure/idempotency/idempotency';
 import { applyPaymentSignalInTx } from '@/modules/payments/payment-service';
 import { scheduleReconciliation } from '@/modules/payments/jobs';
@@ -103,7 +104,7 @@ export async function POST(request: Request) {
         resource: (r) => ({ type: 'cashfree_order', id: r.cashfreeOrderId }),
       },
       async (tx) => {
-        const origin = new URL(request.url).origin;
+        const origin = publicOrigin(request);
         const cf = await createCashfreeOrder(
           {
             orderNumber: created.orderNumber,
