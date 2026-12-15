@@ -16,8 +16,8 @@
  */
 import { spawnSync } from 'node:child_process';
 
-if (process.env.VERCEL) {
-  console.error('build:offline is for local and CI verification; Vercel builds use `npm run build`.');
+if (process.env.VERCEL || process.env.RENDER) {
+  console.error('build:offline is for local and CI verification; deployed builds use `npm run build`.');
   process.exit(1);
 }
 

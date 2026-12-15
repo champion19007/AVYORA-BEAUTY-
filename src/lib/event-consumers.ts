@@ -11,6 +11,7 @@ import { revalidateContent, revalidateProduct } from '@/lib/storefront-cache';
 import { eventStreamProducer } from '@/infrastructure/streaming/producer';
 import { streamRelay } from '@/modules/analytics/stream-relay';
 import { reportError } from '@/lib/observability';
+import { siteUrl } from '@/lib/hosting';
 
 /**
  * The consumers.
@@ -26,7 +27,7 @@ import { reportError } from '@/lib/observability';
  * minutes stale by the time it runs.
  */
 
-const SITE = process.env.NEXT_PUBLIC_SITE_URL ?? 'https://avyora-beauty.vercel.app';
+const SITE = siteUrl();
 
 /* -------------------------------------------------------------------------- */
 /* Notifications                                                                */

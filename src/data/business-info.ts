@@ -1,3 +1,4 @@
+import { siteUrl } from '@/lib/hosting';
 /**
  * Business details shown to customers.
  *
@@ -21,4 +22,4 @@ export const UNCONFIRMED_BUSINESS_DETAILS: readonly string[] = [
  * the sitemap and structured data, but no custom domain is verified; search
  * engines were told to index a domain this deployment does not serve.
  */
-export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL ?? 'https://avyora-beauty.vercel.app').replace(/\/$/, '');
+export const SITE_URL = siteUrl();

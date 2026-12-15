@@ -279,6 +279,8 @@ export function CheckoutClient({
   const [phoneProof, setPhoneProof] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
+  // The waiting room: shown while the server is turning checkouts away for a moment (lib/checkout-gate.ts).
+  const [waiting, setWaiting] = useState<string | null>(null);
 
   /*
    * Lines asking for more than is in stock, so the customer can fix them here
@@ -505,6 +507,26 @@ export function CheckoutClient({
     el?.focus({ preventScroll: true });
   };
 
+  /**
+   * Retries an attempt the server turned away as `busy`. Nothing was created,
+   * so retrying is safe. The gaps grow and are randomised, so buyers turned
+   * away together do not all come back in the same second.
+   */
+  const untilNotBusy = async <T,>(attempt: () => Promise<T>): Promise<T> => {
+    for (let tries = 0; ; tries++) {
+      const result = await attempt();
+      if ((result as { code?: unknown }).code !== 'busy' || tries >= 8) {
+        setWaiting(null);
+        return result;
+      }
+      const delay = Math.min(10_000, 1_500 * 2 ** tries) * (0.5 + Math.random());
+      setWaiting(
+        `Lots of people are checking out right now. Keeping your place: trying again in ${Math.ceil(delay / 1000)} seconds…`
+      );
+      await new Promise((resolve) => setTimeout(resolve, delay));
+    }
+  };
+
   const submit = async (event: React.FormEvent) => {
     event.preventDefault();
     setFormError(null);
@@ -519,10 +541,12 @@ export function CheckoutClient({
     setSubmitting(true);
 
     if (method === 'cod') {
-      const result = await placeOrder({
-        ...buildPayload(),
-        paymentMethod: 'cod',
-      });
+      const result = await untilNotBusy(() =>
+        placeOrder({
+          ...buildPayload(),
+          paymentMethod: 'cod',
+        })
+      );
       if (result.ok) {
         // The bag was never emptied after an order, so a customer who had
         // just ordered was one click from ordering the same items again.
@@ -541,13 +565,15 @@ export function CheckoutClient({
     // Online payment. The server creates our order and a matching Cashfree
     // order; the amount charged is whatever the server calculated, never a
     // figure supplied by this browser.
-    const created = await fetch('/api/payments/cashfree/create', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ ...buildPayload(), paymentMethod: 'cashfree' }),
-    })
-      .then((r) => r.json().then((body) => ({ ok: r.ok, body })))
-      .catch(() => ({ ok: false, body: null as any }));
+    const created = await untilNotBusy(() =>
+      fetch('/api/payments/cashfree/create', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ ...buildPayload(), paymentMethod: 'cashfree' }),
+      })
+        .then((r) => r.json().then((body) => ({ ok: r.ok, body, code: body?.code as string | undefined })))
+        .catch(() => ({ ok: false, body: null as any, code: undefined }))
+    );
 
     if (!created.ok) {
       if (created.body?.code === 'attempt_closed') setIdempotencyKey(newCheckoutKey());
@@ -935,6 +961,12 @@ export function CheckoutClient({
             {problems.length > 0 && (
               <p role="alert" className="mt-5 rounded-md bg-destructive/10 p-3 text-sm text-destructive">
                 Some items are no longer available in the quantity in your bag. Adjust them above to continue.
+              </p>
+            )}
+
+            {waiting && (
+              <p role="status" className="mt-5 rounded-md bg-muted p-3 text-sm">
+                {waiting}
               </p>
             )}
 

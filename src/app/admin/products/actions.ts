@@ -19,6 +19,7 @@ import {
   type ProductInput,
 } from '@/modules/catalog/product-store';
 import { getProfitSettings } from '@/modules/offers/settings';
+import { isDeployed } from '@/lib/hosting';
 
 /** The owner's username, or null. Products are owner-only: they set what is sold and for how much. */
 async function owner(): Promise<string | null> {
@@ -80,7 +81,7 @@ export type PublishState = { error?: string; message?: string };
  * Puts the live products on the shop.
  *
  * On Vercel this starts a new deployment through the project's deploy hook
- * (VERCEL_DEPLOY_HOOK_URL); the build reads the live products from the
+ * (DEPLOY_HOOK_URL); the build reads the live products from the
  * database. On a local server it writes the file directly and the page
  * reloads with it. Prices, stock and offers never need this: they are live.
  */
@@ -94,7 +95,7 @@ export async function publishCatalogueAction(_prev: PublishState, form: FormData
   // What is published is decided now and saved with the record; every later build writes exactly this.
   const products = preview ? await previewCatalogue(db) : await liveCatalogue(db);
 
-  if (!process.env.VERCEL) {
+  if (!isDeployed()) {
     const record = await recordPublish(db, actor, products, preview);
     const file = path.join(process.cwd(), 'src', 'data', 'catalogue.published.json');
     writeFileSync(file, `${JSON.stringify({ publishedAt: record.requestedAt, preview, products }, null, 2)}\n`);
@@ -106,11 +107,12 @@ export async function publishCatalogueAction(_prev: PublishState, form: FormData
     };
   }
 
-  const hook = process.env.VERCEL_DEPLOY_HOOK_URL;
+  // Render calls it a deploy hook too (service Settings → Deploy Hook); the old Vercel name still works.
+  const hook = process.env.DEPLOY_HOOK_URL ?? process.env.VERCEL_DEPLOY_HOOK_URL;
   if (!hook) {
     return {
       error:
-        'Publishing needs a deploy hook: in Vercel, Settings → Git → Deploy Hooks, create one for the main branch, then add its URL as VERCEL_DEPLOY_HOOK_URL and redeploy once.',
+        "Publishing needs a deploy hook: copy it from your host (Render: the service's Settings → Deploy Hook) into DEPLOY_HOOK_URL, then redeploy once.",
     };
   }
   await recordPublish(db, actor, products, preview);
@@ -118,7 +120,7 @@ export async function publishCatalogueAction(_prev: PublishState, form: FormData
     reportError(err, { scope: 'catalogue.publish' });
     return null;
   });
-  if (!res?.ok) return { error: 'Vercel did not accept the publish request. Try again in a minute.' };
+  if (!res?.ok) return { error: 'The host did not accept the publish request. Try again in a minute.' };
   revalidatePath('/admin/products');
   return {
     message: preview

@@ -1,3 +1,4 @@
+import { isDeployed } from '@/lib/hosting';
 /**
  * Demo access for sign-in methods whose delivery channel is not yet live.
  *
@@ -41,10 +42,10 @@ function demoIdentifiers(): string[] {
    * does not make revealing their codes safe: anyone can type the owner's
    * address on the public sign-in page, and if email delivery ever failed the
    * code would be shown to them. Local development and acceptance runs keep
-   * the convenience; every Vercel deployment (production and previews) ignores
-   * DEMO_IDENTIFIERS entirely.
+   * the convenience; every deployment, on Vercel or Render, previews included,
+   * ignores DEMO_IDENTIFIERS entirely.
    */
-  if (process.env.VERCEL) return [];
+  if (isDeployed()) return [];
   const raw = process.env.DEMO_IDENTIFIERS;
   if (!raw) return [];
 
