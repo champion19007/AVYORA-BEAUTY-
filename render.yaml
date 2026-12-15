@@ -29,10 +29,9 @@ services:
         value: '24'
       - key: NEXT_TELEMETRY_DISABLED
         value: '1'
-      # The address Render gives the service. If that name is taken, Render adds a
-      # suffix: put the real address here and redeploy (links and page metadata use it).
-      - key: NEXT_PUBLIC_SITE_URL
-        value: https://avyora-beauty.onrender.com
+      # No NEXT_PUBLIC_SITE_URL: the site's address comes from Render's own
+      # RENDER_EXTERNAL_URL (set at build and run time; src/lib/hosting.ts), so it
+      # is right whatever name Render gives the service. Set it only for a custom domain.
       - key: NEXT_PUBLIC_REDESIGN
         value: '1'
       - key: NEXT_PUBLIC_FACE_SCAN
