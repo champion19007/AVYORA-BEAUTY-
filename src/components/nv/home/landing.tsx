@@ -53,7 +53,14 @@ function Photo({
     <div
       className={`relative overflow-hidden bg-[radial-gradient(ellipse_at_60%_35%,#4a4642,#1a1a1a_75%)] ${className ?? ''}`}
     >
-      <Image src={p.src} alt={p.alt} fill sizes={sizes} className={`object-cover ${p.pos ?? 'object-center'}`} />
+      <Image
+        src={p.src}
+        alt={p.alt}
+        fill
+        sizes={sizes}
+        placeholder="blur"
+        className={`object-cover ${p.pos ?? 'object-center'}`}
+      />
       {p.scrim && <div aria-hidden="true" className={`absolute inset-0 ${p.scrim}`} />}
       {children}
     </div>

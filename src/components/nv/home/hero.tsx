@@ -51,6 +51,7 @@ export function Hero() {
             alt={HERO_IMAGE.alt}
             fill
             priority
+            placeholder="blur"
             sizes="(max-width: 1023px) 100vw, 50vw"
             quality={80}
             className={`nv-hero-image object-cover ${HERO_IMAGE.pos}`}
