@@ -1,5 +1,6 @@
 import Image from 'next/image';
 import Link from 'next/link';
+import { chatClient } from '@/modules/skin-chat/client';
 import {
   ArrowUpRight,
   CalendarDays,
@@ -306,23 +307,26 @@ export function Services() {
               ['Ask Avyora', 'Ingredient and product questions, answered from reviewed information.', '/assistant'],
               ['Talk about your skin', 'An AI guide for everyday skin concerns. Not medical advice.', '/skin-chat'],
               ['Journal', 'Articles on routines and ingredients.', '/journal'],
-            ].map(([label, text, href]) => (
-              <li key={href} className="border-b border-white/20">
-                <Link
-                  href={href}
-                  className="nv-focus-light group flex min-h-[44px] items-center justify-between gap-6 py-5 text-white"
-                >
-                  <span className="min-w-0">
-                    <span className="block font-headline text-nv-contact font-semibold">{label}</span>
-                    <span className="mt-1 block text-nv-label text-white/75">{text}</span>
-                  </span>
-                  <ArrowUpRight
-                    className="nv-motion h-5 w-5 shrink-0 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
-                    aria-hidden="true"
-                  />
-                </Link>
-              </li>
-            ))}
+            ]
+              // The chat answers only once its AI key is set; until then, do not send people to it.
+              .filter(([, , href]) => href !== '/skin-chat' || chatClient())
+              .map(([label, text, href]) => (
+                <li key={href} className="border-b border-white/20">
+                  <Link
+                    href={href}
+                    className="nv-focus-light group flex min-h-[44px] items-center justify-between gap-6 py-5 text-white"
+                  >
+                    <span className="min-w-0">
+                      <span className="block font-headline text-nv-contact font-semibold">{label}</span>
+                      <span className="mt-1 block text-nv-label text-white/75">{text}</span>
+                    </span>
+                    <ArrowUpRight
+                      className="nv-motion h-5 w-5 shrink-0 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
+                      aria-hidden="true"
+                    />
+                  </Link>
+                </li>
+              ))}
           </ul>
         </div>
       </Photo>

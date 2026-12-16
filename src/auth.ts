@@ -26,6 +26,11 @@ import { secureAccountLinkedToGoogle } from '@/lib/customer-accounts';
  * this is the customer identity system.
  */
 
+// Behind Render's proxy the request arrives as https://localhost:10000, and Auth.js
+// would hand that to Google as the return address (redirect_uri_mismatch). Give it
+// the public address instead; an explicit AUTH_URL (a custom domain) still wins.
+if (!process.env.AUTH_URL && process.env.RENDER_EXTERNAL_URL) process.env.AUTH_URL = process.env.RENDER_EXTERNAL_URL;
+
 const googleConfigured = Boolean(process.env.AUTH_GOOGLE_ID && process.env.AUTH_GOOGLE_SECRET);
 
 const databaseConfigured = Boolean(process.env.DATABASE_URL);

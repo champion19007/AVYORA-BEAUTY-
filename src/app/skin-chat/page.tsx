@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
-import { redirect } from 'next/navigation';
+import { notFound, redirect } from 'next/navigation';
 import { auth } from '@/auth';
+import { chatClient } from '@/modules/skin-chat/client';
 import { SkinChat } from './skin-chat';
 
 export const metadata: Metadata = {
@@ -10,6 +11,8 @@ export const metadata: Metadata = {
 };
 
 export default async function SkinChatPage() {
+  // Switched off (no AI key): say so with a 404 rather than asking people to sign in for nothing.
+  if (!chatClient()) notFound();
   const session = await auth();
   if (!session?.user?.id) redirect('/login?callbackUrl=/skin-chat');
   return (
