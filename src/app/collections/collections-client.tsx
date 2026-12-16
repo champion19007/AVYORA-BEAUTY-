@@ -3,12 +3,13 @@
 import { Suspense, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { X } from 'lucide-react';
+import { SlidersHorizontal, X } from 'lucide-react';
 import { PRODUCTS, CATEGORIES, CONCERNS } from '@/data/mock-data';
 import { ProductCard, type StockByKey } from '@/components/product/product-card';
 import type { DisplayPrices } from '@/modules/catalog/storefront-data';
 import type { ReviewAggregate } from '@/modules/reviews/reviews';
 import { Button } from '@/components/ui/button';
+import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from '@/components/ui/sheet';
 import { InMemoryCatalogSearch } from '@/modules/search/catalog-search';
 import { activeCategories, activeConcerns } from '@/lib/catalogue';
 import { promotionBadge, promotionCovers, promotionDetail } from '@/modules/offers/promotions';
@@ -77,6 +78,7 @@ function CollectionsFromUrl(props: Props) {
 function CollectionsContent({ stock, prices, reviews, filters }: Props & { filters: Filters }) {
   const router = useRouter();
   const [draftQuery, setDraftQuery] = useState(filters.q ?? '');
+  const [filtersOpen, setFiltersOpen] = useState(false);
   const hasRatings = Object.keys(reviews).length > 0;
 
   /** Every control writes the URL, so filtered views can be shared, reloaded and navigated with Back. */
@@ -161,13 +163,14 @@ function CollectionsContent({ stock, prices, reviews, filters }: Props & { filte
         : [...filters.compare, id].slice(0, MAX_COMPARE),
     });
 
+  const sheetFilterCount =
+    [filters.category, filters.concern].filter(Boolean).length + (filters.sort !== 'featured' ? 1 : 0);
+
   return (
-    <div className="container mx-auto px-4 py-16">
-      <header className="mx-auto mb-10 max-w-2xl text-center">
-        <span className="eyebrow">The range</span>
-        <h1 className="mt-3 font-headline text-5xl font-normal capitalize tracking-tight md:text-6xl">{heading}</h1>
-        <span className="rule-gold mx-auto mt-8 max-w-xs" aria-hidden="true" />
-        <p className="mt-8 text-base leading-relaxed text-muted-foreground">
+    <div className="container mx-auto px-4 py-6 sm:py-12">
+      <header className="mb-6 max-w-2xl sm:mx-auto sm:mb-10 sm:text-center">
+        <h1 className="font-headline text-3xl font-bold capitalize tracking-tight sm:text-5xl">{heading}</h1>
+        <p className="mt-2 text-sm leading-relaxed text-muted-foreground sm:mt-3 sm:text-base">
           {offer
             ? promotionDetail(offer)
             : filters.offer
@@ -180,7 +183,10 @@ function CollectionsContent({ stock, prices, reviews, filters }: Props & { filte
         </p>
       </header>
 
-      <section aria-label="Search and filters" className="mb-8 space-y-4 border-b border-border pb-6">
+      <section
+        aria-label="Search and filters"
+        className="mb-6 space-y-3 border-b border-border pb-4 sm:mb-8 sm:space-y-4 sm:pb-6"
+      >
         <form
           role="search"
           className="flex gap-2"
@@ -197,19 +203,157 @@ function CollectionsContent({ stock, prices, reviews, filters }: Props & { filte
             type="search"
             value={draftQuery}
             onChange={(e) => setDraftQuery(e.target.value)}
-            placeholder="Search products, ingredients or concerns"
-            className="h-11 min-w-0 flex-1 rounded-full border border-border bg-background px-5 text-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2"
+            placeholder="Search products, ingredients"
+            className="h-11 min-w-0 flex-1 rounded-full border border-border bg-card px-4 text-base text-foreground placeholder:text-muted-foreground focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
           />
-          <Button type="submit" className="h-11 shrink-0 rounded-full px-6">
+          <Button type="submit" className="h-11 shrink-0 rounded-full px-5 text-sm font-medium sm:px-6">
             Search
           </Button>
         </form>
 
-        <div className="flex flex-wrap items-end gap-4">
+        {/* Mobile: Filters button opening a bottom sheet + active count */}
+        <div className="flex items-center gap-2 md:hidden">
+          <Sheet open={filtersOpen} onOpenChange={setFiltersOpen}>
+            <SheetTrigger asChild>
+              <Button
+                type="button"
+                variant="outline"
+                className="h-11 gap-2 rounded-full border-border bg-card px-4 text-sm font-medium text-foreground"
+              >
+                <SlidersHorizontal className="h-4 w-4 text-primary" aria-hidden="true" />
+                Filters
+                {sheetFilterCount > 0 && (
+                  <span className="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-primary px-1.5 text-xs font-semibold text-primary-foreground">
+                    {sheetFilterCount}
+                  </span>
+                )}
+              </Button>
+            </SheetTrigger>
+            <SheetContent
+              side="bottom"
+              className="max-h-[85dvh] overflow-y-auto rounded-t-[20px] border-t border-border bg-card p-6 pb-[calc(1.5rem+env(safe-area-inset-bottom))]"
+            >
+              <SheetHeader className="text-left">
+                <SheetTitle className="font-headline text-xl font-bold tracking-tight">Filters &amp; sort</SheetTitle>
+              </SheetHeader>
+              <div className="mt-5 space-y-4">
+                <div className="flex flex-col gap-1.5">
+                  <label
+                    htmlFor="mobile-filter-category"
+                    className="text-xs font-semibold uppercase tracking-wider text-muted-foreground"
+                  >
+                    Category
+                  </label>
+                  <select
+                    id="mobile-filter-category"
+                    value={filters.category ?? ''}
+                    onChange={(e) => update({ category: e.target.value || null })}
+                    className="h-11 w-full rounded-xl border border-border bg-background px-3 text-base text-foreground"
+                  >
+                    <option value="">All categories</option>
+                    {CATEGORY_OPTIONS.map((c) => (
+                      <option key={c.id} value={c.id}>
+                        {c.name}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                <div className="flex flex-col gap-1.5">
+                  <label
+                    htmlFor="mobile-filter-concern"
+                    className="text-xs font-semibold uppercase tracking-wider text-muted-foreground"
+                  >
+                    Concern
+                  </label>
+                  <select
+                    id="mobile-filter-concern"
+                    value={filters.concern ?? ''}
+                    onChange={(e) => update({ concern: e.target.value || null })}
+                    className="h-11 w-full rounded-xl border border-border bg-background px-3 text-base text-foreground"
+                  >
+                    <option value="">All concerns</option>
+                    {CONCERN_OPTIONS.map((c) => (
+                      <option key={c.id} value={c.id}>
+                        {c.name}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                <div className="flex flex-col gap-1.5">
+                  <label
+                    htmlFor="mobile-sort"
+                    className="text-xs font-semibold uppercase tracking-wider text-muted-foreground"
+                  >
+                    Sort
+                  </label>
+                  <select
+                    id="mobile-sort"
+                    value={filters.sort}
+                    onChange={(e) => update({ sort: e.target.value as SortKey })}
+                    className="h-11 w-full rounded-xl border border-border bg-background px-3 text-base text-foreground"
+                  >
+                    {(Object.keys(SORT_LABELS) as SortKey[])
+                      .filter((k) => k !== 'rating' || hasRatings)
+                      .map((k) => (
+                        <option key={k} value={k}>
+                          {SORT_LABELS[k]}
+                        </option>
+                      ))}
+                  </select>
+                </div>
+
+                <div className="flex items-center gap-3 pt-3">
+                  {activeCount > 0 && (
+                    <Button
+                      type="button"
+                      variant="outline"
+                      className="h-11 rounded-full px-5 text-sm"
+                      onClick={() => {
+                        setDraftQuery('');
+                        update({ offer: null, q: null, category: null, concern: null, filter: null, sort: 'featured' });
+                      }}
+                    >
+                      Clear all
+                    </Button>
+                  )}
+                  <Button
+                    type="button"
+                    className="h-11 flex-1 rounded-full text-sm font-medium"
+                    onClick={() => setFiltersOpen(false)}
+                  >
+                    Show {filteredProducts.length} {filteredProducts.length === 1 ? 'product' : 'products'}
+                  </Button>
+                </div>
+              </div>
+            </SheetContent>
+          </Sheet>
+
+          {activeCount > 0 && (
+            <Button
+              type="button"
+              variant="ghost"
+              className="h-11 gap-1 rounded-full px-3 text-sm"
+              onClick={() => {
+                setDraftQuery('');
+                update({ offer: null, q: null, category: null, concern: null, filter: null });
+              }}
+            >
+              <X className="h-4 w-4" aria-hidden="true" /> Clear
+            </Button>
+          )}
+          <p className="ml-auto text-sm text-muted-foreground" aria-live="polite">
+            {filteredProducts.length} {filteredProducts.length === 1 ? 'product' : 'products'}
+          </p>
+        </div>
+
+        {/* Tablet & desktop: inline filters */}
+        <div className="hidden flex-wrap items-end gap-4 md:flex">
           <div className="flex flex-col gap-1">
             <label
               htmlFor="filter-category"
-              className="text-xs font-medium uppercase tracking-[0.14em] text-muted-foreground"
+              className="text-xs font-semibold uppercase tracking-wider text-muted-foreground"
             >
               Category
             </label>
@@ -217,7 +361,7 @@ function CollectionsContent({ stock, prices, reviews, filters }: Props & { filte
               id="filter-category"
               value={filters.category ?? ''}
               onChange={(e) => update({ category: e.target.value || null })}
-              className="h-10 rounded-md border border-border bg-background px-3 text-sm"
+              className="h-11 rounded-full border border-border bg-card px-4 text-sm"
             >
               <option value="">All categories</option>
               {CATEGORY_OPTIONS.map((c) => (
@@ -230,7 +374,7 @@ function CollectionsContent({ stock, prices, reviews, filters }: Props & { filte
           <div className="flex flex-col gap-1">
             <label
               htmlFor="filter-concern"
-              className="text-xs font-medium uppercase tracking-[0.14em] text-muted-foreground"
+              className="text-xs font-semibold uppercase tracking-wider text-muted-foreground"
             >
               Concern
             </label>
@@ -238,7 +382,7 @@ function CollectionsContent({ stock, prices, reviews, filters }: Props & { filte
               id="filter-concern"
               value={filters.concern ?? ''}
               onChange={(e) => update({ concern: e.target.value || null })}
-              className="h-10 rounded-md border border-border bg-background px-3 text-sm"
+              className="h-11 rounded-full border border-border bg-card px-4 text-sm"
             >
               <option value="">All concerns</option>
               {CONCERN_OPTIONS.map((c) => (
@@ -249,14 +393,14 @@ function CollectionsContent({ stock, prices, reviews, filters }: Props & { filte
             </select>
           </div>
           <div className="flex flex-col gap-1">
-            <label htmlFor="sort" className="text-xs font-medium uppercase tracking-[0.14em] text-muted-foreground">
+            <label htmlFor="sort" className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
               Sort
             </label>
             <select
               id="sort"
               value={filters.sort}
               onChange={(e) => update({ sort: e.target.value as SortKey })}
-              className="h-10 rounded-md border border-border bg-background px-3 text-sm"
+              className="h-11 rounded-full border border-border bg-card px-4 text-sm"
             >
               {(Object.keys(SORT_LABELS) as SortKey[])
                 // "Top rated" only once genuine published reviews exist.
@@ -271,7 +415,7 @@ function CollectionsContent({ stock, prices, reviews, filters }: Props & { filte
           {activeCount > 0 && (
             <Button
               variant="ghost"
-              className="h-10 gap-1 rounded-full"
+              className="h-11 gap-1 rounded-full"
               onClick={() => {
                 setDraftQuery('');
                 update({ offer: null, q: null, category: null, concern: null, filter: null });
@@ -288,7 +432,7 @@ function CollectionsContent({ stock, prices, reviews, filters }: Props & { filte
 
       <h2 className="sr-only">Products</h2>
       {filteredProducts.length > 0 ? (
-        <div className="grid grid-cols-1 gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+        <div className="grid grid-cols-2 gap-3 sm:gap-5 md:grid-cols-3 lg:grid-cols-4 lg:gap-6">
           {filteredProducts.map((product) => (
             <ProductCard
               key={product.id}
@@ -305,25 +449,25 @@ function CollectionsContent({ stock, prices, reviews, filters }: Props & { filte
           ))}
         </div>
       ) : PRODUCTS.length === 0 ? (
-        <div className="space-y-4 py-32 text-center">
-          <h2 className="font-headline text-3xl font-normal">Our range is being prepared</h2>
+        <div className="space-y-4 py-24 text-center">
+          <h2 className="font-headline text-2xl font-bold sm:text-3xl">Our range is being prepared</h2>
           <p className="text-muted-foreground">
             Products appear here once their formulations, prices and stock are verified.
           </p>
-          <Link href="/routine-finder" className="underline">
+          <Link href="/routine-finder" className="inline-block text-primary underline">
             Explore the routine finder meanwhile
           </Link>
         </div>
       ) : (
-        <div className="space-y-6 py-24 text-center">
-          <h2 className="font-headline text-3xl font-normal">No products match</h2>
+        <div className="space-y-6 py-20 text-center">
+          <h2 className="font-headline text-2xl font-bold sm:text-3xl">No products match</h2>
           <p className="text-muted-foreground">
             {filters.q
               ? `Nothing matched “${filters.q}”. Try an ingredient (such as niacinamide), a concern or a product type.`
               : 'No product has every filter you chose.'}
           </p>
           <Button
-            className="rounded-full px-8"
+            className="h-11 rounded-full px-8"
             onClick={() => {
               setDraftQuery('');
               update({ offer: null, q: null, category: null, concern: null, filter: null });
@@ -337,16 +481,16 @@ function CollectionsContent({ stock, prices, reviews, filters }: Props & { filte
       {filters.compare.length > 0 && (
         <aside
           aria-label="Compare products"
-          className="sticky bottom-4 z-20 mx-auto mt-10 flex max-w-3xl items-center justify-between gap-4 rounded-full border border-border bg-background px-6 py-3 shadow-lg"
+          className="sticky bottom-4 z-20 mx-auto mt-10 flex max-w-3xl flex-wrap items-center justify-between gap-3 rounded-[20px] border border-border bg-card px-4 py-3 shadow-luxe-lg sm:flex-nowrap sm:rounded-full sm:px-6"
         >
-          <p className="text-sm">
+          <p className="text-sm font-medium">
             {filters.compare.length} of {MAX_COMPARE} selected to compare
           </p>
           <div className="flex gap-2">
-            <Button variant="ghost" className="rounded-full" onClick={() => update({ compare: [] })}>
+            <Button variant="ghost" className="h-11 rounded-full" onClick={() => update({ compare: [] })}>
               Clear
             </Button>
-            <Button asChild className="rounded-full" disabled={filters.compare.length < 2}>
+            <Button asChild className="h-11 rounded-full" disabled={filters.compare.length < 2}>
               <Link href={`/compare?ids=${filters.compare.join(',')}`} aria-disabled={filters.compare.length < 2}>
                 Compare {filters.compare.length < 2 ? '(choose 2 or 3)' : ''}
               </Link>

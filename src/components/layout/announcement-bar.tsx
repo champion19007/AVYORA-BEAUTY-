@@ -23,19 +23,23 @@ export function AnnouncementBar() {
   }, []);
 
   return (
-    <div className="bg-foreground text-background text-[10px] py-2 px-4 flex items-center justify-between font-semibold uppercase tracking-[0.2em] transition-colors duration-300">
+    <div className="flex items-center justify-between gap-2 bg-primary px-2 py-1.5 text-xs font-medium text-primary-foreground transition-colors duration-200">
       <button
+        type="button"
+        aria-label="Previous announcement"
         onClick={() => setIndex((prev) => (prev - 1 + MESSAGES.length) % MESSAGES.length)}
-        className="hover:opacity-70 transition-opacity"
+        className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full transition-opacity hover:opacity-80"
       >
-        <ChevronLeft className="h-3 w-3" />
+        <ChevronLeft className="h-3.5 w-3.5" aria-hidden="true" />
       </button>
-      <div className="text-center flex-1 transition-all duration-500 ease-in-out">{MESSAGES[index]}</div>
+      <div className="min-w-0 flex-1 text-center text-[11px] leading-snug sm:text-xs">{MESSAGES[index]}</div>
       <button
+        type="button"
+        aria-label="Next announcement"
         onClick={() => setIndex((prev) => (prev + 1) % MESSAGES.length)}
-        className="hover:opacity-70 transition-opacity"
+        className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full transition-opacity hover:opacity-80"
       >
-        <ChevronRight className="h-3 w-3" />
+        <ChevronRight className="h-3.5 w-3.5" aria-hidden="true" />
       </button>
     </div>
   );

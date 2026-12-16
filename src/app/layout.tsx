@@ -1,9 +1,8 @@
 import type { Metadata, Viewport } from 'next';
-import { Instrument_Serif, Inter, Jost } from 'next/font/google';
+import { Instrument_Serif, Inter, Manrope } from 'next/font/google';
 import { REDESIGN } from '@/lib/redesign';
 import { SiteFooter } from '@/components/nv/shell/site-footer';
 import { SITE_URL } from '@/data/business-info';
-import localFont from 'next/font/local';
 import './globals.css';
 import { ThemeProvider } from '@/components/theme-provider';
 import { ClientLayoutWrapper } from '@/components/layout/client-layout-wrapper';
@@ -11,50 +10,22 @@ import { DeliverTo } from '@/components/layout/deliver-to';
 import { isCustomerAuthConfigured } from '@/auth';
 
 /**
- * Foglihten carries the display headings: a high-contrast serif with real
- * lowercase, where Cinzel before it was an all-capitals face.
- *
- * Self-hosted rather than loaded from Google Fonts, which does not carry it.
- * Licensed under SIL OFL 1.1 (see fonts/Foglihten-OFL.txt), which explicitly
- * permits embedding and commercial use.
- *
- * Subset to latin and latin-ext and converted to woff2: 390KB down to 42KB,
- * an 89% reduction, since the full OTF would otherwise block first paint.
- *
- * Note it has no rupee glyph. That is fine because prices render through the
- * Price component in the body face and never touch this one — but it is why
- * nothing numeric should be set in the headline font.
+ * Clean clinical-botanical typography: Manrope (600-800) for headings,
+ * Inter for body text, and Instrument Serif (400) reserved solely for the
+ * Avyora wordmark. Loaded via next/font/google.
  */
-const foglihten = localFont({
-  src: './fonts/foglihten-068.woff2',
-  variable: '--font-display',
-  display: 'swap',
-  // Reduces the layout shift when the webfont replaces the fallback.
-  adjustFontFallback: 'Times New Roman',
-  fallback: ['Georgia', 'Times New Roman', 'serif'],
-});
-
-const jost = Jost({
+const manrope = Manrope({
   subsets: ['latin'],
-  variable: '--font-jost',
+  weight: ['600', '700', '800'],
+  variable: '--font-manrope',
   display: 'swap',
 });
 
-/**
- * Redesign faces (Nuvē reference, both SIL OFL): Inter 400 and 500 for all
- * text, Instrument Serif 400 for the wordmark only. Self-hosted by next/font
- * (never Framer's copies), swapped in after first paint with a
- * metric-matched fallback so the swap does not shift layout. Not preloaded:
- * next/font options must be literals, so preloading cannot follow the flag,
- * and preloading them while the flag is off would cost every page two
- * unused font downloads. Turn preload on when the redesign becomes the default.
- */
 const inter = Inter({
   subsets: ['latin'],
-  weight: ['400', '500'],
+  weight: ['400', '500', '600'],
   variable: '--font-inter',
   display: 'swap',
-  preload: false,
 });
 
 const instrumentSerif = Instrument_Serif({
@@ -62,7 +33,6 @@ const instrumentSerif = Instrument_Serif({
   weight: '400',
   variable: '--font-wordmark',
   display: 'swap',
-  preload: false,
   fallback: ['Georgia', 'Times New Roman', 'serif'],
 });
 
@@ -137,7 +107,7 @@ export default function RootLayout({
     <html
       lang="en"
       suppressHydrationWarning
-      className={`${foglihten.variable} ${jost.variable} ${inter.variable} ${instrumentSerif.variable}`}
+      className={`${manrope.variable} ${inter.variable} ${instrumentSerif.variable}`}
     >
       <body
         className={

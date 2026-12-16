@@ -5,103 +5,82 @@
 @layer base {
   :root {
     /* ---------------------------------------------------------------
-     * Avyora brand palette, sampled directly from the logo:
-     *   Navy    #16265E  – the "A" monogram and wordmark
-     *   Gold    #C9A227  – the arc, ribbon, star and lotus
-     *   Leaf    #2E8B22  – the botanical sprigs
-     *   Ivory   #FAF8F3  – the logo's paper ground
+     * Avyora "clean clinical-botanical" palette:
+     *   Page     #FBFBF9  – near-white clinical paper
+     *   Card     #FFFFFF  – pure white surfaces
+     *   Line     #E7E8E4  – cool hairline borders
+     *   Ink      #111613  – deep botanical charcoal
+     *   Muted    #5C635E  – slate sage secondary text
+     *   Accent   #0F5C5A  – deep teal (actions, links, focus)
+     *   Wash     #E7F1EE  – pale teal surface wash
      * ------------------------------------------------------------- */
-    --background: 40 33% 97%;
-    --foreground: 224 60% 16%;
+    --background: 60 20% 98%;
+    --foreground: 144 13% 8%;
 
     --card: 0 0% 100%;
-    --card-foreground: 224 60% 16%;
+    --card-foreground: 144 13% 8%;
     --popover: 0 0% 100%;
-    --popover-foreground: 224 60% 16%;
+    --popover-foreground: 144 13% 8%;
 
-    /* Gold is the accent, not the workhorse: used for price, rules,
-       badges and hover states rather than large fills. */
-    --primary: 43 68% 47%;
-    --primary-foreground: 224 60% 12%;
-    /*
-     * The same gold, dark enough to read as small text on a light surface.
-     *
-     * `--primary` at 47% lightness measures 2.4:1 against the cream page
-     * background — well under the 4.5:1 that small text needs — so every gold
-     * eyebrow label on the site was decorative rather than legible. It cannot
-     * simply be darkened, because the same token fills buttons where the navy
-     * `--primary-foreground` sits on top: darkening it there would break that
-     * pairing instead.
-     *
-     * So: one gold for fills, a deeper one for type. 30% lightness measures
-     * about 4.7:1 on cream and stays recognisably the same colour.
-     */
-    --primary-text: 43 68% 30%;
+    --primary: 178 72% 21%;
+    --primary-foreground: 0 0% 100%;
+    --primary-text: 178 72% 21%;
 
-    --secondary: 224 40% 96%;
-    --secondary-foreground: 224 60% 16%;
+    --secondary: 162 26% 93%;
+    --secondary-foreground: 178 72% 21%;
 
-    --muted: 40 20% 94%;
-    --muted-foreground: 224 15% 42%;
+    --muted: 80 10% 95%;
+    --muted-foreground: 137 4% 37%;
 
-    --accent: 43 68% 47%;
-    --accent-foreground: 224 60% 12%;
+    --accent: 162 26% 93%;
+    --accent-foreground: 178 72% 21%;
 
-    /* Botanical green, reserved for "in stock" / natural-origin cues. */
-    --leaf: 112 60% 34%;
+    --leaf: 178 72% 21%;
 
-    --destructive: 0 72% 48%;
+    --destructive: 4 76% 40%;
     --destructive-foreground: 0 0% 98%;
 
-    --border: 224 20% 89%;
-    --input: 224 20% 89%;
-    --ring: 43 68% 47%;
+    --border: 75 8% 90%;
+    --input: 75 8% 88%;
+    --ring: 178 72% 21%;
 
-    --radius: 0.5rem;
+    --radius: 1.25rem;
 
-    /* Avyora Beauty sub-brand, sampled from its supplied artwork. Kept as a
-       token rather than a hex literal in the component so it flips with the
-       theme like every other colour. */
-    --beauty-pink: #c01050;
+    --beauty-pink: #0f5c5a;
   }
 
   .dark {
-    /* Night mode reads as deep navy lacquer with gold leaf, mirroring
-       the logo on a dark ground. */
-    --background: 224 55% 7%;
-    --foreground: 40 30% 95%;
+    --background: 150 16% 7%;
+    --foreground: 60 15% 96%;
 
-    --card: 224 48% 11%;
-    --card-foreground: 40 30% 95%;
-    --popover: 224 50% 9%;
-    --popover-foreground: 40 30% 95%;
+    --card: 150 14% 11%;
+    --card-foreground: 60 15% 96%;
+    --popover: 150 14% 10%;
+    --popover-foreground: 60 15% 96%;
 
-    --primary: 43 76% 60%;
-    --primary-foreground: 224 60% 8%;
-    /* On a dark surface the problem inverts: gold needs to be lighter, not
-       darker, and the fill colour is already bright enough to read as text. */
-    --primary-text: 43 76% 60%;
+    --primary: 176 54% 46%;
+    --primary-foreground: 150 16% 7%;
+    --primary-text: 176 54% 58%;
 
-    --secondary: 224 35% 17%;
-    --secondary-foreground: 40 30% 95%;
+    --secondary: 174 20% 18%;
+    --secondary-foreground: 60 15% 96%;
 
-    --muted: 224 32% 16%;
-    --muted-foreground: 224 12% 68%;
+    --muted: 150 12% 16%;
+    --muted-foreground: 145 8% 68%;
 
-    --accent: 43 76% 60%;
-    --accent-foreground: 224 60% 8%;
+    --accent: 174 20% 18%;
+    --accent-foreground: 60 15% 96%;
 
-    --leaf: 112 45% 52%;
+    --leaf: 176 54% 52%;
 
-    --destructive: 0 62% 52%;
+    --destructive: 4 72% 52%;
     --destructive-foreground: 0 0% 98%;
 
-    --border: 224 28% 21%;
-    --input: 224 28% 21%;
-    --ring: 43 76% 60%;
+    --border: 150 12% 20%;
+    --input: 150 12% 20%;
+    --ring: 176 54% 46%;
 
-    /* Lightened: the crimson is too dark to read on the dark ground. */
-    --beauty-pink: #f06aa0;
+    --beauty-pink: #5ec2be;
   }
 }
 
@@ -109,8 +88,12 @@
   * {
     @apply border-border;
   }
+  html,
   body {
-    @apply bg-background text-foreground antialiased transition-colors duration-300;
+    overflow-x: clip;
+  }
+  body {
+    @apply bg-background text-foreground antialiased transition-colors duration-200;
     font-feature-settings:
       'kern' 1,
       'liga' 1;
@@ -119,40 +102,27 @@
   h2,
   h3,
   h4 {
-    @apply font-headline;
+    @apply font-headline tracking-tight;
   }
 }
 
 @layer components {
-  /* Thin gold rule used to separate sections, echoing the arc that
-     sweeps over the logo's monogram. */
+  /* Subtle clinical hairline divider. */
   .rule-gold {
-    @apply block h-px w-full;
-    background-image: linear-gradient(to right, transparent, hsl(var(--primary) / 0.55), transparent);
+    @apply block h-px w-full bg-border;
   }
 
-  /*
-   * Small caps eyebrow above section headings.
-   *
-   * Uses the text-safe gold rather than the fill gold. At 11px with wide
-   * tracking this is the smallest type on the site, so it is the least
-   * forgiving place to spend contrast on brand colour.
-   */
   .eyebrow {
-    @apply text-[11px] font-semibold uppercase tracking-[0.32em];
+    @apply text-xs font-semibold uppercase tracking-[0.16em];
     color: hsl(var(--primary-text));
   }
 
-  /* Soft, warm elevation. Replaces the old hard-offset brutalist shadow. */
+  /* Subtle elevation reserved for hover and elevated overlays. */
   .shadow-luxe {
-    box-shadow:
-      0 1px 2px hsl(224 60% 16% / 0.04),
-      0 8px 24px -8px hsl(224 60% 16% / 0.1);
+    box-shadow: 0 8px 24px -10px rgb(17 22 19 / 0.08);
   }
   .shadow-luxe-lg {
-    box-shadow:
-      0 2px 4px hsl(224 60% 16% / 0.05),
-      0 24px 48px -12px hsl(224 60% 16% / 0.18);
+    box-shadow: 0 16px 40px -14px rgb(17 22 19 / 0.12);
   }
 }
 
@@ -181,41 +151,63 @@
 }
 
 /* -------------------------------------------------------------------------- */
-/* Redesign tokens (Nuvē desktop reference, measured 8 Oct 2026;             */
-/* docs/redesign-reference/nuve-reference-2026-10-08.md)                      */
+/* Clean clinical-botanical design tokens (--nv-*)                            */
 /* -------------------------------------------------------------------------- */
 
 @layer base {
   :root {
-    /* Colour: warm botanical (cream, forest ink, sage), replacing the measured greys. */
-    --nv-page: #f6f1e9;
-    --nv-ink: #1f2b23;
-    --nv-muted: #6b6459;
-    --nv-faint: #c9bfae;
-    --nv-card: #fffdf8;
-    --nv-line: #e6ddcf;
-    --nv-accent: #4a6b4f;
-    --nv-accent-soft: #e4e9d8;
-    --nv-glass: rgba(255, 255, 255, 0.24);
-    /* Not in the reference: a status colour with 4.5:1 contrast on white for errors. */
+    --nv-page: #fbfbf9;
+    --nv-ink: #111613;
+    --nv-muted: #5c635e;
+    --nv-faint: #bfc5c0;
+    --nv-card: #ffffff;
+    --nv-line: #e7e8e4;
+    --nv-accent: #0f5c5a;
+    --nv-accent-soft: #e7f1ee;
+    --nv-glass: rgba(17, 22, 19, 0.48);
     --nv-danger: #b42318;
-    /* Geometry: measured. */
+
+    /* Product packaging tints */
+    --nv-tint-sage: #e3ebdd;
+    --nv-tint-ivory: #f3f0e8;
+    --nv-tint-cloud: #eef0f3;
+    --nv-tint-sand: #f1e6d6;
+    --nv-tint-amber: #f6e3c8;
+    --nv-tint-lilac: #e9e3f2;
+
+    /* Geometry */
     --nv-gutter: 40px;
     --nv-container: 1240px;
-    --nv-gap: 8px;
-    --nv-radius-card: 18px;
-    --nv-radius-inner: 12px;
-    --nv-radius-pill: 100px;
+    --nv-gap: 16px;
+    --nv-radius-card: 20px;
+    --nv-radius-inner: 14px;
+    --nv-radius-pill: 9999px;
     --nv-header-height: 76px;
-    /* Motion: proposed (the reference's runtime timings are not measurable). */
+
+    /* Motion */
     --nv-ease: cubic-bezier(0.22, 1, 0.36, 1);
-    --nv-duration-reveal: 600ms;
-    --nv-duration-overlay: 500ms;
-    --nv-duration-control: 300ms;
+    --nv-duration-reveal: 500ms;
+    --nv-duration-overlay: 360ms;
+    --nv-duration-control: 220ms;
+  }
+  /* Browser surfaces in the brand palette instead of the default blue. */
+  :root {
+    accent-color: var(--nv-accent);
+    caret-color: var(--nv-accent);
+    scrollbar-color: var(--nv-faint) transparent;
+  }
+  ::selection {
+    background: var(--nv-accent-soft);
+    color: var(--nv-ink);
+  }
+  a {
+    text-underline-offset: 0.2em;
   }
   @media (max-width: 1023px) {
     :root {
       --nv-gutter: 16px;
+      --nv-gap: 12px;
+      --nv-header-height: 64px;
     }
   }
 }
@@ -227,66 +219,52 @@
     @apply outline-none;
   }
   .nv-focus:focus-visible {
-    outline: 2px solid var(--nv-ink);
-    outline-offset: 4px;
+    outline: 2px solid var(--nv-accent);
+    outline-offset: 3px;
   }
   .nv-focus-light:focus-visible {
     outline: 2px solid #ffffff;
-    outline-offset: 4px;
+    outline-offset: 3px;
   }
 
-  /*
-   * Scroll reveal with no JavaScript: content is visible by default and only
-   * animates where the browser supports view timelines and the visitor has
-   * not asked for reduced motion. Under reduced motion, or without support,
-   * the final state is all there is (the reference keeps unrevealed content
-   * hidden under reduced motion; Avyora does not).
-   */
-  @media (prefers-reduced-motion: no-preference) {
-    @supports (animation-timeline: view()) {
-      .nv-reveal {
-        animation: nv-reveal linear both;
-        animation-timeline: view();
-        animation-range: entry 0% entry 60%;
-      }
-    }
+  /* Subtle hover-only elevation for clinical-botanical cards. */
+  .nv-card-hover {
+    @apply transition-shadow duration-200;
+  }
+  .nv-card-hover:hover {
+    box-shadow: 0 14px 34px -14px rgba(17, 22, 19, 0.12);
   }
 }
 
 /*
- * Redesign theme (body.nv-theme, NEXT_PUBLIC_REDESIGN=1): the existing
- * component tokens mapped onto the measured palette, so every existing page
- * (collections, product, wishlist, bag, checkout, account, staff) takes the
- * new look without touching its logic. On <body> rather than a wrapper so
- * portalled drawers, dialogs and toasts are themed too. Values: #FAFAFA page,
- * #1A1A1A ink, #696666 muted, #E8E8E8 lines, white cards, ink as the primary
- * (the reference's dark pill buttons). The display and body faces become Inter.
+ * Storefront theme tokens mapped onto the clean clinical-botanical palette so
+ * every page (collections, product, wishlist, bag, checkout, orders) shares the
+ * same visual system.
  */
 .nv-theme {
-  --background: 38 41% 94%;
-  --foreground: 140 16% 15%;
-  --card: 43 100% 99%;
-  --card-foreground: 140 16% 15%;
-  --popover: 43 100% 99%;
-  --popover-foreground: 140 16% 15%;
-  --primary: 140 16% 15%;
-  --primary-foreground: 43 100% 99%;
-  --primary-text: 140 16% 15%;
-  --secondary: 37 33% 90%;
-  --secondary-foreground: 140 16% 15%;
-  --muted: 37 33% 91%;
-  --muted-foreground: 36 8% 38%;
-  --accent: 80 26% 88%;
-  --accent-foreground: 140 16% 15%;
-  --border: 37 30% 86%;
-  --input: 37 30% 84%;
-  --ring: 128 18% 35%;
-  --radius: 18px;
-  --font-display: var(--font-inter);
+  --background: 60 20% 98%;
+  --foreground: 144 13% 8%;
+  --card: 0 0% 100%;
+  --card-foreground: 144 13% 8%;
+  --popover: 0 0% 100%;
+  --popover-foreground: 144 13% 8%;
+  --primary: 178 72% 21%;
+  --primary-foreground: 0 0% 100%;
+  --primary-text: 178 72% 21%;
+  --secondary: 162 26% 93%;
+  --secondary-foreground: 178 72% 21%;
+  --muted: 80 10% 95%;
+  --muted-foreground: 137 4% 37%;
+  --accent: 162 26% 93%;
+  --accent-foreground: 178 72% 21%;
+  --border: 75 8% 90%;
+  --input: 75 8% 88%;
+  --ring: 178 72% 21%;
+  --radius: 20px;
+  --font-display: var(--font-manrope);
   --font-jost: var(--font-inter);
 }
 
-/* Existing pages under the redesign: the reference's column, no gold ornaments, neutral eyebrows. */
 .nv-theme .container {
   max-width: calc(var(--nv-container) + 2 * var(--nv-gutter));
   padding-left: var(--nv-gutter);
@@ -297,50 +275,29 @@
 }
 .nv-theme .eyebrow {
   color: var(--nv-accent);
-  letter-spacing: 0;
-  font-size: 14px;
+  letter-spacing: 0.14em;
+  font-size: 12px;
 }
 
-/* Under the redesign (body.font-nv) h3-h6 are Inter; h1/h2 use Instrument Serif (400 only, so no faux bold, and looser tracking than the sans scale). */
-.font-nv :is(h3, h4, h5, h6) {
-  font-family: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
-}
-.font-nv :is(h1, h2) {
-  font-family: var(--font-wordmark), Georgia, 'Times New Roman', serif;
-  font-weight: 400;
-  letter-spacing: -0.015em;
+/* Headings in Manrope (600-800, tight tracking); body in Inter. Instrument Serif is wordmark-only. */
+.font-nv :is(h1, h2, h3, h4, h5, h6) {
+  font-family: var(--font-manrope), ui-sans-serif, system-ui, sans-serif;
+  letter-spacing: -0.025em;
 }
 
-@keyframes nv-reveal {
-  from {
-    opacity: 0;
-    transform: translateX(-20px);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
-}
-
-/*
- * Hero entrance (observed: text and image settle on load, image slightly
- * scaled; timings proposed). Only with no reduced-motion preference; the
- * resting state is the final one, so nothing is hidden if CSS animations
- * do not run.
- */
 @media (prefers-reduced-motion: no-preference) {
   .nv-hero-in {
-    animation: nv-hero-in 700ms var(--nv-ease) both;
+    animation: nv-hero-in 500ms var(--nv-ease) both;
   }
   .nv-hero-image {
-    animation: nv-hero-image 1400ms var(--nv-ease) both;
+    animation: nv-hero-image 900ms var(--nv-ease) both;
   }
 }
 
 @keyframes nv-hero-in {
   from {
     opacity: 0;
-    transform: translateY(16px);
+    transform: translateY(10px);
   }
   to {
     opacity: 1;
@@ -350,7 +307,7 @@
 
 @keyframes nv-hero-image {
   from {
-    transform: scale(1.05);
+    transform: scale(1.03);
   }
   to {
     transform: none;

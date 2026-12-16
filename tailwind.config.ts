@@ -11,32 +11,32 @@ export default {
   theme: {
     extend: {
       fontFamily: {
-        /* Foglihten is the display serif; Jost carries everything else.
-           Prices deliberately use the body face — Foglihten has no rupee
-           glyph, which is the same trap Cinzel fell into. */
-        sans: ['var(--font-jost)', 'ui-sans-serif', 'system-ui', 'sans-serif'],
-        body: ['var(--font-jost)', 'ui-sans-serif', 'system-ui', 'sans-serif'],
-        headline: ['var(--font-display)', 'ui-serif', 'Georgia', 'serif'],
-        /* Redesign (Nuvē reference): Inter for everything, Instrument Serif for the wordmark only. */
+        sans: ['var(--font-inter)', 'ui-sans-serif', 'system-ui', 'sans-serif'],
+        body: ['var(--font-inter)', 'ui-sans-serif', 'system-ui', 'sans-serif'],
+        headline: ['var(--font-manrope)', 'ui-sans-serif', 'system-ui', 'sans-serif'],
         nv: ['var(--font-inter)', 'ui-sans-serif', 'system-ui', 'sans-serif'],
+        'nv-display': ['var(--font-manrope)', 'ui-sans-serif', 'system-ui', 'sans-serif'],
         wordmark: ['var(--font-wordmark)', 'ui-serif', 'Georgia', 'serif'],
       },
-      /* Measured type scale: [size, { lineHeight, letterSpacing, fontWeight }]. Identical at 1280, 1440 and 1920. */
+      /* Clean clinical-botanical type scale: Manrope headings with tight tracking, Inter body. */
       fontSize: {
-        'nv-hero': ['clamp(48px, 12vw, 100px)', { lineHeight: '1', letterSpacing: '-6px', fontWeight: '500' }],
-        'nv-display': ['clamp(42px, 10vw, 80px)', { lineHeight: '1.1', letterSpacing: '-3.2px', fontWeight: '500' }],
-        'nv-figure': ['48px', { lineHeight: '48px', letterSpacing: '-1.92px', fontWeight: '500' }],
-        'nv-statement': ['clamp(28px, 6vw, 40px)', { lineHeight: '1.3', letterSpacing: '-1.6px', fontWeight: '500' }],
-        'nv-title': ['clamp(26px, 5vw, 32px)', { lineHeight: '1.1', letterSpacing: '-1.28px', fontWeight: '500' }],
-        'nv-lead': ['clamp(22px, 5vw, 28px)', { lineHeight: '1.1', letterSpacing: '-1.12px', fontWeight: '500' }],
-        'nv-contact': ['24px', { lineHeight: '28.8px', letterSpacing: '-0.96px', fontWeight: '500' }],
-        'nv-quote': ['22px', { lineHeight: '28.6px', letterSpacing: '-0.66px', fontWeight: '500' }],
-        'nv-intro': ['20px', { lineHeight: '26px', letterSpacing: '-0.6px', fontWeight: '500' }],
-        'nv-body': ['18px', { lineHeight: '23.4px', letterSpacing: '-0.3px' }],
-        'nv-label': ['16px', { lineHeight: '20.8px', letterSpacing: '-0.64px', fontWeight: '500' }],
-        'nv-small': ['14px', { lineHeight: '19.6px', letterSpacing: '-0.56px' }],
-        'nv-wordmark': ['28px', { lineHeight: '33.6px', letterSpacing: '-0.8px', fontWeight: '400' }],
-        'nv-wordmark-lg': ['48px', { lineHeight: '48px', letterSpacing: '-0.8px', fontWeight: '400' }],
+        'nv-hero': ['clamp(32px, 6.5vw, 68px)', { lineHeight: '1.04', letterSpacing: '-0.035em', fontWeight: '700' }],
+        'nv-display': ['clamp(28px, 4.8vw, 56px)', { lineHeight: '1.08', letterSpacing: '-0.03em', fontWeight: '700' }],
+        'nv-figure': ['clamp(32px, 4vw, 44px)', { lineHeight: '1.05', letterSpacing: '-0.03em', fontWeight: '700' }],
+        'nv-statement': [
+          'clamp(22px, 3.8vw, 38px)',
+          { lineHeight: '1.22', letterSpacing: '-0.025em', fontWeight: '600' },
+        ],
+        'nv-title': ['clamp(20px, 3vw, 30px)', { lineHeight: '1.18', letterSpacing: '-0.025em', fontWeight: '700' }],
+        'nv-lead': ['clamp(19px, 2.6vw, 26px)', { lineHeight: '1.28', letterSpacing: '-0.02em', fontWeight: '600' }],
+        'nv-contact': ['20px', { lineHeight: '1.35', letterSpacing: '-0.02em', fontWeight: '600' }],
+        'nv-quote': ['19px', { lineHeight: '1.45', letterSpacing: '-0.015em', fontWeight: '500' }],
+        'nv-intro': ['17px', { lineHeight: '1.5', letterSpacing: '-0.01em', fontWeight: '500' }],
+        'nv-body': ['16px', { lineHeight: '1.6', letterSpacing: '-0.005em' }],
+        'nv-label': ['14px', { lineHeight: '1.4', letterSpacing: '0', fontWeight: '500' }],
+        'nv-small': ['13px', { lineHeight: '1.45', letterSpacing: '0' }],
+        'nv-wordmark': ['28px', { lineHeight: '34px', letterSpacing: '-0.02em', fontWeight: '400' }],
+        'nv-wordmark-lg': ['44px', { lineHeight: '48px', letterSpacing: '-0.02em', fontWeight: '400' }],
       },
       maxWidth: {
         'nv-container': 'var(--nv-container)',
@@ -95,6 +95,14 @@ export default {
           danger: 'var(--nv-danger)',
           accent: 'var(--nv-accent)',
           'accent-soft': 'var(--nv-accent-soft)',
+          tint: {
+            sage: 'var(--nv-tint-sage)',
+            ivory: 'var(--nv-tint-ivory)',
+            cloud: 'var(--nv-tint-cloud)',
+            sand: 'var(--nv-tint-sand)',
+            amber: 'var(--nv-tint-amber)',
+            lilac: 'var(--nv-tint-lilac)',
+          },
         },
         destructive: {
           DEFAULT: 'hsl(var(--destructive))',

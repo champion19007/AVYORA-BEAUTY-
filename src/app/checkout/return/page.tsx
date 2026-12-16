@@ -99,11 +99,14 @@ function ReturnInner() {
   }[state];
 
   return (
-    <div className="container mx-auto max-w-xl px-4 py-24 text-center" role="status" aria-live="polite">
-      {state === 'checking' && <Loader2 className="mx-auto h-8 w-8 animate-spin text-muted-foreground" />}
+    <div className="container mx-auto max-w-xl px-4 py-16 text-center sm:py-24" role="status" aria-live="polite">
+      {state === 'checking' && <Loader2 className="mx-auto h-8 w-8 animate-spin text-primary" />}
       <p className="mt-6 text-base">{copy}</p>
       {state !== 'checking' && (
-        <Link href="/checkout" className="mt-8 inline-block text-sm underline underline-offset-4">
+        <Link
+          href="/checkout"
+          className="mt-8 inline-flex h-11 items-center rounded-full bg-primary px-6 text-sm font-medium text-primary-foreground hover:bg-primary/90"
+        >
           Back to checkout
         </Link>
       )}

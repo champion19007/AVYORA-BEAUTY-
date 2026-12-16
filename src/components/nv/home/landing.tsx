@@ -20,6 +20,7 @@ import { QuickAdd } from './quick-add';
 import { SupportForm } from './support-form';
 import type { EssentialStep, LandingProduct, LandingReview } from './data';
 import { PromoBadge } from '@/components/product/promo-badge';
+import { productTint } from '@/components/product/product-tint';
 
 /**
  * The redesign landing page below the hero, in the reference's section
@@ -52,7 +53,14 @@ function Photo({
     <div
       className={`relative overflow-hidden bg-[radial-gradient(ellipse_at_60%_35%,#4a4642,#1a1a1a_75%)] ${className ?? ''}`}
     >
-      <Image src={p.src} alt={p.alt} fill sizes={sizes} className={`object-cover ${p.pos ?? 'object-center'}`} />
+      <Image
+        src={p.src}
+        alt={p.alt}
+        fill
+        sizes={sizes}
+        placeholder="blur"
+        className={`object-cover ${p.pos ?? 'object-center'}`}
+      />
       {p.scrim && <div aria-hidden="true" className={`absolute inset-0 ${p.scrim}`} />}
       {children}
     </div>
@@ -60,7 +68,7 @@ function Photo({
 }
 
 const Heading = ({ id, children, className }: { id: string; children: React.ReactNode; className?: string }) => (
-  <h2 id={id} className={`text-nv-display font-medium ${className ?? ''}`}>
+  <h2 id={id} className={`font-headline text-nv-display font-bold ${className ?? ''}`}>
     {children}
   </h2>
 );
@@ -69,41 +77,36 @@ const Heading = ({ id, children, className }: { id: string; children: React.Reac
 
 export function About() {
   return (
-    <section aria-labelledby="about-heading" className="nv-reveal bg-nv-page pb-16 pt-20 lg:pb-[100px] lg:pt-[150px]">
-      <div className={`${COLUMN} grid gap-8 lg:grid-cols-[392px_1fr] lg:gap-x-[64px] lg:gap-y-0`}>
-        <Photo slot="about" sizes="392px" className="h-[420px] rounded-nv-card lg:h-[512px]" />
-        <div className="flex flex-col justify-between gap-8 lg:h-[512px] lg:gap-0">
-          <h2 id="about-heading" className="text-nv-lead lg:indent-[70px] font-medium">
+    <section aria-labelledby="about-heading" className="bg-nv-page py-12 sm:py-16 lg:py-24">
+      <div className={COLUMN}>
+        <div className="flex min-w-0 flex-col gap-8 lg:gap-12">
+          <h2 id="about-heading" className="max-w-[900px] font-headline text-nv-lead font-semibold text-nv-ink">
             Avyora builds a routine around your skin,{' '}
             <span className="text-nv-muted">your budget and the products you already own.</span> Start with cleanse,
             moisturise and protect, and add a treatment only when its directions have been reviewed.
           </h2>
-          <div className="grid gap-nv-gap sm:grid-cols-2 lg:h-[347px]">
-            <div className="flex flex-col rounded-nv-card bg-nv-card p-6">
-              <p className="text-nv-label">Your week, planned</p>
-              <p className="mt-auto text-nv-figure font-medium">
-                7<span className="ml-1 align-top text-nv-intro">days</span>
+          <div className="grid gap-nv-gap sm:grid-cols-2 lg:min-h-[340px]">
+            <div className="flex flex-col rounded-nv-card border border-nv-line bg-nv-card p-6 nv-card-hover">
+              <p className="text-nv-label text-nv-muted">Your week, planned</p>
+              <p className="mt-4 font-headline text-nv-figure font-bold text-nv-ink lg:mt-auto">
+                7<span className="ml-1.5 align-top text-nv-intro text-nv-accent">days</span>
               </p>
               <p className="mt-3 text-nv-body text-nv-muted">Morning and evening steps for every day, in order.</p>
               <Link
                 href="/routine-finder"
-                className="nv-focus mt-6 inline-flex h-[49px] items-center justify-center rounded-nv-pill bg-nv-ink text-nv-label text-white hover:bg-nv-accent"
+                className="nv-focus mt-6 inline-flex h-11 items-center justify-center rounded-nv-pill bg-nv-accent px-5 text-sm font-medium text-white transition-colors hover:bg-nv-accent/90"
               >
                 Find your routine
               </Link>
             </div>
-            <Photo
-              slot="aboutCard"
-              sizes="388px"
-              className="flex min-h-[260px] flex-col justify-end rounded-nv-card p-6 text-white"
-            >
-              <div className="relative">
-                <p className="text-nv-contact font-medium">Reviewed before it is shown</p>
+            <div className="flex min-h-[240px] flex-col justify-end rounded-nv-card bg-nv-ink p-6 text-white">
+              <div>
+                <p className="font-headline text-nv-contact font-semibold">Reviewed before it is shown</p>
                 <p className="mt-2 text-nv-label text-white/85">
                   Directions and ingredient cautions appear only after review.
                 </p>
               </div>
-            </Photo>
+            </div>
           </div>
         </div>
       </div>
@@ -115,65 +118,71 @@ export function About() {
 
 export function Results({ products }: { products: LandingProduct[] }) {
   return (
-    <section aria-labelledby="results-heading" className="bg-nv-page pb-24 pt-16 lg:pb-[200px] lg:pt-[100px]">
+    <section aria-labelledby="results-heading" className="bg-nv-page pb-12 pt-4 sm:pb-16 sm:pt-8 lg:pb-24 lg:pt-12">
       <div className={COLUMN}>
-        <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between sm:gap-12">
-          <Heading id="results-heading">Best sellers</Heading>
-          <p className="max-w-[305px] sm:text-right text-nv-body text-nv-muted">
-            Current prices and stock, straight from the shop.
-          </p>
+        <div className="flex flex-wrap items-end justify-between gap-3">
+          <div>
+            <Heading id="results-heading">Best sellers</Heading>
+            <p className="mt-1 hidden text-nv-body text-nv-muted sm:block">
+              Current prices and stock, straight from the shop.
+            </p>
+          </div>
+          <Link
+            href="/collections"
+            className="nv-focus inline-flex min-h-[44px] items-center gap-1.5 rounded-nv-pill border border-nv-line bg-nv-card px-4 text-sm font-medium text-nv-accent transition-colors hover:border-nv-accent hover:bg-nv-accent-soft"
+          >
+            View all
+            <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+          </Link>
         </div>
         {products.length === 0 ? (
-          <p className="mt-16 text-nv-body text-nv-muted">
+          <p className="mt-8 text-nv-body text-nv-muted">
             Products are unavailable right now.{' '}
-            <Link href="/collections" className="nv-focus underline">
+            <Link href="/collections" className="nv-focus text-nv-accent underline">
               Browse the shop
             </Link>
             .
           </p>
         ) : (
-          <ul className="mt-[42px] grid gap-nv-gap sm:grid-cols-2">
+          <ul className="no-scrollbar -mx-nv-gutter mt-4 flex snap-x snap-mandatory gap-3 overflow-x-auto px-nv-gutter pb-2 sm:mx-0 sm:mt-8 sm:grid sm:grid-cols-2 sm:gap-4 sm:overflow-visible sm:px-0 sm:pb-0 lg:grid-cols-4">
             {products.map((p) => (
-              <li key={p.id} className="nv-reveal relative aspect-[616/585] overflow-hidden rounded-nv-card bg-nv-line">
-                <Image
-                  src={p.image}
-                  alt=""
-                  fill
-                  sizes="(min-width: 1320px) 616px, 50vw"
-                  className="object-cover object-center"
-                />
-                <div
-                  aria-hidden="true"
-                  className="absolute inset-0 bg-[linear-gradient(to_top,rgba(0,0,0,0.55),transparent_50%),linear-gradient(to_bottom,rgba(0,0,0,0.25),transparent_30%)]"
-                />
-                <div className="absolute left-5 top-5 flex flex-wrap gap-2 lg:left-8 lg:top-8">
-                  <PromoBadge productId={p.id} className="px-4 py-2 text-nv-label" />
-                  {p.concerns.map((c) => (
-                    <span
-                      key={c}
-                      className="rounded-nv-pill bg-nv-glass px-4 py-2 text-nv-label capitalize text-white backdrop-blur-sm"
-                    >
-                      {c.replace(/-/g, ' ')}
-                    </span>
-                  ))}
-                </div>
-                <div className="absolute inset-x-5 bottom-5 flex lg:inset-x-8 lg:bottom-8 items-end justify-between gap-6">
-                  <div className="space-y-4">
-                    <h3 className="text-nv-title font-medium text-white">
-                      <Link href={`/products/${p.slug}`} className="nv-focus-light after:absolute after:inset-0">
-                        {p.name}
-                      </Link>
-                    </h3>
-                    <div className="relative z-10">
-                      <QuickAdd productId={p.id} productName={p.name} skus={p.skus} />
-                    </div>
+              <li
+                key={p.id}
+                className="nv-card-hover group relative flex w-[70vw] max-w-[264px] shrink-0 snap-start flex-col overflow-hidden rounded-nv-card border border-nv-line bg-nv-card sm:w-auto sm:max-w-none"
+              >
+                <Link
+                  href={`/products/${p.slug}`}
+                  className="nv-focus relative aspect-[4/3] overflow-hidden sm:aspect-square"
+                  style={{ backgroundColor: productTint(p.id) }}
+                >
+                  <Image
+                    src={p.image}
+                    alt={p.name}
+                    fill
+                    sizes="(max-width: 639px) 70vw, (max-width: 1023px) 50vw, 25vw"
+                    className="object-cover object-center transition-transform duration-500 group-hover:scale-105"
+                  />
+                  <div className="absolute left-3 top-3 flex flex-wrap gap-1.5">
+                    <PromoBadge productId={p.id} className="px-2.5 py-1 text-[10px]" />
+                    {p.concerns.slice(0, 1).map((c) => (
+                      <span
+                        key={c}
+                        className="rounded-nv-pill bg-white/90 px-2.5 py-1 text-[11px] font-medium capitalize text-nv-ink backdrop-blur-sm"
+                      >
+                        {c.replace(/-/g, ' ')}
+                      </span>
+                    ))}
                   </div>
-                  <span
-                    aria-hidden="true"
-                    className="relative z-10 flex h-[46px] w-[46px] shrink-0 items-center justify-center rounded-full bg-white text-nv-ink"
-                  >
-                    <ArrowUpRight className="h-5 w-5" />
-                  </span>
+                </Link>
+                <div className="flex flex-1 flex-col p-3.5 sm:p-4">
+                  <h3 className="font-headline text-base font-bold leading-snug tracking-tight text-nv-ink sm:text-lg">
+                    <Link href={`/products/${p.slug}`} className="nv-focus hover:text-nv-accent">
+                      {p.name}
+                    </Link>
+                  </h3>
+                  <div className="mt-auto pt-3">
+                    <QuickAdd productId={p.id} productName={p.name} skus={p.skus} onImage={false} />
+                  </div>
                 </div>
               </li>
             ))}
@@ -189,14 +198,14 @@ export function Results({ products }: { products: LandingProduct[] }) {
 export function Vision() {
   return (
     <section aria-labelledby="vision-heading">
-      <Photo slot="vision" sizes="100vw" className="min-h-[560px] lg:h-screen lg:min-h-[640px]">
-        <div className={`${COLUMN} relative pt-24 lg:pt-[145px]`}>
-          <h2 id="vision-heading" className="max-w-[600px] lg:ml-6 text-nv-statement font-medium text-white">
-            “Fewer steps you can keep, <span className="text-nv-faint">chosen for your skin and your budget,</span> beat
+      <div className="bg-nv-accent">
+        <div className={`${COLUMN} py-16 sm:py-24 lg:py-32`}>
+          <h2 id="vision-heading" className="max-w-[760px] font-headline text-nv-statement font-semibold text-white">
+            “Fewer steps you can keep, <span className="text-white/70">chosen for your skin and your budget,</span> beat
             a shelf of products you never finish.”
           </h2>
         </div>
-      </Photo>
+      </div>
     </section>
   );
 }
@@ -234,29 +243,29 @@ const FEATURES = [
 
 export function Features() {
   return (
-    <section aria-labelledby="features-heading" className="bg-nv-page py-24 lg:py-[200px]">
+    <section aria-labelledby="features-heading" className="bg-nv-page py-16 sm:py-20 lg:py-28">
       <div className={COLUMN}>
-        <div className="flex flex-wrap items-center justify-between gap-6">
-          <Heading id="features-heading">How it works</Heading>
+        <div className="flex flex-wrap items-center justify-between gap-4">
+          <Heading id="features-heading">What you get</Heading>
           <Link
             href="/routine-finder"
-            className="nv-focus inline-flex h-[49px] items-center rounded-nv-pill bg-nv-ink px-6 text-nv-label text-white hover:bg-nv-accent"
+            className="nv-focus inline-flex h-11 items-center rounded-nv-pill bg-nv-accent px-6 text-sm font-medium text-white transition-colors hover:bg-nv-accent/90"
           >
             Find your routine
           </Link>
         </div>
-        <ol className="mt-[42px] grid gap-nv-gap sm:grid-cols-2 lg:grid-cols-3">
-          {FEATURES.map((f, i) => (
-            <li key={f.title} className="nv-reveal rounded-nv-card bg-nv-card p-8 lg:h-[194px]">
-              <div className="flex items-center justify-between">
-                <f.icon className="h-6 w-6" aria-hidden="true" />
-                <span className="text-nv-label text-nv-muted">{String(i + 1).padStart(2, '0')}</span>
+        {/* A plain list, not a grid of boxes: features read best as a scan of short lines. */}
+        <ul className="mt-8 grid gap-x-10 sm:mt-12 sm:grid-cols-2 lg:grid-cols-3">
+          {FEATURES.map((f) => (
+            <li key={f.title} className="flex gap-4 border-t border-nv-line py-6">
+              <f.icon className="mt-0.5 h-5 w-5 shrink-0 text-nv-accent" aria-hidden="true" />
+              <div>
+                <h3 className="font-headline text-nv-contact font-bold text-nv-ink">{f.title}</h3>
+                <p className="mt-1.5 max-w-[34ch] text-nv-label text-nv-muted">{f.text}</p>
               </div>
-              <h3 className="ml-[22px] mt-6 text-nv-contact font-medium">{f.title}</h3>
-              <p className="ml-[22px] mt-2 max-w-[260px] text-nv-label text-nv-muted">{f.text}</p>
             </li>
           ))}
-        </ol>
+        </ul>
       </div>
     </section>
   );
@@ -267,14 +276,13 @@ export function Features() {
 export function Services() {
   return (
     <section aria-labelledby="services-heading">
-      <Photo slot="services" sizes="100vw" className="lg:h-[986px]">
-        <div className={`${COLUMN} relative py-20 lg:py-[150px]`}>
-          <h2 id="services-heading" className="max-w-[600px] lg:ml-6 text-nv-statement font-medium text-white">
+      <div className="bg-nv-ink">
+        <div className={`${COLUMN} relative py-16 sm:py-20 lg:py-28`}>
+          <h2 id="services-heading" className="max-w-[600px] font-headline text-nv-statement font-semibold text-white">
             Shop the range,{' '}
             <span className="text-nv-faint">build a routine from it, look up an ingredient or read the journal.</span>
           </h2>
-          {/* The reference's service rows: label, short description, divider and arrow, each a real route. */}
-          <ul className="mt-12 max-w-[1192px] lg:ml-6 lg:mt-16 border-t border-white/20">
+          <ul className="mt-10 border-t border-white/20 lg:mt-14">
             {[
               ['Shop all products', 'Every product, with current prices and stock.', '/collections'],
               ['Routine finder', 'A weekly morning and evening routine from a short questionnaire.', '/routine-finder'],
@@ -285,11 +293,11 @@ export function Services() {
               <li key={href} className="border-b border-white/20">
                 <Link
                   href={href}
-                  className="nv-focus-light group flex items-center justify-between gap-8 py-6 text-white"
+                  className="nv-focus-light group flex min-h-[44px] items-center justify-between gap-6 py-5 text-white"
                 >
-                  <span>
-                    <span className="block text-nv-contact font-medium">{label}</span>
-                    <span className="mt-1 block text-nv-label text-white/70">{text}</span>
+                  <span className="min-w-0">
+                    <span className="block font-headline text-nv-contact font-semibold">{label}</span>
+                    <span className="mt-1 block text-nv-label text-white/75">{text}</span>
                   </span>
                   <ArrowUpRight
                     className="nv-motion h-5 w-5 shrink-0 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
@@ -300,7 +308,7 @@ export function Services() {
             ))}
           </ul>
         </div>
-      </Photo>
+      </div>
     </section>
   );
 }
@@ -309,18 +317,18 @@ export function Services() {
 
 export function Testimonials({ review }: { review: LandingReview | null }) {
   return (
-    <section aria-labelledby="testimonials-heading" className="bg-nv-page pb-16 pt-24 lg:pb-[100px] lg:pt-[200px]">
+    <section aria-labelledby="testimonials-heading" className="bg-nv-page py-16 sm:py-20 lg:py-28">
       <div className={COLUMN}>
-        <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
           <Heading id="testimonials-heading">{review ? 'From customers' : 'Simple skincare'}</Heading>
-          <p className="max-w-[300px] sm:text-right text-nv-body text-nv-muted">
+          <p className="max-w-[320px] text-nv-body text-nv-muted sm:text-right">
             Understand your skin and build a routine you can keep.
           </p>
         </div>
-        <div className="mt-[42px] grid gap-nv-gap lg:h-[515px] lg:grid-cols-[304px_1fr_304px]">
-          <div className="flex flex-col rounded-nv-card bg-nv-card p-8">
-            <p className="font-wordmark text-nv-wordmark">Avyora</p>
-            <h3 className="mt-auto text-nv-title font-medium">
+        <div className="mt-8 grid gap-nv-gap sm:mt-10 lg:grid-cols-[280px_1fr_280px] xl:grid-cols-[304px_1fr_304px]">
+          <div className="flex flex-col rounded-nv-card border border-nv-line bg-nv-card p-6 sm:p-7 nv-card-hover">
+            <p className="font-wordmark text-nv-wordmark text-nv-ink">Avyora</p>
+            <h3 className="mt-6 font-headline text-nv-title font-bold text-nv-ink lg:mt-auto">
               Built around
               <br />
               your skin
@@ -330,48 +338,47 @@ export function Testimonials({ review }: { review: LandingReview | null }) {
             </p>
             <Link
               href="/routine-finder"
-              className="nv-focus mt-6 inline-flex h-[49px] items-center justify-center rounded-nv-pill bg-nv-ink text-nv-label text-white hover:bg-nv-accent"
+              className="nv-focus mt-6 inline-flex h-11 items-center justify-center rounded-nv-pill bg-nv-accent px-5 text-sm font-medium text-white transition-colors hover:bg-nv-accent/90"
             >
               Find your routine
             </Link>
           </div>
           <Photo
             slot="testimonial"
-            sizes="(min-width: 1024px) 616px, 100vw"
-            className="aspect-[4/3] rounded-nv-card lg:aspect-auto"
+            sizes="(min-width: 1024px) 580px, 100vw"
+            className="aspect-[4/3] rounded-nv-card border border-nv-line lg:aspect-auto lg:min-h-[420px]"
           />
-          <div className="flex flex-col rounded-nv-card bg-nv-card p-8">
+          <div className="flex flex-col rounded-nv-card border border-nv-line bg-nv-card p-6 sm:p-7 nv-card-hover">
             {review ? (
               <>
                 <p className="flex gap-1" aria-label={`Rated ${review.rating} out of 5`}>
                   {Array.from({ length: 5 }, (_, i) => (
                     <Star
                       key={i}
-                      className={`h-4 w-4 ${i < review.rating ? 'fill-nv-ink' : 'text-nv-line'}`}
+                      className={`h-4 w-4 ${i < review.rating ? 'fill-nv-accent text-nv-accent' : 'text-nv-line'}`}
                       aria-hidden="true"
                     />
                   ))}
                 </p>
-                {/* The card has a fixed measured height: long reviews are clamped, with the full text on the product page. */}
-                <blockquote className="mt-6 line-clamp-[8] text-nv-quote font-medium">“{review.body}”</blockquote>
+                <blockquote className="mt-6 line-clamp-[8] text-nv-quote font-medium text-nv-ink">
+                  “{review.body}”
+                </blockquote>
                 {review.productSlug && (
                   <Link
                     href={`/products/${review.productSlug}#reviews-heading`}
-                    className="nv-focus mt-3 text-nv-small underline underline-offset-4"
+                    className="nv-focus mt-3 inline-flex min-h-[44px] items-center text-nv-small font-medium text-nv-accent underline underline-offset-4"
                   >
                     Read the full review
                   </Link>
                 )}
-                <p className="mt-auto text-nv-label">{review.productName}</p>
+                <p className="mt-auto pt-4 text-nv-label font-medium text-nv-ink">{review.productName}</p>
                 <p className="text-nv-small text-nv-muted">
                   {review.verified ? 'Verified purchase' : 'Customer review'}
                 </p>
               </>
             ) : (
               <>
-                {/* No published reviews yet: product education, labelled as such, instead of a testimonial. */}
-                <p className="text-nv-small uppercase text-nv-muted">How routines work</p>
-                <p className="mt-6 text-nv-quote font-medium">
+                <p className="text-nv-quote font-medium text-nv-ink">
                   Essentials every day. A treatment only when its directions have been reviewed, and never while your
                   skin is irritated.
                 </p>
@@ -396,66 +403,72 @@ export function Pricing({ steps }: { steps: EssentialStep[] }) {
   const priced = steps.filter((s) => s.from);
   const total = priced.reduce((n, s) => n + s.from!.sku.pricePaise, 0);
   return (
-    <section aria-labelledby="pricing-heading" className="bg-nv-page pb-24 pt-16 lg:pb-[200px] lg:pt-[100px]">
+    <section aria-labelledby="pricing-heading" className="bg-nv-page py-16 sm:py-20 lg:py-28">
       <div className={COLUMN}>
-        <h2 id="pricing-heading" className="max-w-[600px] text-nv-title font-medium">
+        <h2 id="pricing-heading" className="max-w-[600px] font-headline text-nv-title font-bold text-nv-ink">
           See how Avyora builds your routine <span className="text-nv-muted">and what the essentials cost</span> today
         </h2>
-        <div className="mt-[42px] grid gap-nv-gap lg:grid-cols-[408px_1fr]">
-          <ol className="flex flex-col gap-nv-gap">
+        <div className="mt-8 grid gap-10 sm:mt-12 lg:grid-cols-[360px_1fr] lg:gap-16 xl:grid-cols-[408px_1fr]">
+          {/* The steps are a real sequence, so they keep their numbers; no boxes or progress dots. */}
+          <ol>
             {STEPS.map((s, i) => (
-              <li key={s.title} className="nv-reveal rounded-nv-card bg-nv-card p-8 lg:h-[192px]">
-                <div className="flex items-center justify-between">
-                  <span className="text-nv-label text-nv-muted">{String(i + 1).padStart(2, '0')}</span>
-                  <span aria-hidden="true" className="flex gap-1">
-                    {[0, 1, 2].map((d) => (
-                      <span key={d} className={`h-2 w-2 rounded-full ${d <= i ? 'bg-nv-ink' : 'bg-nv-line'}`} />
-                    ))}
-                  </span>
+              <li key={s.title} className="flex gap-5 border-t border-nv-line py-6 first:border-t-0 first:pt-0">
+                <span className="font-headline text-nv-contact font-bold tabular-nums text-nv-accent">{i + 1}</span>
+                <div>
+                  <h3 className="font-headline text-nv-contact font-bold text-nv-ink">{s.title}</h3>
+                  <p className="mt-1.5 text-nv-label text-nv-muted">{s.text}</p>
                 </div>
-                <h3 className="mt-6 text-nv-contact font-medium">{s.title}</h3>
-                <p className="mt-2 max-w-[260px] text-nv-label text-nv-muted">{s.text}</p>
               </li>
             ))}
           </ol>
-          <div className="rounded-nv-card bg-nv-card p-3">
-            <div className="flex min-h-[401px] flex-col rounded-nv-inner bg-nv-page p-6">
-              <h3 className="text-nv-title font-medium">The three essentials</h3>
-              <p className="mt-2 max-w-[360px] text-nv-label text-nv-muted">
+          <div className="min-w-0 rounded-nv-card border border-nv-line bg-nv-card">
+            <div className="flex flex-col p-6 sm:p-8">
+              <h3 className="font-headline text-nv-title font-bold text-nv-ink">The three essentials</h3>
+              <p className="mt-2 max-w-[420px] text-nv-label text-nv-muted">
                 Every routine starts with these. Prices are the lowest current price in stock for each step; your
                 routine finder result may choose differently.
               </p>
               <ul className="mt-6 space-y-3">
                 {steps.map((s) => (
-                  <li key={s.role} className="flex items-center justify-between gap-6 border-b border-nv-line pb-3">
-                    <span className="text-nv-label">
+                  <li
+                    key={s.role}
+                    className="flex flex-wrap items-center justify-between gap-2 border-b border-nv-line pb-3 sm:flex-nowrap sm:gap-6"
+                  >
+                    <span className="min-w-0 text-nv-label">
                       <span className="text-nv-muted">{s.label} · </span>
                       {s.from ? (
-                        <Link href={`/products/${s.from.product.slug}`} className="nv-focus hover:underline">
+                        <Link
+                          href={`/products/${s.from.product.slug}`}
+                          className="nv-focus font-medium hover:text-nv-accent hover:underline"
+                        >
                           {s.from.product.name}, {s.from.sku.size}
                         </Link>
                       ) : (
                         'Currently unavailable'
                       )}
                     </span>
-                    <span className="text-nv-label">{s.from ? `from ${formatPaise(s.from.sku.pricePaise)}` : '—'}</span>
+                    <span className="shrink-0 text-nv-label font-semibold tabular-nums text-nv-ink">
+                      {s.from ? `from ${formatPaise(s.from.sku.pricePaise)}` : '—'}
+                    </span>
                   </li>
                 ))}
               </ul>
-              <div className="mt-auto flex flex-wrap items-end justify-between gap-6 pt-8">
+              <div className="mt-auto flex flex-wrap items-center justify-between gap-4 pt-6 sm:pt-8">
                 <p>
                   <span className="text-nv-label text-nv-muted">Essentials from </span>
-                  <span className="text-nv-figure font-medium">{priced.length === 3 ? formatPaise(total) : '—'}</span>
+                  <span className="font-headline text-nv-figure font-bold tabular-nums text-nv-ink">
+                    {priced.length === 3 ? formatPaise(total) : '—'}
+                  </span>
                 </p>
                 <Link
                   href="/routine-finder"
-                  className="nv-focus inline-flex h-[49px] items-center rounded-nv-pill bg-nv-ink px-6 text-nv-label text-white hover:bg-nv-accent"
+                  className="nv-focus inline-flex h-11 w-full items-center justify-center rounded-nv-pill bg-nv-accent px-6 text-sm font-medium text-white transition-colors hover:bg-nv-accent/90 sm:w-auto"
                 >
                   Build my routine
                 </Link>
               </div>
             </div>
-            <ul className="grid gap-x-8 gap-y-3 px-6 sm:grid-cols-2 py-6 text-nv-label text-nv-muted">
+            <ul className="grid gap-x-8 gap-y-3 px-4 py-5 text-nv-label text-nv-muted sm:grid-cols-2 sm:px-6">
               {[
                 'Allergy and conflict checks',
                 'Uses products you own',
@@ -464,7 +477,7 @@ export function Pricing({ steps }: { steps: EssentialStep[] }) {
                 'Prices confirmed at checkout',
               ].map((t) => (
                 <li key={t} className="flex items-start gap-2">
-                  <Check className="mt-0.5 h-4 w-4 shrink-0 text-nv-ink" aria-hidden="true" />
+                  <Check className="mt-0.5 h-4 w-4 shrink-0 text-nv-accent" aria-hidden="true" />
                   {t}
                 </li>
               ))}
@@ -477,14 +490,6 @@ export function Pricing({ steps }: { steps: EssentialStep[] }) {
 }
 
 /* -------------------------------------------------------- Image break -- */
-
-export function ImageBreak() {
-  return (
-    <div className="relative h-screen min-h-[640px]" aria-hidden="true">
-      <Photo slot="imageBreak" sizes="100vw" className="sticky top-0 h-screen min-h-[640px]" />
-    </div>
-  );
-}
 
 /* ---------------------------------------------------------------- FAQ -- */
 
@@ -517,7 +522,7 @@ const FAQ_ITEMS = [
     answer: (
       <>
         The refund and cancellation policy sets out what can be returned and how.{' '}
-        <Link href="/refund-policy" className="nv-focus underline">
+        <Link href="/refund-policy" className="nv-focus text-nv-accent underline">
           Read the refund policy
         </Link>
         .
@@ -534,12 +539,15 @@ const FAQ_ITEMS = [
 
 export function Faq() {
   return (
-    <section aria-labelledby="faq-heading" className="bg-nv-page py-24 lg:py-[200px]">
-      <div className={`${COLUMN} grid gap-12 lg:grid-cols-[1fr_800px]`}>
+    <section aria-labelledby="faq-heading" className="bg-nv-page py-16 sm:py-20 lg:py-28">
+      <div className={`${COLUMN} grid gap-8 lg:grid-cols-[280px_1fr] lg:gap-12 xl:grid-cols-[340px_1fr]`}>
         <div className="flex flex-col">
           <Heading id="faq-heading">FAQ</Heading>
-          <p className="mt-6 max-w-[260px] text-nv-body text-nv-muted">Questions people ask before they start.</p>
-          <Link href="/assistant" className="nv-focus mt-6 inline-flex items-center gap-2 text-nv-intro lg:mt-auto">
+          <p className="mt-4 max-w-[260px] text-nv-body text-nv-muted">Questions people ask before they start.</p>
+          <Link
+            href="/assistant"
+            className="nv-focus mt-4 inline-flex min-h-[44px] w-fit items-center gap-2 text-nv-intro font-medium text-nv-accent hover:underline lg:mt-auto"
+          >
             Ask a question <span aria-hidden="true">→</span>
           </Link>
         </div>
@@ -554,21 +562,21 @@ export function Faq() {
 export function Consultation() {
   return (
     <section aria-labelledby="consultation-heading">
-      <Photo slot="consultation" sizes="100vw" className="lg:min-h-[993px]">
-        <div className={`${COLUMN} relative py-20 lg:py-[150px]`}>
-          <div className="max-w-[600px] lg:ml-6">
-            <h2 id="consultation-heading" className="text-nv-statement font-medium text-white">
+      <div className="bg-nv-ink">
+        <div className={`${COLUMN} relative py-16 sm:py-20 lg:py-28`}>
+          <div className="max-w-[600px]">
+            <h2 id="consultation-heading" className="font-headline text-nv-statement font-semibold text-white">
               Questions about your skin <span className="text-nv-faint">or an order?</span> Send us a message.
             </h2>
-            <p className="mt-6 text-nv-body text-white/70">
+            <p className="mt-4 text-nv-body text-white/80">
               A member of the team replies by email. You can also write to {SUPPORT_EMAIL}.
             </p>
-            <div className="mt-12">
+            <div className="mt-8 sm:mt-10">
               <SupportForm />
             </div>
           </div>
         </div>
-      </Photo>
+      </div>
     </section>
   );
 }

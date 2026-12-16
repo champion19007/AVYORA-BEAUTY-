@@ -45,11 +45,14 @@ const SOCIALS: { Icon: typeof Instagram; label: string; href: string | null }[] 
 function LinkColumn({ heading, links }: { heading: string; links: { name: string; href: string }[] }) {
   return (
     <div>
-      <h2 className="mb-6 font-headline text-lg font-medium tracking-wide">{heading}</h2>
-      <ul className="space-y-3">
+      <h2 className="mb-4 font-headline text-base font-bold tracking-tight">{heading}</h2>
+      <ul className="space-y-1">
         {links.map((link) => (
           <li key={link.name}>
-            <Link href={link.href} className="text-sm text-muted-foreground transition-colors hover:text-primary">
+            <Link
+              href={link.href}
+              className="inline-flex min-h-[44px] items-center break-all text-sm text-muted-foreground transition-colors hover:text-primary md:min-h-[34px]"
+            >
               {link.name}
             </Link>
           </li>
@@ -61,20 +64,20 @@ function LinkColumn({ heading, links }: { heading: string; links: { name: string
 
 export function Footer() {
   return (
-    <footer className="border-t border-border bg-card pb-10 pt-20 text-card-foreground">
-      <div className="container mx-auto grid grid-cols-1 gap-12 border-b border-border px-4 pb-16 md:grid-cols-2 lg:grid-cols-4">
-        <div className="space-y-6">
+    <footer className="border-t border-border bg-card pb-10 pt-14 text-card-foreground md:pt-16">
+      <div className="container mx-auto grid grid-cols-1 gap-10 border-b border-border px-4 pb-12 md:grid-cols-2 lg:grid-cols-4">
+        <div className="space-y-4">
           <Logo />
           <p className="max-w-xs text-sm leading-relaxed text-muted-foreground">
             Skincare built around a simple routine, delivered to your door.
           </p>
-          <div className="flex gap-4">
+          <div className="flex gap-3">
             {SOCIALS.filter((s) => s.href).map(({ Icon, label, href }) => (
               <Link
                 key={label}
                 href={href as string}
                 aria-label={label}
-                className="flex h-10 w-10 items-center justify-center rounded-full border border-border text-muted-foreground transition-colors hover:border-primary hover:text-primary"
+                className="flex h-11 w-11 items-center justify-center rounded-full border border-border text-muted-foreground transition-colors hover:border-primary hover:text-primary"
               >
                 <Icon className="h-4 w-4" />
               </Link>
@@ -97,14 +100,17 @@ export function Footer() {
 
       <div className="container mx-auto mt-8 flex flex-col items-center justify-between gap-4 px-4 text-xs text-muted-foreground md:flex-row">
         <p>© {new Date().getFullYear()} Avyora Skincare. All rights reserved.</p>
-        <div className="flex gap-6">
-          <Link href="/privacy" className="transition-colors hover:text-primary">
+        <div className="flex flex-wrap justify-center gap-4">
+          <Link href="/privacy" className="inline-flex min-h-[44px] items-center transition-colors hover:text-primary">
             Privacy
           </Link>
-          <Link href="/terms" className="transition-colors hover:text-primary">
+          <Link href="/terms" className="inline-flex min-h-[44px] items-center transition-colors hover:text-primary">
             Terms
           </Link>
-          <Link href="/refund-policy" className="transition-colors hover:text-primary">
+          <Link
+            href="/refund-policy"
+            className="inline-flex min-h-[44px] items-center transition-colors hover:text-primary"
+          >
             Refunds
           </Link>
         </div>

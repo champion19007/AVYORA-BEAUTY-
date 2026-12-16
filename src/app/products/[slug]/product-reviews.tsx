@@ -67,8 +67,8 @@ export function ProductReviews({
   };
 
   return (
-    <section aria-labelledby="reviews-heading" className="container mx-auto max-w-4xl py-16">
-      <h2 id="reviews-heading" className="text-2xl font-medium tracking-tight">
+    <section aria-labelledby="reviews-heading" className="container mx-auto max-w-4xl px-4 pb-24 pt-10 lg:py-16">
+      <h2 id="reviews-heading" className="font-headline text-2xl font-bold tracking-tight">
         Reviews
       </h2>
       <p className="mt-2 text-sm text-muted-foreground">
@@ -81,11 +81,11 @@ export function ProductReviews({
       <ul className="mt-8 space-y-6">
         {reviews.items.map((r) => (
           <li key={r.id} className="border-b border-border pb-6">
-            <div className="flex items-center gap-3">
+            <div className="flex flex-wrap items-center gap-3">
               {stars(r.rating)}
               <span className="text-xs text-muted-foreground">
                 {r.author ?? 'A customer'}
-                {r.verified && <span className="text-emerald-700"> · Verified purchase</span>} ·{' '}
+                {r.verified && <span className="font-medium text-primary"> · Verified purchase</span>} ·{' '}
                 {new Date(r.createdAt).toLocaleDateString('en-IN', { month: 'long', year: 'numeric' })}
               </span>
             </div>
@@ -98,16 +98,19 @@ export function ProductReviews({
       {state.kind === 'sent' ? (
         <p className="mt-8 text-[15px]">Thank you. Your review will appear once it has been read.</p>
       ) : !open ? (
-        <Button variant="outline" className="mt-8 rounded-full" onClick={() => setOpen(true)}>
+        <Button variant="outline" className="mt-8 h-11 rounded-full px-6" onClick={() => setOpen(true)}>
           Write a review
         </Button>
       ) : (
         <form onSubmit={submit} className="mt-8 max-w-xl space-y-4">
           <fieldset>
             <legend className="text-sm font-medium">Your rating of {productName}</legend>
-            <div className="mt-2 flex gap-2">
+            <div className="mt-2 flex flex-wrap gap-2">
               {[1, 2, 3, 4, 5].map((n) => (
-                <label key={n} className="flex items-center gap-1 text-sm">
+                <label
+                  key={n}
+                  className="inline-flex min-h-[44px] min-w-[44px] cursor-pointer items-center justify-center gap-1.5 rounded-full border border-border bg-card px-3 text-sm"
+                >
                   <input
                     type="radio"
                     name="rating"
@@ -115,6 +118,7 @@ export function ProductReviews({
                     autoComplete="off"
                     checked={rating === n}
                     onChange={() => setRating(n)}
+                    className="accent-primary"
                   />
                   {n}
                 </label>
@@ -127,7 +131,7 @@ export function ProductReviews({
               value={title}
               onChange={(e) => setTitle(e.target.value)}
               maxLength={120}
-              className="mt-1 w-full rounded-lg border border-border bg-background px-3 py-2"
+              className="mt-1.5 h-11 w-full rounded-xl border border-border bg-card px-3 text-base"
             />
           </label>
           <label className="block text-sm">
@@ -139,7 +143,7 @@ export function ProductReviews({
               maxLength={2000}
               rows={5}
               required
-              className="mt-1 w-full rounded-lg border border-border bg-background px-3 py-2"
+              className="mt-1.5 w-full rounded-xl border border-border bg-card px-3 py-2.5 text-base"
             />
           </label>
           <p className="text-xs text-muted-foreground">
@@ -147,7 +151,7 @@ export function ProductReviews({
           </p>
           <Button
             type="submit"
-            className="rounded-full"
+            className="h-11 w-full rounded-full sm:w-auto sm:px-8"
             disabled={rating === 0 || body.trim().length < 20 || state.kind === 'busy'}
           >
             {state.kind === 'busy' ? 'Sending…' : 'Send review'}

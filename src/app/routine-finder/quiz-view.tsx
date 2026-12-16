@@ -18,9 +18,9 @@ import {
 
 const optionClass = (checked: boolean) =>
   cn(
-    'flex cursor-pointer items-center gap-3 rounded-2xl border px-5 py-4 text-[15px] transition-colors',
+    'flex min-h-[52px] cursor-pointer items-center gap-3 rounded-2xl border px-4 py-3 text-[15px] transition-colors sm:px-5 sm:py-4',
     'focus-within:outline focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-primary',
-    checked ? 'border-foreground bg-foreground/[0.04]' : 'border-border hover:border-foreground/40'
+    checked ? 'border-primary bg-primary/[0.07] font-medium' : 'border-border bg-card hover:border-primary/50'
   );
 
 /**
@@ -69,14 +69,14 @@ export function QuizView({
   const error = showErrors ? errorFor(q, answers) : null;
 
   return (
-    <div className="mx-auto max-w-3xl px-6 py-16">
-      <div className="mb-10">
-        <p className="text-xs uppercase tracking-[0.2em] text-muted-foreground" aria-live="polite">
+    <div className="mx-auto max-w-3xl px-5 py-8 sm:px-6 sm:py-16">
+      <div className="mb-6 sm:mb-10">
+        <p className="text-sm tabular-nums text-muted-foreground" aria-live="polite">
           Question {index + 1} of {questions.length}
         </p>
-        <div className="mt-3 h-px w-full bg-border" aria-hidden="true">
+        <div className="mt-2 h-1 w-full overflow-hidden rounded-full bg-border" aria-hidden="true">
           <div
-            className="h-px bg-foreground transition-all"
+            className="h-1 rounded-full bg-primary transition-all"
             style={{ width: `${((index + 1) / questions.length) * 100}%` }}
           />
         </div>
@@ -94,7 +94,7 @@ export function QuizView({
             <h1
               ref={headingRef}
               tabIndex={-1}
-              className="font-headline text-4xl font-normal leading-tight tracking-tight outline-none"
+              className="text-balance font-headline text-[26px] font-bold leading-tight tracking-tight outline-none sm:text-4xl"
             >
               {q.label}
             </h1>
@@ -120,7 +120,7 @@ export function QuizView({
           )}
         </fieldset>
 
-        <div className="mt-10 flex flex-wrap items-center gap-3">
+        <div className="sticky bottom-0 -mx-5 mt-6 flex flex-wrap items-center gap-3 border-t border-border bg-background/95 px-5 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:static sm:mx-0 sm:mt-10 sm:border-0 sm:bg-transparent sm:p-0">
           <Button
             type="button"
             variant="ghost"
@@ -129,7 +129,7 @@ export function QuizView({
           >
             <ArrowLeft className="h-4 w-4" aria-hidden="true" /> Back
           </Button>
-          <Button type="submit" className="gap-2 rounded-full px-8">
+          <Button type="submit" className="h-11 flex-1 gap-2 rounded-full px-8 sm:flex-none">
             {last ? 'See my routine' : 'Continue'} <ArrowRight className="h-4 w-4" aria-hidden="true" />
           </Button>
           {q.kind === 'single' && q.skippable && (
@@ -173,7 +173,7 @@ function QuestionBody({
   if (q.kind === 'single') {
     const value = answers[q.id] === undefined ? undefined : String(answers[q.id]);
     return (
-      <div className="grid grid-cols-2 gap-3">
+      <div className="grid gap-2.5 sm:grid-cols-2 sm:gap-3">
         {q.options.map((o) => (
           <label key={o.value} className={optionClass(value === o.value)}>
             <input
@@ -188,7 +188,7 @@ function QuestionBody({
                   onPick({ ...answers, [q.id]: q.id === 'maxDailySteps' ? Number(o.value) : o.value } as Answers);
                 }
               }}
-              className="h-4 w-4 accent-foreground"
+              className="h-4 w-4 accent-primary"
             />
             {o.label}
           </label>
@@ -200,7 +200,7 @@ function QuestionBody({
   if (q.kind === 'priorities') {
     const chosen = answers.priorities ?? [];
     return (
-      <div className="grid grid-cols-2 gap-3">
+      <div className="grid gap-2.5 sm:grid-cols-2 sm:gap-3">
         {q.options.map((o) => {
           const rank = chosen.indexOf(o.value as never);
           const full = chosen.length >= 3 && rank < 0;
@@ -216,7 +216,7 @@ function QuestionBody({
                       rank >= 0 ? chosen.filter((c) => c !== o.value) : [...chosen, o.value as (typeof chosen)[number]],
                   })
                 }
-                className="h-4 w-4 accent-foreground"
+                className="h-4 w-4 accent-primary"
               />
               <span className="flex-1">{o.label}</span>
               {rank >= 0 && <span className="text-xs text-muted-foreground">{['1st', '2nd', '3rd'][rank]}</span>}
@@ -232,20 +232,20 @@ function QuestionBody({
     const toggle = (v: string) =>
       set({ allergens: chosen.includes(v) ? chosen.filter((c) => c !== v) : [...chosen, v] });
     return (
-      <div className="grid grid-cols-3 gap-2">
+      <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
         {[...ALLERGEN_OPTIONS, { value: UNLISTED_ALLERGEN, label: 'Something not listed here' }].map((o) => (
           <label key={o.value} className={cn(optionClass(chosen.includes(o.value)), 'px-4 py-3 text-sm')}>
             <input
               type="checkbox"
               checked={chosen.includes(o.value)}
               onChange={() => toggle(o.value)}
-              className="h-4 w-4 accent-foreground"
+              className="h-4 w-4 accent-primary"
             />
             {o.label}
           </label>
         ))}
         {chosen.includes(UNLISTED_ALLERGEN) && (
-          <p className="col-span-3 mt-2 text-sm text-muted-foreground">
+          <p className="col-span-full mt-2 text-sm text-muted-foreground">
             Because we cannot check for that ingredient, we will not suggest new products for you. We can still arrange
             what you already use.
           </p>
@@ -303,7 +303,7 @@ function OwnedEditor({ items, onChange }: { items: OwnedDraft[]; onChange: (item
       {items.map((item, i) => (
         <div
           key={item.id}
-          className="grid grid-cols-[1fr_12rem_auto_auto] items-end gap-3 rounded-2xl border border-border p-4"
+          className="grid gap-3 rounded-2xl border border-border p-4 sm:grid-cols-[1fr_12rem_auto_auto] sm:items-end"
         >
           <label className="text-sm">
             <span className="font-medium">Product name</span>
@@ -311,7 +311,7 @@ function OwnedEditor({ items, onChange }: { items: OwnedDraft[]; onChange: (item
               value={item.label}
               maxLength={80}
               onChange={(e) => update(i, { label: e.target.value })}
-              className="mt-1 w-full rounded-xl border border-border bg-transparent px-3 py-2"
+              className="mt-1 h-11 w-full rounded-xl border border-border bg-transparent px-3 text-base"
             />
           </label>
           <label className="text-sm">
@@ -319,7 +319,7 @@ function OwnedEditor({ items, onChange }: { items: OwnedDraft[]; onChange: (item
             <select
               value={item.role}
               onChange={(e) => update(i, { role: e.target.value as OwnedDraft['role'] })}
-              className="mt-1 w-full rounded-xl border border-border bg-transparent px-3 py-2"
+              className="mt-1 h-11 w-full rounded-xl border border-border bg-transparent px-3 text-base"
             >
               {Object.entries(ROLE_LABELS).map(([v, l]) => (
                 <option key={v} value={v}>
@@ -333,7 +333,7 @@ function OwnedEditor({ items, onChange }: { items: OwnedDraft[]; onChange: (item
               type="checkbox"
               checked={item.prescribed}
               onChange={(e) => update(i, { prescribed: e.target.checked })}
-              className="h-4 w-4 accent-foreground"
+              className="h-4 w-4 accent-primary"
             />
             Prescribed
           </label>

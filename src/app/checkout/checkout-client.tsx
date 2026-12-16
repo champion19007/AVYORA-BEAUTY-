@@ -19,6 +19,7 @@ import { MAX_QUANTITY_PER_SKU, stockProblems, unitPrice } from '@/lib/cart';
 import { closeAttempt, forgetAttempt, openAttempt, rememberAttempt } from '@/lib/payment-attempt';
 import type { AppliedOffer } from '@/modules/offers/engine';
 import { COD_MAX_PAISE } from '@/modules/shipping/cod-policy';
+import { productTint } from '@/components/product/product-tint';
 
 type Errors = Record<string, string>;
 
@@ -175,13 +176,13 @@ function VerifiedPhoneField({
           }}
           aria-invalid={!!shown}
           aria-describedby={shown ? 'phone-error' : verified ? 'phone-verified' : undefined}
-          className={cn('h-11 rounded-md', verified && 'bg-muted text-muted-foreground')}
+          className={cn('h-11 min-w-0 flex-1 rounded-xl text-base', verified && 'bg-muted text-muted-foreground')}
         />
         {verified ? (
           <Button
             type="button"
             variant="outline"
-            className="h-11 shrink-0"
+            className="h-11 shrink-0 rounded-full"
             onClick={() => (onProof(null), setSent(false))}
           >
             Change
@@ -190,7 +191,7 @@ function VerifiedPhoneField({
           <Button
             type="button"
             variant="outline"
-            className="h-11 shrink-0"
+            className="h-11 shrink-0 rounded-full"
             disabled={busy || !isMobile(value)}
             onClick={send}
           >
@@ -200,7 +201,7 @@ function VerifiedPhoneField({
       </div>
 
       {verified && (
-        <p id="phone-verified" className="mt-1.5 flex items-center gap-1 text-xs font-medium text-emerald-700">
+        <p id="phone-verified" className="mt-1.5 flex items-center gap-1 text-xs font-medium text-primary">
           <Check className="h-3.5 w-3.5" aria-hidden="true" /> Number verified
         </p>
       )}
@@ -217,9 +218,14 @@ function VerifiedPhoneField({
               placeholder="6-digit code"
               value={code}
               onChange={(e) => setCode(e.target.value.replace(/\D/g, ''))}
-              className="h-11 rounded-md tracking-[0.3em]"
+              className="h-11 min-w-0 flex-1 rounded-xl text-base tracking-[0.3em]"
             />
-            <Button type="button" className="h-11 shrink-0" disabled={busy || code.length !== 6} onClick={verify}>
+            <Button
+              type="button"
+              className="h-11 shrink-0 rounded-full"
+              disabled={busy || code.length !== 6}
+              onClick={verify}
+            >
               {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : 'Verify'}
             </Button>
           </div>
@@ -616,35 +622,32 @@ export function CheckoutClient({
 
   if (cart.length === 0) {
     return (
-      <div className="container mx-auto max-w-2xl px-4 py-24 text-center">
-        <ShoppingBag className="mx-auto h-10 w-10 text-muted-foreground" />
-        <h1 className="mt-6 font-headline text-3xl font-normal tracking-tight">Your bag is empty</h1>
-        <p className="mt-4 text-muted-foreground">Add a formulation before checking out.</p>
-        <Link href="/collections">
-          <Button className="mt-8 rounded-md px-10 py-6 text-xs font-semibold uppercase tracking-[0.2em]">
-            Browse products
-          </Button>
+      <div className="container mx-auto max-w-2xl px-4 py-16 text-center sm:py-24">
+        <ShoppingBag className="mx-auto h-10 w-10 text-primary" />
+        <h1 className="mt-6 font-headline text-3xl font-bold tracking-tight">Your bag is empty</h1>
+        <p className="mt-3 text-muted-foreground">Add a formulation before checking out.</p>
+        <Link href="/collections" className="mt-8 block sm:inline-block">
+          <Button className="h-12 w-full rounded-full px-8 text-sm font-medium sm:w-auto">Browse products</Button>
         </Link>
       </div>
     );
   }
 
   return (
-    <div className="container mx-auto max-w-6xl px-4 py-14">
-      <header className="mb-12 text-center">
-        <span className="eyebrow">Checkout</span>
-        <h1 className="mt-3 font-headline text-4xl font-normal tracking-tight md:text-5xl">Complete your order</h1>
+    <div className="container mx-auto max-w-6xl px-4 py-8 sm:py-14">
+      <header className="mb-8 text-center sm:mb-12">
+        <h1 className="font-headline text-3xl font-bold tracking-tight sm:text-4xl md:text-5xl">Complete your order</h1>
       </header>
 
-      <form onSubmit={submit} className="grid grid-cols-1 gap-12 lg:grid-cols-5">
-        <div className="lg:col-span-3">
-          <h2 className="font-headline text-xl font-normal tracking-tight">Delivery details</h2>
+      <form onSubmit={submit} className="grid grid-cols-1 gap-8 lg:grid-cols-5 lg:gap-12">
+        <div className="min-w-0 lg:col-span-3">
+          <h2 className="font-headline text-xl font-bold tracking-tight">Delivery details</h2>
 
           {/* Address book, when the customer has one. Choosing a saved address
               fills the form state and hides the fields; "a new address" clears
               them and brings the fields back. */}
           {savedAddresses.length > 0 && (
-            <div className="mt-6 space-y-3" role="radiogroup" aria-label="Delivery address">
+            <div className="mt-5 space-y-3" role="radiogroup" aria-label="Delivery address">
               {savedAddresses.map((a) => (
                 <button
                   key={a.id}
@@ -657,16 +660,16 @@ export function CheckoutClient({
                     setErrors({});
                   }}
                   className={cn(
-                    'flex w-full gap-3 rounded-lg border p-5 text-left transition-colors',
-                    selectedAddressId === a.id ? 'border-primary bg-primary/5' : 'border-border hover:border-primary/50'
+                    'flex w-full gap-3 rounded-[20px] border p-4 text-left transition-colors sm:p-5',
+                    selectedAddressId === a.id
+                      ? 'border-primary bg-accent/60'
+                      : 'border-border bg-card hover:border-primary/50'
                   )}
                 >
                   <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
-                  <span className="text-sm leading-relaxed">
+                  <span className="min-w-0 text-sm leading-relaxed">
                     <span className="font-medium">{a.fullName}</span>
-                    {a.isDefault && (
-                      <span className="ml-2 text-[10px] uppercase tracking-[0.16em] text-primary">Default</span>
-                    )}
+                    {a.isDefault && <span className="ml-2 text-xs font-semibold text-primary">Default</span>}
                     <span className="mt-1 block text-muted-foreground">
                       {a.line1}
                       {a.line2 ? `, ${a.line2}` : ''}, {a.city}, {a.state} {a.postalCode}
@@ -687,8 +690,10 @@ export function CheckoutClient({
                   setErrors({});
                 }}
                 className={cn(
-                  'flex w-full items-center gap-3 rounded-lg border p-5 text-left transition-colors',
-                  selectedAddressId === null ? 'border-primary bg-primary/5' : 'border-border hover:border-primary/50'
+                  'flex min-h-[44px] w-full items-center gap-3 rounded-[20px] border p-4 text-left transition-colors sm:p-5',
+                  selectedAddressId === null
+                    ? 'border-primary bg-accent/60'
+                    : 'border-border bg-card hover:border-primary/50'
                 )}
               >
                 <Plus className="h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
@@ -711,7 +716,7 @@ export function CheckoutClient({
               onChange={(e) => set('email', e.target.value)}
               aria-invalid={!!errors.email}
               aria-describedby={errors.email ? 'email-error' : undefined}
-              className="mt-1.5 h-11 rounded-md"
+              className="mt-1.5 h-11 rounded-xl text-base"
             />
             {errors.email && (
               <p id="email-error" className="mt-1.5 text-xs text-destructive">
@@ -722,7 +727,7 @@ export function CheckoutClient({
 
           <div
             className={cn(
-              'mt-6 grid grid-cols-1 gap-5 sm:grid-cols-2',
+              'mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2',
               // A chosen saved address needs no fields; its values are already
               // in state and submit reads from there.
               selectedAddressId !== null && 'hidden'
@@ -758,7 +763,7 @@ export function CheckoutClient({
                     onChange={(e) => set(f.name, e.target.value)}
                     aria-invalid={!!errors[f.name]}
                     aria-describedby={errors[f.name] ? `${f.name}-error` : undefined}
-                    className="mt-1.5 h-11 rounded-md"
+                    className="mt-1.5 h-11 rounded-xl text-base"
                   />
                   {errors[f.name] && (
                     <p id={`${f.name}-error`} className="mt-1.5 text-xs text-destructive">
@@ -781,7 +786,7 @@ export function CheckoutClient({
             </p>
           )}
 
-          <h2 className="mt-12 font-headline text-xl font-normal tracking-tight">Payment</h2>
+          <h2 className="mt-10 font-headline text-xl font-bold tracking-tight">Payment</h2>
           <div className="mt-4 space-y-3" role="radiogroup" aria-label="Payment method">
             {onlineEnabled && (
               <button
@@ -790,12 +795,14 @@ export function CheckoutClient({
                 aria-checked={method === 'cashfree'}
                 onClick={() => setMethod('cashfree')}
                 className={cn(
-                  'w-full rounded-lg border p-5 text-left transition-colors',
-                  method === 'cashfree' ? 'border-primary bg-primary/5' : 'border-border hover:border-primary/50'
+                  'w-full rounded-[20px] border p-4 text-left transition-colors sm:p-5',
+                  method === 'cashfree'
+                    ? 'border-primary bg-accent/60'
+                    : 'border-border bg-card hover:border-primary/50'
                 )}
               >
                 <p className="text-sm font-medium">Pay online</p>
-                <p className="mt-1.5 text-sm text-muted-foreground">
+                <p className="mt-1 text-sm text-muted-foreground">
                   UPI, cards, net banking and wallets, secured by Cashfree.
                 </p>
               </button>
@@ -808,12 +815,12 @@ export function CheckoutClient({
               disabled={codBlocked !== null && onlineEnabled}
               onClick={() => setMethod('cod')}
               className={cn(
-                'w-full rounded-lg border p-5 text-left transition-colors disabled:cursor-not-allowed disabled:opacity-60',
-                method === 'cod' ? 'border-primary bg-primary/5' : 'border-border hover:border-primary/50'
+                'w-full rounded-[20px] border p-4 text-left transition-colors disabled:cursor-not-allowed disabled:opacity-60 sm:p-5',
+                method === 'cod' ? 'border-primary bg-accent/60' : 'border-border bg-card hover:border-primary/50'
               )}
             >
               <p className="text-sm font-medium">Cash on delivery</p>
-              <p className="mt-1.5 text-sm text-muted-foreground">
+              <p className="mt-1 text-sm text-muted-foreground">
                 {codBlocked ?? 'Pay the courier when your order arrives. We ask you to confirm before we pack it.'}
               </p>
             </button>
@@ -824,9 +831,9 @@ export function CheckoutClient({
         </div>
 
         {/* ---------------------------------------------------------- summary */}
-        <aside className="lg:col-span-2">
-          <div className="rounded-xl border border-border bg-card p-6">
-            <h2 className="font-headline text-xl font-normal tracking-tight">Your order</h2>
+        <aside className="min-w-0 lg:col-span-2">
+          <div className="rounded-[20px] border border-border bg-card p-5 sm:p-6">
+            <h2 className="font-headline text-xl font-bold tracking-tight">Your order</h2>
 
             <ul className="mt-5 space-y-4">
               {cart.map(({ product: item, ...line }) => {
@@ -835,7 +842,10 @@ export function CheckoutClient({
                 const cap = Math.min(MAX_QUANTITY_PER_SKU, available ?? MAX_QUANTITY_PER_SKU);
                 return (
                   <li key={`${line.productId}-${line.size}`} className="flex gap-3">
-                    <div className="relative h-16 w-16 shrink-0 overflow-hidden rounded-md bg-muted">
+                    <div
+                      className="relative h-16 w-16 shrink-0 overflow-hidden rounded-xl border border-border"
+                      style={{ backgroundColor: productTint(item.id, item.category) }}
+                    >
                       <Image src={item.images[0]} alt={item.name} fill sizes="64px" className="object-cover" />
                     </div>
                     <div className="min-w-0 flex-1">
@@ -848,36 +858,40 @@ export function CheckoutClient({
                             : `Only ${available} available. Reduce the quantity to continue.`}
                         </p>
                       )}
-                      <div className="mt-1.5 flex items-center gap-2">
-                        <button
-                          type="button"
-                          aria-label={`Decrease quantity of ${item.name}`}
-                          disabled={line.quantity <= 1}
-                          onClick={() => updateQuantity(line.productId, line.size, -1)}
-                          className="h-6 w-6 rounded border border-border text-xs disabled:opacity-40"
-                        >
-                          −
-                        </button>
-                        <span className="text-xs tabular-nums">{line.quantity}</span>
-                        <button
-                          type="button"
-                          aria-label={`Increase quantity of ${item.name}`}
-                          disabled={line.quantity >= cap}
-                          onClick={() => updateQuantity(line.productId, line.size, 1)}
-                          className="h-6 w-6 rounded border border-border text-xs disabled:opacity-40"
-                        >
-                          +
-                        </button>
+                      <div className="mt-2 flex flex-wrap items-center gap-2">
+                        <div className="inline-flex items-center rounded-full border border-border bg-background">
+                          <button
+                            type="button"
+                            aria-label={`Decrease quantity of ${item.name}`}
+                            disabled={line.quantity <= 1}
+                            onClick={() => updateQuantity(line.productId, line.size, -1)}
+                            className="flex h-9 w-9 items-center justify-center rounded-l-full text-sm disabled:opacity-40"
+                          >
+                            −
+                          </button>
+                          <span className="px-2 text-xs font-medium tabular-nums">{line.quantity}</span>
+                          <button
+                            type="button"
+                            aria-label={`Increase quantity of ${item.name}`}
+                            disabled={line.quantity >= cap}
+                            onClick={() => updateQuantity(line.productId, line.size, 1)}
+                            className="flex h-9 w-9 items-center justify-center rounded-r-full text-sm disabled:opacity-40"
+                          >
+                            +
+                          </button>
+                        </div>
                         <button
                           type="button"
                           onClick={() => removeFromCart(line.productId, line.size)}
-                          className="ml-2 text-xs text-muted-foreground underline hover:text-destructive"
+                          className="inline-flex min-h-[36px] items-center px-1 text-xs text-muted-foreground underline hover:text-destructive"
                         >
                           Remove
                         </button>
                       </div>
                     </div>
-                    <span className="text-sm tabular-nums">{formatPaise(unit.price * line.quantity)}</span>
+                    <span className="shrink-0 text-sm font-medium tabular-nums">
+                      {formatPaise(unit.price * line.quantity)}
+                    </span>
                   </li>
                 );
               })}
@@ -889,7 +903,7 @@ export function CheckoutClient({
                 <dd className="tabular-nums">{formatPaise(totals.subtotal)}</dd>
               </div>
               {quote.applied && discount > 0 && (
-                <div className="flex justify-between text-emerald-700">
+                <div className="flex justify-between text-primary">
                   <dt>{quote.applied.name}</dt>
                   <dd className="tabular-nums">−{formatPaise(discount)}</dd>
                 </div>
@@ -898,7 +912,7 @@ export function CheckoutClient({
                 <dt className="text-muted-foreground">Delivery</dt>
                 <dd className="tabular-nums">{totals.shipping === 0 ? 'Free' : formatPaise(totals.shipping)}</dd>
               </div>
-              <div className="flex justify-between border-t border-border pt-3 text-base font-medium">
+              <div className="flex justify-between border-t border-border pt-3 text-base font-bold">
                 <dt>Total</dt>
                 <dd className="tabular-nums">{formatPaise(totals.total)}</dd>
               </div>
@@ -913,7 +927,7 @@ export function CheckoutClient({
                   </span>
                   <button
                     type="button"
-                    className="text-muted-foreground underline underline-offset-2"
+                    className="inline-flex min-h-[44px] items-center text-muted-foreground underline underline-offset-2"
                     onClick={() => {
                       setOfferCode(null);
                       setCodeInput('');
@@ -938,13 +952,13 @@ export function CheckoutClient({
                       }
                     }}
                     placeholder="Offer code"
-                    className="h-10 uppercase"
+                    className="h-11 min-w-0 flex-1 rounded-xl text-base uppercase"
                     maxLength={30}
                   />
                   <Button
                     type="button"
                     variant="outline"
-                    className="h-10 shrink-0"
+                    className="h-11 shrink-0 rounded-full px-5"
                     onClick={() => setOfferCode(codeInput.trim().toUpperCase() || null)}
                   >
                     Apply
@@ -959,19 +973,19 @@ export function CheckoutClient({
             </div>
 
             {problems.length > 0 && (
-              <p role="alert" className="mt-5 rounded-md bg-destructive/10 p-3 text-sm text-destructive">
+              <p role="alert" className="mt-5 rounded-xl bg-destructive/10 p-3 text-sm text-destructive">
                 Some items are no longer available in the quantity in your bag. Adjust them above to continue.
               </p>
             )}
 
             {waiting && (
-              <p role="status" className="mt-5 rounded-md bg-muted p-3 text-sm">
+              <p role="status" className="mt-5 rounded-xl bg-muted p-3 text-sm">
                 {waiting}
               </p>
             )}
 
             {formError && (
-              <p role="alert" className="mt-5 rounded-md bg-destructive/10 p-3 text-sm text-destructive">
+              <p role="alert" className="mt-5 rounded-xl bg-destructive/10 p-3 text-sm text-destructive">
                 {formError}
               </p>
             )}
@@ -979,7 +993,7 @@ export function CheckoutClient({
             <Button
               type="submit"
               disabled={submitting || problems.length > 0}
-              className="mt-6 w-full gap-2 rounded-md py-6 text-xs font-semibold uppercase tracking-[0.2em]"
+              className="mt-6 h-12 w-full gap-2 rounded-full bg-primary text-sm font-medium text-primary-foreground hover:bg-primary/90"
             >
               {submitting ? (
                 <>
@@ -988,7 +1002,7 @@ export function CheckoutClient({
                 </>
               ) : (
                 <>
-                  <Lock className="h-3.5 w-3.5" />
+                  <Lock className="h-4 w-4" />
                   {method === 'cashfree' ? `Pay ${formatPaise(totals.total)}` : 'Place order'}
                 </>
               )}

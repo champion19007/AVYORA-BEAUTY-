@@ -13,6 +13,7 @@ import { useCartQuote } from '@/lib/use-cart-quote';
 import { skuKey } from '@/modules/catalog/sku-price';
 import { usePromotions } from '@/lib/use-promotions';
 import { bagProgress } from '@/modules/offers/promotions';
+import { productTint } from '@/components/product/product-tint';
 
 export function CartDrawer() {
   const { cart, updateQuantity, removeFromCart, isCartOpen, setCartOpen, syncNotice, dismissSyncNotice } = useApp();
@@ -53,25 +54,11 @@ export function CartDrawer() {
 
   return (
     <Sheet open={isCartOpen} onOpenChange={setCartOpen}>
-      <SheetContent className="w-full sm:max-w-md p-0 flex flex-col border-l border-border">
-        <SheetHeader className="p-8 border-b border-border bg-muted/30">
-          {/*
-            No close button here.
-
-            `SheetContent` already renders one, so this header had a second —
-            two crosses a few pixels apart, which reads as a bug even when both
-            work. The primitive's is the one to keep: it carries an accessible
-            name, sits where every other sheet on the site puts it, and this
-            one was a bare icon button a screen reader would announce as just
-            "button".
-
-            A heading is also the wrong place for a control. `SheetTitle` is
-            what assistive technology reads to say which dialog opened, and an
-            interactive element inside it muddles that.
-          */}
-          <SheetTitle className="flex items-center gap-3">
-            <ShoppingBag className="h-5 w-5" />
-            <span className="text-sm font-semibold uppercase tracking-widest">Shopping Bag ({cart.length})</span>
+      <SheetContent className="flex w-full max-w-none flex-col border-l border-border bg-background p-0 sm:max-w-md">
+        <SheetHeader className="border-b border-border bg-card px-5 py-5 sm:px-6">
+          <SheetTitle className="flex items-center gap-2.5 pr-8 font-headline text-base font-bold">
+            <ShoppingBag className="h-5 w-5 text-primary" aria-hidden="true" />
+            <span>Shopping Bag ({cart.length})</span>
           </SheetTitle>
         </SheetHeader>
 
@@ -79,7 +66,7 @@ export function CartDrawer() {
         {syncNotice.length > 0 && (
           <div
             role="status"
-            className="mx-8 mt-6 rounded-md border border-border bg-muted/40 p-4 text-xs leading-relaxed"
+            className="mx-5 mt-4 rounded-[14px] border border-border bg-card p-4 text-xs leading-relaxed sm:mx-6"
           >
             <p className="font-semibold">Your bag was combined with your account&apos;s</p>
             <ul className="mt-2 list-disc space-y-1 pl-4 text-muted-foreground">
@@ -87,35 +74,37 @@ export function CartDrawer() {
                 <li key={n}>{n}</li>
               ))}
             </ul>
-            <button type="button" onClick={dismissSyncNotice} className="mt-2 underline">
+            <button
+              type="button"
+              onClick={dismissSyncNotice}
+              className="mt-2 inline-flex min-h-[44px] items-center underline"
+            >
               Dismiss
             </button>
           </div>
         )}
 
-        <div className="flex-1 overflow-y-auto p-8">
+        <div className="flex-1 overflow-y-auto px-5 py-6 sm:px-6">
           {cart.length === 0 ? (
-            <div className="h-full flex flex-col items-center justify-center text-center space-y-6">
-              <div className="w-24 h-24 bg-muted flex items-center justify-center grayscale opacity-50">
-                <ShoppingBag className="h-10 w-10" />
+            <div className="flex h-full flex-col items-center justify-center space-y-5 text-center">
+              <div className="flex h-20 w-20 items-center justify-center rounded-full bg-accent text-primary">
+                <ShoppingBag className="h-9 w-9" aria-hidden="true" />
               </div>
               <div>
-                <p className="text-[10px] font-semibold uppercase tracking-widest text-muted-foreground">
-                  Your bag is empty
-                </p>
-                <p className="text-[8px] font-bold uppercase tracking-[0.2em] mt-2 max-w-[200px]">
-                  Start your journey to better skin science today.
+                <p className="font-headline text-lg font-bold text-foreground">Your bag is empty</p>
+                <p className="mt-1.5 max-w-[240px] text-sm text-muted-foreground">
+                  Start with cleanse, moisturise and protect.
                 </p>
               </div>
               <Button
-                className="rounded-md bg-foreground text-background font-semibold uppercase tracking-widest text-[10px] px-8 py-6"
+                className="h-12 w-full rounded-full bg-primary text-sm font-medium text-primary-foreground hover:bg-primary/90 sm:w-auto sm:px-8"
                 onClick={() => setCartOpen(false)}
               >
                 Shop All
               </Button>
             </div>
           ) : (
-            <div className="space-y-10">
+            <div className="space-y-6">
               {cart.map(({ product: item, ...line }) => {
                 const unit = unitPrice(line, quote?.prices);
                 const available = quote?.stock ? (quote.stock[skuKey(line.productId, line.size)] ?? 0) : null;
@@ -123,20 +112,21 @@ export function CartDrawer() {
                 return (
                   <div
                     key={`${line.productId}-${line.size}`}
-                    className="flex gap-6 animate-in fade-in slide-in-from-right-4 duration-300"
+                    className="flex gap-4 border-b border-border pb-6 last:border-b-0 last:pb-0"
                   >
-                    <div className="relative h-28 w-24 flex-shrink-0 border">
-                      <Image src={item.images[0]} alt={item.name} fill className="object-cover grayscale" />
+                    <div
+                      className="relative h-24 w-20 shrink-0 overflow-hidden rounded-[14px] border border-border"
+                      style={{ backgroundColor: productTint(item.id, item.category) }}
+                    >
+                      <Image src={item.images[0]} alt={item.name} fill sizes="80px" className="object-cover" />
                     </div>
-                    <div className="flex-1 flex flex-col">
-                      <div className="flex justify-between items-start">
-                        <div>
-                          <h4 className="text-[10px] font-semibold uppercase tracking-widest leading-tight mb-1">
+                    <div className="flex min-w-0 flex-1 flex-col">
+                      <div className="flex items-start justify-between gap-2">
+                        <div className="min-w-0">
+                          <h4 className="font-headline text-sm font-semibold leading-snug text-foreground">
                             {item.name}
                           </h4>
-                          <p className="text-[8px] font-bold uppercase tracking-widest text-muted-foreground">
-                            {line.size}
-                          </p>
+                          <p className="mt-0.5 text-xs text-muted-foreground">{line.size}</p>
                           {available !== null && line.quantity > available && (
                             <p className="mt-1 text-xs text-destructive" role="status">
                               {available === 0 ? 'Out of stock' : `Only ${available} available`}
@@ -144,40 +134,43 @@ export function CartDrawer() {
                           )}
                         </div>
                         <button
+                          type="button"
                           onClick={() => removeFromCart(line.productId, line.size)}
-                          // Named, because an icon-only control announces as
-                          // "button" otherwise — and there are several identical
-                          // ones on this panel, one per line.
                           aria-label={`Remove ${item.name} (${line.size}) from your bag`}
-                          className="text-muted-foreground hover:text-primary"
+                          className="-mr-2 -mt-2 flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-muted hover:text-destructive"
                         >
                           <X className="h-4 w-4" aria-hidden="true" />
                         </button>
                       </div>
 
-                      <div className="mt-auto flex justify-between items-center">
-                        <div className="flex items-center border border-muted">
+                      <div className="mt-auto flex items-center justify-between gap-2 pt-3">
+                        <div className="inline-flex items-center rounded-full border border-border bg-card">
                           <button
-                            className="p-2 hover:bg-muted disabled:opacity-40"
+                            type="button"
+                            className="flex h-11 w-11 items-center justify-center rounded-l-full transition-colors hover:bg-muted disabled:opacity-40"
                             aria-label={`Decrease quantity of ${item.name} (${line.size})`}
                             disabled={line.quantity <= 1}
                             onClick={() => updateQuantity(line.productId, line.size, -1)}
                           >
-                            <Minus className="h-3 w-3" />
+                            <Minus className="h-3.5 w-3.5" aria-hidden="true" />
                           </button>
-                          <span className="text-[10px] px-4 font-semibold" aria-label={`Quantity ${line.quantity}`}>
+                          <span
+                            className="min-w-[24px] text-center text-sm font-semibold tabular-nums"
+                            aria-label={`Quantity ${line.quantity}`}
+                          >
                             {line.quantity}
                           </span>
                           <button
-                            className="p-2 hover:bg-muted disabled:opacity-40"
+                            type="button"
+                            className="flex h-11 w-11 items-center justify-center rounded-r-full transition-colors hover:bg-muted disabled:opacity-40"
                             aria-label={`Increase quantity of ${item.name} (${line.size})`}
                             disabled={line.quantity >= cap}
                             onClick={() => updateQuantity(line.productId, line.size, 1)}
                           >
-                            <Plus className="h-3 w-3" />
+                            <Plus className="h-3.5 w-3.5" aria-hidden="true" />
                           </button>
                         </div>
-                        <Price amount={(unit.price * line.quantity) / 100} size="sm" />
+                        <Price amount={(unit.price * line.quantity) / 100} size="base" />
                       </div>
                     </div>
                   </div>
@@ -188,16 +181,19 @@ export function CartDrawer() {
         </div>
 
         {cart.length > 0 && (
-          <div className="p-8 border-t-2 border-foreground space-y-6 bg-white shadow-[0_-20px_40px_rgba(0,0,0,0.05)]">
-            <div className="space-y-4">
-              <div className="flex justify-between text-[8px] font-semibold uppercase tracking-widest">
+          <div className="space-y-4 border-t border-border bg-card px-5 pt-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] sm:px-6">
+            <div className="space-y-2">
+              <div className="flex justify-between text-xs font-medium text-muted-foreground">
                 <span>
                   {toFreeDelivery === 0 ? 'Free delivery' : `Add ${formatPaise(toFreeDelivery)} for free delivery`}
                 </span>
-                <span>{Math.round(progress)}%</span>
+                <span className="tabular-nums">{Math.round(progress)}%</span>
               </div>
-              <div className="h-1 w-full bg-muted overflow-hidden">
-                <div className="h-full bg-primary transition-all duration-700" style={{ width: `${progress}%` }} />
+              <div className="h-1.5 w-full overflow-hidden rounded-full bg-muted">
+                <div
+                  className="h-full rounded-full bg-primary transition-all duration-500"
+                  style={{ width: `${progress}%` }}
+                />
               </div>
             </div>
 
@@ -206,8 +202,8 @@ export function CartDrawer() {
                 {offerHints.map((h) => (
                   <li
                     key={h.id}
-                    className={`rounded-md px-3 py-2 text-xs leading-relaxed ${
-                      h.qualifies ? 'bg-emerald-50 text-emerald-900' : 'bg-amber-50 text-amber-950'
+                    className={`rounded-xl px-3.5 py-2 text-xs leading-relaxed ${
+                      h.qualifies ? 'bg-accent text-accent-foreground' : 'bg-amber-50 text-amber-950'
                     }`}
                   >
                     {h.message}
@@ -216,9 +212,9 @@ export function CartDrawer() {
               </ul>
             )}
 
-            <div className="flex justify-between text-xl font-semibold uppercase tracking-tighter">
-              <span>Subtotal</span>
-              <Price amount={subtotal} size="base" />
+            <div className="flex items-baseline justify-between">
+              <span className="font-headline text-lg font-bold tracking-tight">Subtotal</span>
+              <Price amount={subtotal} size="lg" />
             </div>
             {!totals.confirmed && (
               <p className="text-xs text-muted-foreground" role="status">
@@ -228,14 +224,18 @@ export function CartDrawer() {
               </p>
             )}
 
-            <div className="space-y-4">
-              <Link href="/checkout" onClick={() => setCartOpen(false)} className="block">
-                <Button className="w-full bg-foreground text-background font-semibold uppercase tracking-widest py-8 rounded-md group hover:bg-primary transition-colors">
-                  Checkout Now <ArrowRight className="ml-2 h-4 w-4 group-hover:translate-x-2 transition-transform" />
+            <div className="space-y-2.5">
+              <Link href="/checkout" onClick={() => setCartOpen(false)} className="block w-full">
+                <Button className="group h-12 w-full rounded-full bg-primary text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90">
+                  Checkout Now{' '}
+                  <ArrowRight
+                    className="ml-2 h-4 w-4 transition-transform group-hover:translate-x-1"
+                    aria-hidden="true"
+                  />
                 </Button>
               </Link>
-              <p className="text-[8px] text-muted-foreground uppercase tracking-[0.3em] text-center font-bold">
-                Prices include GST. Delivery is shown at checkout
+              <p className="text-center text-xs text-muted-foreground">
+                Prices include GST. Delivery is shown at checkout.
               </p>
             </div>
           </div>

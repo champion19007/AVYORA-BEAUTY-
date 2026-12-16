@@ -131,18 +131,18 @@ export function Wordmark({
 const BUTTON = {
   base: 'nv-motion inline-flex items-center justify-center gap-2 whitespace-nowrap font-medium transition-colors duration-nv-control ease-nv disabled:pointer-events-none disabled:opacity-50',
   variant: {
-    dark: 'nv-focus bg-nv-ink text-white hover:bg-nv-accent',
+    dark: 'nv-focus bg-nv-accent text-white hover:bg-nv-accent/90',
     light: 'nv-focus-light bg-white text-nv-ink hover:bg-white/90',
-    outline: 'nv-focus border border-nv-line bg-transparent text-nv-ink hover:border-nv-ink',
-    ghost: 'nv-focus bg-transparent text-nv-ink hover:bg-nv-accent/5',
+    outline: 'nv-focus border border-nv-line bg-nv-card text-nv-ink hover:border-nv-accent hover:text-nv-accent',
+    ghost: 'nv-focus bg-transparent text-nv-ink hover:bg-nv-accent-soft hover:text-nv-accent',
   },
   size: {
-    /** 49 px pill: padding 14/24, label 16/20.8 (measured hero CTA, 155×49). */
-    md: 'h-[49px] rounded-nv-pill px-6 text-nv-label',
-    /** 60 px, radius 40: padding 18/24 (measured consultation button, 200×60). */
-    lg: 'h-[60px] rounded-[40px] px-6 text-nv-label',
-    /** 40 px circular icon button. */
-    icon: 'h-10 w-10 rounded-full',
+    /** 44 px minimum tap target pill button. */
+    md: 'h-11 rounded-nv-pill px-6 text-nv-label',
+    /** 48 px pill CTA. */
+    lg: 'h-12 rounded-nv-pill px-7 text-base',
+    /** 44 px circular icon button. */
+    icon: 'h-11 w-11 rounded-full',
   },
 } as const;
 
@@ -204,7 +204,12 @@ export function Card({
 }: React.HTMLAttributes<HTMLDivElement> & { inset?: boolean; tone?: 'card' | 'page' }) {
   return (
     <div
-      className={cn('rounded-nv-card', tone === 'card' ? 'bg-nv-card' : 'bg-nv-page', inset && 'p-8', className)}
+      className={cn(
+        'rounded-nv-card border border-nv-line nv-card-hover',
+        tone === 'card' ? 'bg-nv-card' : 'bg-nv-page',
+        inset && 'p-6 sm:p-8',
+        className
+      )}
       {...props}
     />
   );
@@ -267,15 +272,4 @@ export function Spinner({ label = 'Loading', className }: { label?: string; clas
 /** A placeholder block of a fixed size, so content arriving later does not shift layout. */
 export function Skeleton({ className }: { className?: string }) {
   return <div aria-hidden="true" className={cn('nv-motion animate-pulse rounded-nv-inner bg-nv-line', className)} />;
-}
-
-/* ------------------------------------------------------------- motion -- */
-
-/** Fades and slides children in as they scroll into view; CSS only, final state under reduced motion. */
-export function Reveal({
-  as: Tag = 'div',
-  className,
-  ...props
-}: React.HTMLAttributes<HTMLElement> & { as?: 'div' | 'section' | 'li' }) {
-  return <Tag className={cn('nv-reveal', className)} {...props} />;
 }

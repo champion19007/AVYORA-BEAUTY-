@@ -8,6 +8,7 @@ export default [
   {
     ignores: [
       '.next/**',
+      '.next-prod/**',
       '.vercel/**',
       'coverage/**',
       'node_modules/**',

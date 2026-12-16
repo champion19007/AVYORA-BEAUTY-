@@ -12,7 +12,7 @@ export function PrintButton() {
     <button
       type="button"
       onClick={() => window.print()}
-      className="no-print mt-8 rounded-md border border-border px-5 py-2.5 text-[11px] font-semibold uppercase tracking-[0.16em] transition-colors hover:border-primary hover:text-primary"
+      className="no-print mt-8 h-11 rounded-full border border-border bg-card px-6 text-sm font-medium transition-colors hover:border-primary hover:text-primary"
     >
       Print or save as PDF
     </button>

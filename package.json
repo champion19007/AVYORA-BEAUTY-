@@ -29,7 +29,8 @@
     "load-test": "node scripts/load-test.mjs",
     "catalogue:validate": "tsx scripts/catalogue-validate.ts",
     "catalogue:export": "tsx scripts/export-catalogue.ts",
-    "catalogue:sync-knowledge": "tsx scripts/sync-knowledge.ts"
+    "catalogue:sync-knowledge": "tsx scripts/sync-knowledge.ts",
+    "images:generate": "node scripts/generate-images.mjs"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^0.133.0",

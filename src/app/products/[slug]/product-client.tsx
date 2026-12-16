@@ -13,6 +13,7 @@ import { PromoDetails } from '@/components/product/promo-badge';
 import { useApp } from '@/lib/store';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
 import { ProductCard } from '@/components/product/product-card';
+import { productTint } from '@/components/product/product-tint';
 import { cn } from '@/lib/utils';
 import { stockLabel } from '@/lib/stock-label';
 import type { SkuPrice } from '@/modules/catalog/sku-price';
@@ -82,77 +83,184 @@ export function ProductClient({
   };
 
   const isWishlisted = wishlist.includes(product.id);
+  const activePrice = (pricesBySize[selectedSize]?.price ?? 0) / 100;
+  const activeWasPrice =
+    pricesBySize[selectedSize]?.wasPrice != null ? pricesBySize[selectedSize]!.wasPrice! / 100 : null;
+  const tint = productTint(product.id, product.category);
 
   return (
-    <article className="container mx-auto px-4 py-8 md:py-16">
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 md:gap-16 items-start">
-        {/* Gallery Section */}
-        <div className="lg:col-span-7 flex flex-col-reverse md:flex-row gap-4">
-          <div className="flex md:flex-col gap-2 md:gap-4 overflow-x-auto md:overflow-y-auto no-scrollbar">
-            {product.images.map((img, i) => (
-              <button
-                key={i}
-                aria-label={`Show image ${i + 1}`}
-                onClick={() => setCurrentImage(i)}
-                className={cn(
-                  'relative w-16 md:w-20 aspect-square border-2 shrink-0 transition-colors',
-                  currentImage === i ? 'border-foreground' : 'border-transparent hover:border-muted'
-                )}
-              >
-                <Image
-                  src={img}
-                  fill
-                  alt={`${product.name} thumbnail ${i + 1}`}
-                  className="object-cover"
-                  sizes="(max-width: 768px) 64px, 80px"
-                  data-ai-hint="skincare product"
-                />
-              </button>
-            ))}
-          </div>
+    <>
+      <article className="container mx-auto px-4 pb-28 pt-6 md:py-14 lg:pb-16">
+        <div className="grid grid-cols-1 items-start gap-6 md:gap-12 lg:grid-cols-12">
+          {/* Gallery Section — first on phones */}
+          <div className="flex min-w-0 flex-col-reverse gap-3 md:flex-row md:gap-4 lg:col-span-7">
+            {product.images.length > 1 && (
+              <div className="no-scrollbar flex gap-2 overflow-x-auto md:flex-col md:gap-3 md:overflow-y-auto">
+                {product.images.map((img, i) => (
+                  <button
+                    type="button"
+                    key={i}
+                    aria-label={`Show image ${i + 1}`}
+                    onClick={() => setCurrentImage(i)}
+                    className={cn(
+                      'relative aspect-square w-16 shrink-0 overflow-hidden rounded-xl border-2 transition-colors md:w-20',
+                      currentImage === i ? 'border-primary' : 'border-border hover:border-primary/50'
+                    )}
+                    style={{ backgroundColor: tint }}
+                  >
+                    <Image
+                      src={img}
+                      fill
+                      alt={`${product.name} thumbnail ${i + 1}`}
+                      className="object-cover"
+                      sizes="(max-width: 768px) 64px, 80px"
+                      data-ai-hint="skincare product"
+                    />
+                  </button>
+                ))}
+              </div>
+            )}
 
-          <div className="relative flex-1 aspect-[4/5] border bg-muted overflow-hidden">
-            <Image
-              src={product.images[currentImage]}
-              fill
-              alt={product.name}
-              className="object-cover transition-transform duration-700 hover:scale-110"
-              priority
-              sizes="(max-width: 1024px) 100vw, 60vw"
-              data-ai-hint="skincare bottle"
-            />
-            <button
-              aria-label={isWishlisted ? 'Remove from wishlist' : 'Add to wishlist'}
-              onClick={() => toggleWishlist(product.id)}
-              className="absolute top-4 right-4 md:top-6 md:right-6 p-3 md:p-4 bg-white/50 backdrop-blur hover:bg-white transition-all z-10"
+            <div
+              className="relative aspect-[4/5] flex-1 overflow-hidden rounded-[20px] border border-border"
+              style={{ backgroundColor: tint }}
             >
-              <Heart className={cn('h-5 w-5 md:h-6 md:w-6', isWishlisted && 'fill-primary text-primary')} />
-            </button>
+              <Image
+                src={product.images[currentImage]}
+                fill
+                alt={product.name}
+                className="object-cover transition-transform duration-500 hover:scale-105"
+                priority
+                sizes="(max-width: 1023px) 100vw, 55vw"
+                data-ai-hint="skincare bottle"
+              />
+              <button
+                type="button"
+                aria-label={isWishlisted ? 'Remove from wishlist' : 'Add to wishlist'}
+                onClick={() => toggleWishlist(product.id)}
+                className="absolute right-3 top-3 z-10 flex h-11 w-11 items-center justify-center rounded-full border border-border/60 bg-white/85 backdrop-blur-sm transition-colors hover:bg-white md:right-5 md:top-5"
+              >
+                <Heart className={cn('h-5 w-5', isWishlisted ? 'fill-primary text-primary' : 'text-foreground')} />
+              </button>
+            </div>
           </div>
-        </div>
 
-        {/* Product Info Section */}
-        <div className="lg:col-span-5 space-y-6 md:space-y-10">
-          <div className="space-y-4">
-            <div>
-              <span className="text-[10px] font-semibold uppercase tracking-[0.3em] text-primary">
-                {product.category} Care
-              </span>
-              <h1 className="font-headline text-3xl md:text-4xl lg:text-5xl font-normal tracking-tight mt-2 leading-tight">
+          {/* Product Info Section: name, price, size choice first */}
+          <div className="min-w-0 space-y-6 lg:col-span-5">
+            <div className="space-y-3">
+              <h1 className="font-headline text-2xl font-bold leading-tight tracking-tight sm:text-3xl lg:text-4xl">
                 {product.name}
               </h1>
-              {/* The tagline is a sentence, so it is set as one: no caps, no
-                  bold, at a size that can actually be read at arm's length. */}
-              <p className="mt-3 text-base md:text-lg leading-relaxed text-muted-foreground">{product.tagline}</p>
-              {/*
-                The catalogue carries a `description` for every product and the
-                page never rendered it — customers saw only the one-line
-                tagline. It is the main body copy on the page, so it leads at
-                full reading size.
-              */}
-              <p className="mt-4 text-[15px] md:text-base leading-relaxed text-foreground/80">{product.description}</p>
+
+              {product.reviewCount && product.rating ? (
+                <div className="flex items-center gap-3">
+                  <div className="inline-flex items-center gap-1 rounded-full bg-accent px-3 py-1 text-xs font-semibold text-primary">
+                    {product.rating} <Star className="h-3.5 w-3.5 fill-primary text-primary" aria-hidden="true" />
+                  </div>
+                  <span className="text-xs font-medium text-muted-foreground">
+                    {product.reviewCount.toLocaleString('en-IN')} {product.reviewCount === 1 ? 'Review' : 'Reviews'}
+                  </span>
+                </div>
+              ) : (
+                <p className="text-sm text-muted-foreground">No reviews yet.</p>
+              )}
+
+              <div className="flex flex-wrap items-baseline gap-3 pt-1">
+                <Price amount={activePrice} was={activeWasPrice} size="hero" />
+                {pricesBySize[selectedSize]?.offerLabel && (
+                  <span className="rounded-full bg-accent px-3 py-1 text-xs font-semibold text-primary">
+                    {pricesBySize[selectedSize]!.offerLabel}
+                  </span>
+                )}
+              </div>
+            </div>
+
+            <div className="space-y-5 border-t border-border pt-5">
+              <div className="space-y-3">
+                <span className="text-sm font-medium text-foreground">Size</span>
+                <div className="flex flex-wrap gap-2.5">
+                  {product.sizes.map((size) => {
+                    const soldOut = (stockBySize[size.label] ?? 0) <= 0;
+
+                    return (
+                      <button
+                        type="button"
+                        key={size.label}
+                        onClick={() => {
+                          setSelectedSize(size.label);
+                          setQuantity((q) =>
+                            Math.max(1, Math.min(q, MAX_QUANTITY_PER_SKU, stockBySize[size.label] ?? 0))
+                          );
+                          setNotice(null);
+                        }}
+                        disabled={soldOut}
+                        aria-label={soldOut ? `${size.label} — out of stock` : size.label}
+                        className={cn(
+                          'min-h-[44px] rounded-full border px-5 py-2 text-sm font-medium transition-colors',
+                          soldOut
+                            ? 'cursor-not-allowed border-border text-muted-foreground line-through opacity-50'
+                            : selectedSize === size.label
+                              ? 'border-primary bg-primary text-primary-foreground'
+                              : 'border-border bg-card text-foreground hover:border-primary'
+                        )}
+                      >
+                        {size.label}
+                      </button>
+                    );
+                  })}
+                </div>
+
+                {/* Says the same thing checkout will, before the customer commits. */}
+                <p className={cn('text-sm', selectedOut ? 'font-medium text-destructive' : 'text-muted-foreground')}>
+                  {availability.label}
+                </p>
+              </div>
+
+              <div className="flex flex-col gap-3 sm:flex-row">
+                <div className="flex h-12 w-full shrink-0 items-center justify-between rounded-full border border-border bg-card sm:w-auto sm:justify-start">
+                  <button
+                    type="button"
+                    aria-label="Decrease quantity"
+                    onClick={() => setQuantity(Math.max(1, quantity - 1))}
+                    className="flex h-full w-12 items-center justify-center rounded-l-full transition-colors hover:bg-muted"
+                  >
+                    <Minus className="h-4 w-4" />
+                  </button>
+                  <span className="px-4 text-sm font-semibold tabular-nums" aria-label="Quantity">
+                    {quantity}
+                  </span>
+                  <button
+                    type="button"
+                    aria-label="Increase quantity"
+                    disabled={quantity >= maxQuantity}
+                    onClick={() => setQuantity(Math.min(maxQuantity, quantity + 1))}
+                    className="flex h-full w-12 items-center justify-center rounded-r-full transition-colors hover:bg-muted disabled:cursor-not-allowed disabled:opacity-40"
+                  >
+                    <Plus className="h-4 w-4" />
+                  </button>
+                </div>
+                <Button
+                  disabled={selectedOut}
+                  className="h-12 flex-1 rounded-full bg-primary text-sm font-medium text-primary-foreground hover:bg-primary/90 disabled:cursor-not-allowed disabled:opacity-60"
+                  onClick={handleAdd}
+                >
+                  {selectedOut ? UNAVAILABLE_LABEL : 'Add to Bag'}
+                </Button>
+              </div>
+              {notice && (
+                <p className="text-sm text-muted-foreground" role="status">
+                  {notice}
+                </p>
+              )}
+            </div>
+
+            <PromoDetails productId={product.id} />
+
+            <div className="space-y-3 border-t border-border pt-5">
+              <p className="text-base leading-relaxed text-muted-foreground">{product.tagline}</p>
+              <p className="text-[15px] leading-relaxed text-foreground/85">{product.description}</p>
               {highlights.length > 0 && (
-                <ul className="mt-4 list-disc space-y-1 pl-5 text-[15px] leading-relaxed text-foreground/80">
+                <ul className="list-disc space-y-1.5 pl-5 text-[15px] leading-relaxed text-foreground/85">
                   {highlights.map((point) => (
                     <li key={point}>{point}</li>
                   ))}
@@ -160,194 +268,93 @@ export function ProductClient({
               )}
             </div>
 
-            {product.reviewCount && product.rating ? (
-              <div className="flex items-center gap-4">
-                <div className="flex items-center bg-foreground text-background px-3 py-1 text-[10px] font-semibold">
-                  {product.rating} <Star className="h-3 w-3 ml-2 fill-primary text-primary" aria-hidden="true" />
-                </div>
-                <span className="text-[10px] font-bold uppercase tracking-widest opacity-60">
-                  {product.reviewCount.toLocaleString()} {product.reviewCount === 1 ? 'Review' : 'Reviews'}
-                </span>
-              </div>
-            ) : (
-              <p className="text-sm text-muted-foreground">No reviews yet.</p>
-            )}
-
-            <div className="flex items-baseline gap-4 pt-2">
-              {/* salePrice, when set, is what the customer pays; price becomes the "was". */}
-              {/*
-                The selected size's price, as checkout will charge it. This
-                showed the product's base price whatever size was chosen, so
-                picking 50ml left the 30ml price on screen.
-              */}
-              <Price
-                amount={(pricesBySize[selectedSize]?.price ?? 0) / 100}
-                was={pricesBySize[selectedSize]?.wasPrice != null ? pricesBySize[selectedSize]!.wasPrice! / 100 : null}
-                size="hero"
-              />
-              {pricesBySize[selectedSize]?.offerLabel && (
-                <span className="text-[12px] font-semibold uppercase tracking-[0.14em] text-primary-text">
-                  {pricesBySize[selectedSize]!.offerLabel}
-                </span>
-              )}
-            </div>
-          </div>
-
-          <PromoDetails productId={product.id} />
-
-          <div className="space-y-8">
-            <div className="space-y-4">
-              <span className="text-[10px] font-semibold uppercase tracking-widest">Select Size</span>
-              <div className="flex flex-wrap gap-3 md:gap-4">
-                {product.sizes.map((size) => {
-                  const soldOut = (stockBySize[size.label] ?? 0) <= 0;
-
-                  return (
-                    <button
-                      key={size.label}
-                      onClick={() => {
-                        setSelectedSize(size.label);
-                        // A quantity chosen for one size may exceed another's stock.
-                        setQuantity((q) =>
-                          Math.max(1, Math.min(q, MAX_QUANTITY_PER_SKU, stockBySize[size.label] ?? 0))
-                        );
-                        setNotice(null);
-                      }}
-                      disabled={soldOut}
-                      aria-label={soldOut ? `${size.label} — out of stock` : size.label}
-                      className={cn(
-                        'px-6 py-3 border-2 text-[10px] font-semibold uppercase tracking-widest transition-all',
-                        soldOut
-                          ? 'cursor-not-allowed border-muted text-muted-foreground line-through opacity-50'
-                          : selectedSize === size.label
-                            ? 'bg-foreground text-background border-foreground'
-                            : 'border-muted hover:border-primary'
-                      )}
-                    >
-                      {size.label}
-                    </button>
-                  );
-                })}
-              </div>
-
-              {/* Says the same thing checkout will, before the customer commits. */}
-              <p className={cn('text-[13px]', selectedOut ? 'font-medium text-destructive' : 'text-muted-foreground')}>
-                {availability.label}
-              </p>
-            </div>
-
-            <div className="flex flex-col sm:flex-row gap-4">
-              <div className="flex items-center border border-border h-14 md:h-16 shrink-0 w-full sm:w-auto justify-between sm:justify-start">
-                <button
-                  aria-label="Decrease quantity"
-                  onClick={() => setQuantity(Math.max(1, quantity - 1))}
-                  className="px-6 h-full hover:bg-muted transition-colors"
-                >
-                  <Minus className="h-4 w-4" />
-                </button>
-                <span className="px-6 font-semibold text-sm" aria-label="Quantity">
-                  {quantity}
-                </span>
-                <button
-                  aria-label="Increase quantity"
-                  disabled={quantity >= maxQuantity}
-                  onClick={() => setQuantity(Math.min(maxQuantity, quantity + 1))}
-                  className="px-6 h-full hover:bg-muted transition-colors disabled:cursor-not-allowed disabled:opacity-40"
-                >
-                  <Plus className="h-4 w-4" />
-                </button>
-              </div>
-              <Button
-                disabled={selectedOut}
-                // `text-primary-foreground`, not `text-white`. The gold fill is a theme
-                // token that changes between light and dark; a hardcoded white does
-                // not, and measured 2.6:1 in light and 1.8:1 in dark — a shop's
-                // primary buy button, failing the contrast floor in both. The
-                // paired token is what the fill was designed against: 7:1 and
-                // 10.5:1 respectively.
-                className="flex-1 h-14 md:h-16 rounded-md bg-primary text-primary-foreground font-semibold uppercase tracking-widest hover:bg-primary/90 text-[10px] disabled:cursor-not-allowed disabled:opacity-60"
-                onClick={handleAdd}
-              >
-                {selectedOut ? UNAVAILABLE_LABEL : 'Add to Cart'}
-              </Button>
-            </div>
-            {notice && (
-              <p className="text-[13px] text-muted-foreground" role="status">
-                {notice}
-              </p>
-            )}
-
             {/* What shoppers check before buying, from the same figures checkout and the policies use. */}
-            <ul className="space-y-1.5 text-sm text-muted-foreground">
-              <li className="flex items-center gap-2">
-                <Truck className="h-4 w-4 shrink-0" aria-hidden="true" /> {FREE_DELIVERY_LINE}
+            <ul className="space-y-2 rounded-[20px] border border-border bg-card p-5 text-sm text-muted-foreground">
+              <li className="flex items-center gap-2.5">
+                <Truck className="h-4 w-4 shrink-0 text-primary" aria-hidden="true" /> {FREE_DELIVERY_LINE}
               </li>
-              <li className="flex items-center gap-2">
-                <Wallet className="h-4 w-4 shrink-0" aria-hidden="true" /> Cash on delivery available
+              <li className="flex items-center gap-2.5">
+                <Wallet className="h-4 w-4 shrink-0 text-primary" aria-hidden="true" /> Cash on delivery available
               </li>
-              <li className="flex items-center gap-2">
-                <RotateCcw className="h-4 w-4 shrink-0" aria-hidden="true" />
-                <Link href="/refund-policy" className="underline underline-offset-2">
+              <li className="flex items-center gap-2.5">
+                <RotateCcw className="h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
+                <Link href="/refund-policy" className="text-foreground underline underline-offset-2 hover:text-primary">
                   Returns and refunds
                 </Link>
               </li>
             </ul>
-          </div>
 
-          <div className="pt-6 md:pt-10 border-t">
-            <h2 className="sr-only">Product details</h2>
-            <Accordion type="single" collapsible className="w-full">
-              <AccordionItem value="ingredients">
-                <AccordionTrigger className="py-4 text-xs font-semibold uppercase tracking-[0.18em]">
-                  Key Ingredients
-                </AccordionTrigger>
-                <AccordionContent className="pt-2 text-[15px] leading-relaxed text-muted-foreground">
-                  {product.ingredients.join(', ')}.
-                  {product.skinTypes?.length ? (
-                    <span className="mt-2 block">Suits {product.skinTypes.join(', ')} skin.</span>
-                  ) : null}
-                </AccordionContent>
-              </AccordionItem>
-              {product.fullIngredients && (
-                <AccordionItem value="full-ingredients">
-                  <AccordionTrigger className="py-4 text-xs font-semibold uppercase tracking-[0.18em]">
-                    Full Ingredient List
+            <div className="border-t border-border pt-4">
+              <h2 className="sr-only">Product details</h2>
+              <Accordion type="single" collapsible className="w-full">
+                <AccordionItem value="ingredients">
+                  <AccordionTrigger className="min-h-[44px] py-4 text-sm font-semibold">
+                    Key Ingredients
                   </AccordionTrigger>
-                  <AccordionContent className="pt-2 text-[13px] leading-relaxed text-muted-foreground">
-                    {product.fullIngredients}
+                  <AccordionContent className="pt-2 text-[15px] leading-relaxed text-muted-foreground">
+                    {product.ingredients.join(', ')}.
+                    {product.skinTypes?.length ? (
+                      <span className="mt-2 block">Suits {product.skinTypes.join(', ')} skin.</span>
+                    ) : null}
                   </AccordionContent>
                 </AccordionItem>
-              )}
-              <AccordionItem value="how-to-use">
-                <AccordionTrigger className="py-4 text-xs font-semibold uppercase tracking-[0.18em]">
-                  How to Use
-                </AccordionTrigger>
-                <AccordionContent className="pt-2 text-[15px] leading-relaxed text-muted-foreground">
-                  {howToUse ??
-                    'Directions specific to this product are being reviewed. Until they are published here, follow the directions on the pack and patch test first.'}
-                </AccordionContent>
-              </AccordionItem>
-            </Accordion>
+                {product.fullIngredients && (
+                  <AccordionItem value="full-ingredients">
+                    <AccordionTrigger className="min-h-[44px] py-4 text-sm font-semibold">
+                      Full Ingredient List
+                    </AccordionTrigger>
+                    <AccordionContent className="pt-2 text-sm leading-relaxed text-muted-foreground">
+                      {product.fullIngredients}
+                    </AccordionContent>
+                  </AccordionItem>
+                )}
+                <AccordionItem value="how-to-use">
+                  <AccordionTrigger className="min-h-[44px] py-4 text-sm font-semibold">How to Use</AccordionTrigger>
+                  <AccordionContent className="pt-2 text-[15px] leading-relaxed text-muted-foreground">
+                    {howToUse ??
+                      'Directions specific to this product are being reviewed. Until they are published here, follow the directions on the pack and patch test first.'}
+                  </AccordionContent>
+                </AccordionItem>
+              </Accordion>
+            </div>
           </div>
         </div>
-      </div>
 
-      <section className="mt-24 md:mt-32 pt-16 md:pt-24 border-t" aria-labelledby="recommendations-heading">
-        <div className="flex flex-col md:flex-row md:items-end justify-between mb-12 md:mb-16 gap-4">
-          <h2
-            id="recommendations-heading"
-            className="text-3xl md:text-4xl font-semibold tracking-tighter uppercase leading-none"
+        <section
+          className="mt-16 border-t border-border pt-12 md:mt-24 md:pt-16"
+          aria-labelledby="recommendations-heading"
+        >
+          <div className="mb-8 flex items-end justify-between gap-4">
+            <h2 id="recommendations-heading" className="font-headline text-2xl font-bold tracking-tight md:text-3xl">
+              You May Also Like
+            </h2>
+          </div>
+          <div className="grid grid-cols-2 gap-3 sm:gap-5 md:grid-cols-3 lg:grid-cols-4 lg:gap-6">
+            {recommendations.map((p) => (
+              <ProductCard key={p.id} product={p} stock={catalogueStock} prices={cataloguePrices} />
+            ))}
+          </div>
+        </section>
+      </article>
+
+      {/* Sticky mobile bar: price + Add to bag (safe-area aware) */}
+      <div className="fixed inset-x-0 bottom-0 z-30 border-t border-border bg-card/95 px-4 pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] backdrop-blur-md lg:hidden">
+        <div className="mx-auto flex max-w-lg items-center justify-between gap-3">
+          <div className="min-w-0">
+            <Price amount={activePrice} was={activeWasPrice} size="lg" />
+            <p className="truncate text-xs text-muted-foreground">
+              {selectedSize} · {selectedOut ? UNAVAILABLE_LABEL : 'In stock'}
+            </p>
+          </div>
+          <Button
+            disabled={selectedOut}
+            onClick={handleAdd}
+            className="h-11 shrink-0 rounded-full bg-primary px-6 text-sm font-medium text-primary-foreground hover:bg-primary/90 disabled:cursor-not-allowed disabled:opacity-60"
           >
-            You May Also Like
-          </h2>
-          <div className="h-1 w-24 bg-primary hidden md:block" />
+            {selectedOut ? UNAVAILABLE_LABEL : 'Add to Bag'}
+          </Button>
         </div>
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8 md:gap-10">
-          {recommendations.map((p) => (
-            <ProductCard key={p.id} product={p} stock={catalogueStock} prices={cataloguePrices} />
-          ))}
-        </div>
-      </section>
-    </article>
+      </div>
+    </>
   );
 }

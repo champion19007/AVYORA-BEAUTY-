@@ -1,5 +1,6 @@
 # Generated or vendored: formatting them only adds noise.
 .next/
+.next-prod/
 node_modules/
 coverage/
 drizzle/

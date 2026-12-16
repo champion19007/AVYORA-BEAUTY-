@@ -1,72 +1,63 @@
 import Image from 'next/image';
 import Link from 'next/link';
-import { Eyebrow } from '@/components/nv/primitives';
 import { HERO_IMAGE } from './photos';
 
 /**
- * The redesign hero (Nuvē reference, measured 8 Oct 2026 at 1280, 1440 and
- * 1920). Geometry is identical at every width, relative to the viewport:
+ * Clean clinical-botanical hero.
  *
- * - Full-bleed, 100vh, square edges; the photograph is `cover` (see photos.ts).
- * - Supporting copy: 20/26 Inter 500, right-aligned in a 310 px box whose
- *   top is 120 px down and whose right edge sits on the 40 px gutter.
- * - CTA: 49 px white pill, 24 px below the copy, right edge on the gutter.
- * - Eyebrow: 18/23.4 uppercase in a 210 px box, its top at 50% − 20 px.
- * - Headline: 100/100 −6 px, at most 900 px wide, two lines, its bottom
- *   40 px above the fold.
- *
- * A server component: no JavaScript ships for the hero. The photograph is
- * the page's largest paint, so it loads with priority and a 100vw size
- * hint. If it fails, the ink surface behind it keeps the white text legible.
+ * Text sits on a solid surface above (phones) or beside (desktop) the
+ * photograph so copy never obscures a face, and compact mobile vertical
+ * sizing keeps the start of the product rail visible within the first screen.
  */
-
 export function Hero() {
   return (
-    <section
-      aria-labelledby="hero-heading"
-      className="relative h-screen min-h-[640px] w-full overflow-hidden bg-nv-ink font-nv text-white"
-    >
-      <Image
-        src={HERO_IMAGE.src}
-        alt={HERO_IMAGE.alt}
-        fill
-        priority
-        sizes="100vw"
-        quality={80}
-        className={`nv-hero-image object-cover ${HERO_IMAGE.pos}`}
-      />
-      {/*
-        Not in the reference, whose photograph was shot for white type: a
-        light scrim behind the copy areas keeps white text at 4.5:1 on any
-        replacement image.
-      */}
-      <div
-        aria-hidden="true"
-        className="absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,rgba(0,0,0,0.38),transparent_55%),linear-gradient(to_top,rgba(0,0,0,0.5),transparent_45%)]"
-      />
+    <section aria-labelledby="hero-heading" className="w-full bg-nv-page pb-4 pt-4 font-nv text-nv-ink lg:py-12">
+      <div className="mx-auto grid w-full max-w-[calc(var(--nv-container)+2*var(--nv-gutter))] items-center gap-4 px-nv-gutter lg:grid-cols-12 lg:gap-10">
+        <div className="nv-hero-in min-w-0 space-y-3 lg:col-span-6 lg:space-y-6">
+          <h1 id="hero-heading" className="text-balance font-headline text-nv-hero font-bold text-nv-ink">
+            Skincare built around a simple routine
+          </h1>
+          <p className="text-sm leading-snug text-nv-muted sm:text-nv-body">
+            A weekly routine for your skin and budget.
+          </p>
+          <div className="flex flex-wrap items-center gap-3 pt-1">
+            <Link
+              href="/routine-finder"
+              className="nv-focus inline-flex h-11 items-center justify-center rounded-nv-pill bg-nv-accent px-6 text-sm font-medium text-white transition-colors duration-nv-control ease-nv hover:bg-nv-accent/90"
+            >
+              Find your routine
+            </Link>
+            <Link
+              href="/collections"
+              className="nv-focus inline-flex h-11 items-center justify-center rounded-nv-pill border border-nv-line bg-nv-card px-5 text-sm font-medium text-nv-ink transition-colors duration-nv-control hover:border-nv-accent hover:text-nv-accent"
+            >
+              Shop all
+            </Link>
+          </div>
+          {/* The routine itself, as content rather than a label above the heading. */}
+          <ol className="hidden flex-wrap gap-x-5 gap-y-1 pt-2 text-sm text-nv-muted sm:flex">
+            {['Cleanse', 'Treat', 'Moisturise', 'Protect'].map((step, i) => (
+              <li key={step} className="flex items-baseline gap-1.5">
+                <span className="font-semibold tabular-nums text-nv-accent">{i + 1}</span>
+                {step}
+              </li>
+            ))}
+          </ol>
+        </div>
 
-      <div className="nv-hero-in absolute right-nv-gutter top-[100px] flex w-[min(310px,calc(100%-2*var(--nv-gutter)))] lg:top-[120px] flex-col items-end gap-6 text-right">
-        <p className="text-nv-intro">
-          Answer a few questions and get a weekly routine that fits your skin and your budget.
-        </p>
-        <Link
-          href="/routine-finder"
-          className="nv-focus-light inline-flex h-[49px] items-center rounded-nv-pill bg-white px-6 text-nv-label text-nv-ink transition-colors duration-nv-control ease-nv hover:bg-white/90"
-        >
-          Find your routine
-        </Link>
+        <div className="relative h-[168px] w-full overflow-hidden rounded-nv-card border border-nv-line bg-nv-tint-cloud sm:h-[240px] lg:col-span-6 lg:h-[440px]">
+          <Image
+            src={HERO_IMAGE.src}
+            alt={HERO_IMAGE.alt}
+            fill
+            priority
+            placeholder="blur"
+            sizes="(max-width: 1023px) 100vw, 50vw"
+            quality={80}
+            className={`nv-hero-image object-cover ${HERO_IMAGE.pos}`}
+          />
+        </div>
       </div>
-
-      <Eyebrow className="nv-hero-in absolute left-nv-gutter hidden lg:block top-[calc(50%-20px)] w-[210px]">
-        Cleanse, treat, moisturise and protect
-      </Eyebrow>
-
-      <h1
-        id="hero-heading"
-        className="nv-hero-in absolute bottom-24 left-nv-gutter lg:bottom-[40px] max-w-[900px] text-balance text-nv-hero font-medium"
-      >
-        Skincare built around a simple routine
-      </h1>
     </section>
   );
 }
