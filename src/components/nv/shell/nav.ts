@@ -7,7 +7,7 @@ export const PRIMARY_NAV = [
   { label: 'Shop', href: '/collections' },
   { label: 'Routine finder', href: '/routine-finder' },
   { label: 'Ask Avyora', href: '/assistant' },
-  { label: 'Journal', href: '/journal' },
+  // { label: 'Journal', href: '/journal' }: hidden until the first article is published.
   { label: 'Track order', href: '/track-order' },
 ] as const;
 

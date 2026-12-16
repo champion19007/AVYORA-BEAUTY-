@@ -60,6 +60,9 @@ function Photo({
         fill
         sizes={sizes}
         placeholder="blur"
+        // The files are already small (under 200 KB): sending them as they are skips the
+        // free server's slow first-view conversion, which left dark boxes while it worked.
+        unoptimized
         className={`object-cover ${p.pos ?? 'object-center'}`}
       />
       {p.scrim && <div aria-hidden="true" className={`absolute inset-0 ${p.scrim}`} />}
@@ -293,12 +296,12 @@ export function Services() {
       <Photo slot="services" sizes="100vw" className="min-h-[560px]">
         <div
           aria-hidden="true"
-          className="absolute inset-0 bg-[linear-gradient(to_right,rgba(17,22,19,0.85),rgba(17,22,19,0.6)_65%,rgba(17,22,19,0.4))]"
+          className="absolute inset-0 bg-[linear-gradient(to_right,rgba(17,22,19,0.35),rgba(17,22,19,0.2)_65%,rgba(17,22,19,0.25))]"
         />
         <div className={`${COLUMN} relative py-16 sm:py-20 lg:py-28`}>
           <h2 id="services-heading" className="max-w-[600px] font-headline text-nv-statement font-semibold text-white">
             Shop the range,{' '}
-            <span className="text-nv-faint">build a routine from it, look up an ingredient or read the journal.</span>
+            <span className="text-nv-faint">build a routine from it or look up an ingredient.</span>
           </h2>
           <ul className="mt-10 border-t border-white/20 lg:mt-14">
             {[
@@ -306,7 +309,7 @@ export function Services() {
               ['Routine finder', 'A weekly morning and evening routine from a short questionnaire.', '/routine-finder'],
               ['Ask Avyora', 'Ingredient and product questions, answered from reviewed information.', '/assistant'],
               ['Talk about your skin', 'An AI guide for everyday skin concerns. Not medical advice.', '/skin-chat'],
-              ['Journal', 'Articles on routines and ingredients.', '/journal'],
+              // Journal returns here (and in nav.ts) once its first article is published.
             ]
               // The chat answers only once its AI key is set; until then, do not send people to it.
               .filter(([, , href]) => href !== '/skin-chat' || chatClient())
