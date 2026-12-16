@@ -7,11 +7,56 @@ import { Button } from '@/components/ui/button';
 import { recordRoutineCompleted } from './actions';
 import { QuizView } from './quiz-view';
 import { ResultsView } from './results-view';
-import { toProfile, type Answers } from './quiz';
+import { activeQuestions, toProfile, type Answers } from './quiz';
 import { RoutineSession } from './routine-session';
 
 /** Face scanning is optional and not built yet; its entry point stays hidden unless this flag is set. */
 const FACE_SCAN_ENABLED = process.env.NEXT_PUBLIC_FACE_SCAN === '1';
+
+/** Spelled out from the real question list; one more appears only after a reported allergy. */
+const COUNT_WORDS = [
+  '',
+  'One',
+  'Two',
+  'Three',
+  'Four',
+  'Five',
+  'Six',
+  'Seven',
+  'Eight',
+  'Nine',
+  'Ten',
+  'Eleven',
+  'Twelve',
+  'Thirteen',
+  'Fourteen',
+  'Fifteen',
+  'Sixteen',
+];
+const QUESTION_COUNT = COUNT_WORDS[activeQuestions({}).length] ?? String(activeQuestions({}).length);
+
+const INTRO_LISTS = [
+  {
+    id: 'asks-heading',
+    title: 'What we ask',
+    items: [
+      'What you want help with, your skin type and how easily it reacts',
+      'Allergies, prescribed treatments, pregnancy and breastfeeding, checked before anything is suggested',
+      'How many steps you want and how regularly you will follow them',
+      'Your budget and the products you already use',
+    ],
+  },
+  {
+    id: 'get-heading',
+    title: 'What you get',
+    items: [
+      'Morning and evening steps for all seven days, in order',
+      'Products you already own used first',
+      'New products kept within your budget',
+      'A reason for everything we leave out',
+    ],
+  },
+];
 
 type Stage = 'intro' | 'quiz' | 'results';
 type SavedSummary = { id: string; createdAt: string; expiresAt: string; validity: 'current' | 'outdated' | 'revoked' };
@@ -114,14 +159,13 @@ function Intro({
   }, []);
 
   return (
-    <div className="mx-auto max-w-5xl px-6 py-20">
-      <p className="text-xs uppercase tracking-[0.2em] text-muted-foreground">Routine finder</p>
-      <h1 className="mt-4 max-w-3xl font-headline text-6xl font-normal leading-[1.05] tracking-tight">
+    <div className="mx-auto max-w-5xl px-5 py-10 sm:px-6 sm:py-20">
+      <h1 className="max-w-3xl text-balance font-headline text-[34px] font-bold leading-[1.08] tracking-tight sm:text-6xl">
         A routine you can keep, at a price you choose
       </h1>
-      <p className="mt-6 max-w-xl text-lg leading-relaxed text-muted-foreground">
-        Fifteen short questions. We build a real week of morning and evening steps, use what you already own, and
-        explain everything we leave out.
+      <p className="mt-4 max-w-xl text-base leading-relaxed text-muted-foreground sm:mt-6 sm:text-lg">
+        {QUESTION_COUNT} short questions. We build a real week of morning and evening steps, use what you already own,
+        and explain everything we leave out.
       </p>
 
       {unavailable && (
@@ -132,20 +176,39 @@ function Intro({
         </div>
       )}
 
-      <div className="mt-10 flex flex-wrap gap-3">
-        <Button onClick={onStart} className="gap-2 rounded-full px-8 py-6 text-base">
+      <div className="mt-8 flex flex-col gap-3 sm:mt-10 sm:flex-row sm:flex-wrap">
+        <Button onClick={onStart} className="h-12 gap-2 rounded-full px-8 text-base">
           Start the questions <ArrowRight className="h-4 w-4" aria-hidden="true" />
         </Button>
         {FACE_SCAN_ENABLED && (
-          <Button asChild variant="outline" className="rounded-full px-8 py-6 text-base">
+          <Button asChild variant="outline" className="h-12 rounded-full px-8 text-base">
             <Link href="/scan">Add an optional face scan</Link>
           </Button>
         )}
       </div>
 
+      {/* What the questions cover and what comes back, taken from the quiz itself. */}
+      <div className="mt-12 grid gap-x-12 border-t border-border sm:mt-16 sm:grid-cols-2">
+        {INTRO_LISTS.map((list) => (
+          <section key={list.title} aria-labelledby={list.id} className="pt-8">
+            <h2 id={list.id} className="font-headline text-lg font-bold">
+              {list.title}
+            </h2>
+            <ul className="mt-3 space-y-2 text-[15px] text-muted-foreground">
+              {list.items.map((item) => (
+                <li key={item} className="flex gap-3">
+                  <span aria-hidden="true" className="mt-2.5 h-1 w-1 shrink-0 rounded-full bg-primary" />
+                  {item}
+                </li>
+              ))}
+            </ul>
+          </section>
+        ))}
+      </div>
+
       {saved && saved.length > 0 && (
         <section className="mt-16 border-t border-border pt-10" aria-labelledby="saved-heading">
-          <h2 id="saved-heading" className="font-headline text-3xl font-normal tracking-tight">
+          <h2 id="saved-heading" className="font-headline text-2xl font-bold tracking-tight sm:text-3xl">
             Your saved routines
           </h2>
           <ul className="mt-6 divide-y divide-border rounded-2xl border border-border">
