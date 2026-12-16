@@ -78,14 +78,19 @@ const Heading = ({ id, children, className }: { id: string; children: React.Reac
 export function About() {
   return (
     <section aria-labelledby="about-heading" className="bg-nv-page py-12 sm:py-16 lg:py-24">
-      <div className={COLUMN}>
-        <div className="flex min-w-0 flex-col gap-8 lg:gap-12">
-          <h2 id="about-heading" className="max-w-[900px] font-headline text-nv-lead font-semibold text-nv-ink">
+      <div className={`${COLUMN} grid gap-6 lg:grid-cols-[360px_1fr] lg:gap-x-12 lg:gap-y-0 xl:grid-cols-[392px_1fr]`}>
+        <Photo
+          slot="about"
+          sizes="(max-width: 1023px) 100vw, 392px"
+          className="h-[340px] rounded-nv-card border border-nv-line sm:h-[420px] lg:h-[512px]"
+        />
+        <div className="flex min-w-0 flex-col justify-between gap-6 lg:min-h-[512px]">
+          <h2 id="about-heading" className="font-headline text-nv-lead font-semibold text-nv-ink lg:indent-[48px]">
             Avyora builds a routine around your skin,{' '}
             <span className="text-nv-muted">your budget and the products you already own.</span> Start with cleanse,
             moisturise and protect, and add a treatment only when its directions have been reviewed.
           </h2>
-          <div className="grid gap-nv-gap sm:grid-cols-2 lg:min-h-[340px]">
+          <div className="grid gap-nv-gap sm:grid-cols-2 lg:min-h-[320px]">
             <div className="flex flex-col rounded-nv-card border border-nv-line bg-nv-card p-6 nv-card-hover">
               <p className="text-nv-label text-nv-muted">Your week, planned</p>
               <p className="mt-4 font-headline text-nv-figure font-bold text-nv-ink lg:mt-auto">
@@ -99,14 +104,18 @@ export function About() {
                 Find your routine
               </Link>
             </div>
-            <div className="flex min-h-[240px] flex-col justify-end rounded-nv-card bg-nv-ink p-6 text-white">
-              <div>
+            <Photo
+              slot="aboutCard"
+              sizes="(max-width: 639px) 100vw, 388px"
+              className="flex min-h-[240px] flex-col justify-end rounded-nv-card border border-nv-line p-6 text-white"
+            >
+              <div className="relative">
                 <p className="font-headline text-nv-contact font-semibold">Reviewed before it is shown</p>
                 <p className="mt-2 text-nv-label text-white/85">
                   Directions and ingredient cautions appear only after review.
                 </p>
               </div>
-            </div>
+            </Photo>
           </div>
         </div>
       </div>
@@ -198,14 +207,18 @@ export function Results({ products }: { products: LandingProduct[] }) {
 export function Vision() {
   return (
     <section aria-labelledby="vision-heading">
-      <div className="bg-nv-accent">
-        <div className={`${COLUMN} py-16 sm:py-24 lg:py-32`}>
-          <h2 id="vision-heading" className="max-w-[760px] font-headline text-nv-statement font-semibold text-white">
-            “Fewer steps you can keep, <span className="text-white/70">chosen for your skin and your budget,</span> beat
+      <Photo slot="vision" sizes="100vw" className="min-h-[420px] sm:min-h-[520px] lg:min-h-[600px]">
+        <div
+          aria-hidden="true"
+          className="absolute inset-0 bg-[linear-gradient(to_right,rgba(17,22,19,0.78),rgba(17,22,19,0.4)_65%,transparent)]"
+        />
+        <div className={`${COLUMN} relative py-16 sm:py-24 lg:py-32`}>
+          <h2 id="vision-heading" className="max-w-[600px] font-headline text-nv-statement font-semibold text-white">
+            “Fewer steps you can keep, <span className="text-nv-faint">chosen for your skin and your budget,</span> beat
             a shelf of products you never finish.”
           </h2>
         </div>
-      </div>
+      </Photo>
     </section>
   );
 }
@@ -276,7 +289,11 @@ export function Features() {
 export function Services() {
   return (
     <section aria-labelledby="services-heading">
-      <div className="bg-nv-ink">
+      <Photo slot="services" sizes="100vw" className="min-h-[560px]">
+        <div
+          aria-hidden="true"
+          className="absolute inset-0 bg-[linear-gradient(to_right,rgba(17,22,19,0.85),rgba(17,22,19,0.6)_65%,rgba(17,22,19,0.4))]"
+        />
         <div className={`${COLUMN} relative py-16 sm:py-20 lg:py-28`}>
           <h2 id="services-heading" className="max-w-[600px] font-headline text-nv-statement font-semibold text-white">
             Shop the range,{' '}
@@ -308,7 +325,7 @@ export function Services() {
             ))}
           </ul>
         </div>
-      </div>
+      </Photo>
     </section>
   );
 }
@@ -491,6 +508,14 @@ export function Pricing({ steps }: { steps: EssentialStep[] }) {
 
 /* -------------------------------------------------------- Image break -- */
 
+export function ImageBreak() {
+  return (
+    <div className="relative h-[340px] sm:h-[480px] lg:h-[75vh] lg:min-h-[520px]" aria-hidden="true">
+      <Photo slot="imageBreak" sizes="100vw" className="h-full w-full" />
+    </div>
+  );
+}
+
 /* ---------------------------------------------------------------- FAQ -- */
 
 const FAQ_ITEMS = [
@@ -562,7 +587,11 @@ export function Faq() {
 export function Consultation() {
   return (
     <section aria-labelledby="consultation-heading">
-      <div className="bg-nv-ink">
+      <Photo slot="consultation" sizes="100vw" className="min-h-[620px]">
+        <div
+          aria-hidden="true"
+          className="absolute inset-0 bg-[linear-gradient(to_right,rgba(17,22,19,0.85),rgba(17,22,19,0.6)_65%,rgba(17,22,19,0.4))]"
+        />
         <div className={`${COLUMN} relative py-16 sm:py-20 lg:py-28`}>
           <div className="max-w-[600px]">
             <h2 id="consultation-heading" className="font-headline text-nv-statement font-semibold text-white">
@@ -576,7 +605,7 @@ export function Consultation() {
             </div>
           </div>
         </div>
-      </div>
+      </Photo>
     </section>
   );
 }
