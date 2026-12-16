@@ -19,7 +19,6 @@ const FOOTER_LINKS = {
     { name: 'Our Picks', href: '/collections?filter=bestsellers' },
     { name: 'New Arrivals', href: '/collections?filter=new' },
     { name: 'Routine Finder', href: '/routine-finder' },
-    { name: 'Journal', href: '/journal' },
     { name: 'Track Order', href: '/track-order' },
   ],
   // The WhatsApp number was a dummy. It returns only when

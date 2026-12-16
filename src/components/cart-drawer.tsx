@@ -114,17 +114,27 @@ export function CartDrawer() {
                     key={`${line.productId}-${line.size}`}
                     className="flex gap-4 border-b border-border pb-6 last:border-b-0 last:pb-0"
                   >
-                    <div
+                    <Link
+                      href={`/products/${item.slug}`}
+                      onClick={() => setCartOpen(false)}
+                      tabIndex={-1}
+                      aria-hidden="true"
                       className="relative h-24 w-20 shrink-0 overflow-hidden rounded-[14px] border border-border"
                       style={{ backgroundColor: productTint(item.id, item.category) }}
                     >
-                      <Image src={item.images[0]} alt={item.name} fill sizes="80px" className="object-cover" />
-                    </div>
+                      <Image src={item.images[0]} alt="" fill sizes="80px" className="object-cover" />
+                    </Link>
                     <div className="flex min-w-0 flex-1 flex-col">
                       <div className="flex items-start justify-between gap-2">
                         <div className="min-w-0">
                           <h4 className="font-headline text-sm font-semibold leading-snug text-foreground">
-                            {item.name}
+                            <Link
+                              href={`/products/${item.slug}`}
+                              onClick={() => setCartOpen(false)}
+                              className="transition-colors hover:text-primary"
+                            >
+                              {item.name}
+                            </Link>
                           </h4>
                           <p className="mt-0.5 text-xs text-muted-foreground">{line.size}</p>
                           {available !== null && line.quantity > available && (

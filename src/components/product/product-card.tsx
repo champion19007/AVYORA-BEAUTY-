@@ -11,7 +11,7 @@ import { Price } from '@/components/price';
 import { cn } from '@/lib/utils';
 import { stockLabel } from '@/lib/stock-label';
 import { skuPrice, type SkuPrice } from '@/modules/catalog/sku-price';
-import { IS_PREVIEW, IS_SAMPLE_CATALOGUE } from '@/lib/catalogue-mode';
+import { IS_PREVIEW, SHOW_SAMPLE_LABELS } from '@/lib/catalogue-mode';
 import { PromoBadge } from './promo-badge';
 import { productTint } from './product-tint';
 
@@ -126,7 +126,7 @@ export function ProductCard({
 
         <div className="absolute left-2.5 top-2.5 z-10 flex flex-col items-start gap-1.5 sm:left-3.5 sm:top-3.5">
           <PromoBadge productId={product.id} />
-          {IS_SAMPLE_CATALOGUE && (
+          {SHOW_SAMPLE_LABELS && (
             <span className="rounded-full bg-white/90 px-2.5 py-0.5 text-[10px] font-semibold tracking-wide text-foreground backdrop-blur-sm">
               Sample
             </span>

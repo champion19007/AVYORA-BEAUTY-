@@ -3,7 +3,7 @@
 import { useState, useSyncExternalStore } from 'react';
 import { usePathname } from 'next/navigation';
 import { X } from 'lucide-react';
-import { IS_SAMPLE_CATALOGUE, isShopPath } from '@/lib/catalogue-mode';
+import { SHOW_SAMPLE_LABELS, isShopPath } from '@/lib/catalogue-mode';
 
 const DISMISS_KEY = 'avyora:sample-notice-dismissed';
 
@@ -29,7 +29,7 @@ export function SampleNotice() {
   const [dismissedNow, setDismissed] = useState(false);
   const dismissed = dismissedBefore || dismissedNow;
 
-  if (!IS_SAMPLE_CATALOGUE || !isShopPath(pathname) || dismissed) return null;
+  if (!SHOW_SAMPLE_LABELS || !isShopPath(pathname) || dismissed) return null;
 
   const dismiss = () => {
     setDismissed(true);

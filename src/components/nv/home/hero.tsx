@@ -52,6 +52,7 @@ export function Hero() {
             fill
             priority
             placeholder="blur"
+            unoptimized
             sizes="(max-width: 1023px) 100vw, 50vw"
             quality={80}
             className={`nv-hero-image object-cover ${HERO_IMAGE.pos}`}

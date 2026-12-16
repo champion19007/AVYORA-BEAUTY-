@@ -39,6 +39,8 @@ export const IS_SAMPLE_CATALOGUE = CATALOGUE_MODE === 'sample' || PUBLISHED_CATA
 
 /** In a preview nothing is for sale yet, so an unavailable product is "coming soon", not "sold out". */
 export const IS_PREVIEW = PUBLISHED_CATALOGUE?.preview === true;
+/** "Sample" labels are for the built-in demo products; the owner's own preview shows their products unlabelled. */
+export const SHOW_SAMPLE_LABELS = CATALOGUE_MODE === 'sample';
 export const UNAVAILABLE_LABEL = IS_PREVIEW ? 'Coming soon' : 'Out of stock';
 
 /** Server only: whether an order for sample products must be refused here. */
