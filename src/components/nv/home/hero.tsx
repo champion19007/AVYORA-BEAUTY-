@@ -14,9 +14,6 @@ export function Hero() {
     <section aria-labelledby="hero-heading" className="w-full bg-nv-page pb-4 pt-4 font-nv text-nv-ink lg:py-12">
       <div className="mx-auto grid w-full max-w-[calc(var(--nv-container)+2*var(--nv-gutter))] items-center gap-4 px-nv-gutter lg:grid-cols-12 lg:gap-10">
         <div className="nv-hero-in min-w-0 space-y-3 lg:col-span-6 lg:space-y-6">
-          <p className="hidden text-xs font-semibold uppercase tracking-[0.14em] text-nv-accent sm:block">
-            Cleanse, treat, moisturise and protect
-          </p>
           <h1 id="hero-heading" className="text-balance font-headline text-nv-hero font-bold text-nv-ink">
             Skincare built around a simple routine
           </h1>
@@ -37,6 +34,15 @@ export function Hero() {
               Shop all
             </Link>
           </div>
+          {/* The routine itself, as content rather than a label above the heading. */}
+          <ol className="hidden flex-wrap gap-x-5 gap-y-1 pt-2 text-sm text-nv-muted sm:flex">
+            {['Cleanse', 'Treat', 'Moisturise', 'Protect'].map((step, i) => (
+              <li key={step} className="flex items-baseline gap-1.5">
+                <span className="font-semibold tabular-nums text-nv-accent">{i + 1}</span>
+                {step}
+              </li>
+            ))}
+          </ol>
         </div>
 
         <div className="relative h-[168px] w-full overflow-hidden rounded-nv-card border border-nv-line bg-nv-tint-cloud sm:h-[240px] lg:col-span-6 lg:h-[440px]">

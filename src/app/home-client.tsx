@@ -47,9 +47,6 @@ export function HomeClient({
         <section className="w-full bg-background pb-4 pt-4 lg:py-12" aria-label="Featured">
           <div className="container mx-auto grid items-center gap-4 px-4 lg:grid-cols-12 lg:gap-10">
             <div className="min-w-0 space-y-3 lg:col-span-6 lg:space-y-6">
-              <span className="hidden text-xs font-semibold uppercase tracking-[0.16em] text-primary sm:inline-block">
-                Avyora Skincare
-              </span>
               <h1 className="font-headline text-[32px] font-bold leading-[1.06] tracking-tight text-foreground sm:text-5xl lg:text-6xl">
                 Skincare built around a simple routine
               </h1>
@@ -86,8 +83,7 @@ export function HomeClient({
       <section className="container mx-auto px-4 pb-12 pt-4 sm:py-14 lg:py-20" aria-labelledby="products-heading">
         <div className="mb-5 flex flex-wrap items-end justify-between gap-3 sm:mb-10">
           <div>
-            <span className="eyebrow hidden sm:inline">The range</span>
-            <h2 id="products-heading" className="font-headline text-2xl font-bold tracking-tight sm:mt-2 sm:text-4xl">
+            <h2 id="products-heading" className="font-headline text-2xl font-bold tracking-tight sm:text-4xl">
               Our products
             </h2>
           </div>
@@ -114,12 +110,9 @@ export function HomeClient({
           <div className="grid grid-cols-1 overflow-hidden rounded-[20px] bg-nv-ink text-white lg:grid-cols-2">
             <div className="flex flex-col justify-center space-y-6 p-6 sm:p-10 md:p-14">
               <div>
-                <span className="text-xs font-semibold uppercase tracking-[0.16em] text-nv-faint">
-                  Build your ritual
-                </span>
                 <h2
                   id="bundle-heading"
-                  className="mt-3 font-headline text-3xl font-bold leading-tight tracking-tight md:text-4xl"
+                  className="font-headline text-3xl font-bold leading-tight tracking-tight md:text-4xl"
                 >
                   Build your routine
                 </h2>
@@ -164,8 +157,7 @@ export function HomeClient({
       {/* ------------------------------------------------------------ Category */}
       <section className="overflow-hidden py-14 sm:py-20" aria-labelledby="category-heading">
         <div className="container mx-auto mb-8 px-4 sm:mb-10 sm:text-center">
-          <span className="eyebrow">Explore</span>
-          <h2 id="category-heading" className="mt-2 font-headline text-3xl font-bold tracking-tight md:text-4xl">
+          <h2 id="category-heading" className="font-headline text-3xl font-bold tracking-tight md:text-4xl">
             Shop by category
           </h2>
         </div>
@@ -226,8 +218,7 @@ export function HomeClient({
       <section className="bg-muted/40 py-14 sm:py-20" aria-labelledby="concerns-heading">
         <div className="container mx-auto px-4">
           <div className="mb-10 sm:text-center">
-            <span className="eyebrow">Targeted care</span>
-            <h2 id="concerns-heading" className="mt-2 font-headline text-3xl font-bold tracking-tight md:text-4xl">
+            <h2 id="concerns-heading" className="font-headline text-3xl font-bold tracking-tight md:text-4xl">
               Shop by concern
             </h2>
           </div>

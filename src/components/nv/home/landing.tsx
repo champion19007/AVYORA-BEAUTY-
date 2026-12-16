@@ -70,7 +70,7 @@ const Heading = ({ id, children, className }: { id: string; children: React.Reac
 
 export function About() {
   return (
-    <section aria-labelledby="about-heading" className="nv-reveal bg-nv-page py-12 sm:py-16 lg:py-24">
+    <section aria-labelledby="about-heading" className="bg-nv-page py-12 sm:py-16 lg:py-24">
       <div className={`${COLUMN} grid gap-6 lg:grid-cols-[360px_1fr] lg:gap-x-12 lg:gap-y-0 xl:grid-cols-[392px_1fr]`}>
         <Photo
           slot="about"
@@ -150,7 +150,7 @@ export function Results({ products }: { products: LandingProduct[] }) {
             {products.map((p) => (
               <li
                 key={p.id}
-                className="nv-reveal nv-card-hover group relative flex w-[70vw] max-w-[264px] shrink-0 snap-start flex-col overflow-hidden rounded-nv-card border border-nv-line bg-nv-card sm:w-auto sm:max-w-none"
+                className="nv-card-hover group relative flex w-[70vw] max-w-[264px] shrink-0 snap-start flex-col overflow-hidden rounded-nv-card border border-nv-line bg-nv-card sm:w-auto sm:max-w-none"
               >
                 <Link
                   href={`/products/${p.slug}`}
@@ -252,7 +252,7 @@ export function Features() {
     <section aria-labelledby="features-heading" className="bg-nv-page py-16 sm:py-20 lg:py-28">
       <div className={COLUMN}>
         <div className="flex flex-wrap items-center justify-between gap-4">
-          <Heading id="features-heading">How it works</Heading>
+          <Heading id="features-heading">What you get</Heading>
           <Link
             href="/routine-finder"
             className="nv-focus inline-flex h-11 items-center rounded-nv-pill bg-nv-accent px-6 text-sm font-medium text-white transition-colors hover:bg-nv-accent/90"
@@ -260,23 +260,18 @@ export function Features() {
             Find your routine
           </Link>
         </div>
-        <ol className="mt-8 grid gap-nv-gap sm:mt-10 sm:grid-cols-2 lg:grid-cols-3">
-          {FEATURES.map((f, i) => (
-            <li
-              key={f.title}
-              className="nv-reveal nv-card-hover flex flex-col rounded-nv-card border border-nv-line bg-nv-card p-6 sm:p-7"
-            >
-              <div className="flex items-center justify-between">
-                <span className="flex h-10 w-10 items-center justify-center rounded-full bg-nv-accent-soft text-nv-accent">
-                  <f.icon className="h-5 w-5" aria-hidden="true" />
-                </span>
-                <span className="text-nv-small font-semibold text-nv-muted">{String(i + 1).padStart(2, '0')}</span>
+        {/* A plain list, not a grid of boxes: features read best as a scan of short lines. */}
+        <ul className="mt-8 grid gap-x-10 sm:mt-12 sm:grid-cols-2 lg:grid-cols-3">
+          {FEATURES.map((f) => (
+            <li key={f.title} className="flex gap-4 border-t border-nv-line py-6">
+              <f.icon className="mt-0.5 h-5 w-5 shrink-0 text-nv-accent" aria-hidden="true" />
+              <div>
+                <h3 className="font-headline text-nv-contact font-bold text-nv-ink">{f.title}</h3>
+                <p className="mt-1.5 max-w-[34ch] text-nv-label text-nv-muted">{f.text}</p>
               </div>
-              <h3 className="mt-5 font-headline text-nv-contact font-bold text-nv-ink">{f.title}</h3>
-              <p className="mt-2 text-nv-label text-nv-muted">{f.text}</p>
             </li>
           ))}
-        </ol>
+        </ul>
       </div>
     </section>
   );
@@ -393,8 +388,7 @@ export function Testimonials({ review }: { review: LandingReview | null }) {
               </>
             ) : (
               <>
-                <p className="text-xs font-semibold uppercase tracking-wider text-nv-accent">How routines work</p>
-                <p className="mt-6 text-nv-quote font-medium text-nv-ink">
+                <p className="text-nv-quote font-medium text-nv-ink">
                   Essentials every day. A treatment only when its directions have been reviewed, and never while your
                   skin is irritated.
                 </p>
@@ -424,28 +418,21 @@ export function Pricing({ steps }: { steps: EssentialStep[] }) {
         <h2 id="pricing-heading" className="max-w-[600px] font-headline text-nv-title font-bold text-nv-ink">
           See how Avyora builds your routine <span className="text-nv-muted">and what the essentials cost</span> today
         </h2>
-        <div className="mt-8 grid gap-nv-gap sm:mt-10 lg:grid-cols-[360px_1fr] xl:grid-cols-[408px_1fr]">
-          <ol className="flex flex-col gap-nv-gap">
+        <div className="mt-8 grid gap-10 sm:mt-12 lg:grid-cols-[360px_1fr] lg:gap-16 xl:grid-cols-[408px_1fr]">
+          {/* The steps are a real sequence, so they keep their numbers; no boxes or progress dots. */}
+          <ol>
             {STEPS.map((s, i) => (
-              <li
-                key={s.title}
-                className="nv-reveal nv-card-hover rounded-nv-card border border-nv-line bg-nv-card p-6 sm:p-7"
-              >
-                <div className="flex items-center justify-between">
-                  <span className="text-nv-small font-semibold text-nv-accent">{String(i + 1).padStart(2, '0')}</span>
-                  <span aria-hidden="true" className="flex gap-1.5">
-                    {[0, 1, 2].map((d) => (
-                      <span key={d} className={`h-2 w-2 rounded-full ${d <= i ? 'bg-nv-accent' : 'bg-nv-line'}`} />
-                    ))}
-                  </span>
+              <li key={s.title} className="flex gap-5 border-t border-nv-line py-6 first:border-t-0 first:pt-0">
+                <span className="font-headline text-nv-contact font-bold tabular-nums text-nv-accent">{i + 1}</span>
+                <div>
+                  <h3 className="font-headline text-nv-contact font-bold text-nv-ink">{s.title}</h3>
+                  <p className="mt-1.5 text-nv-label text-nv-muted">{s.text}</p>
                 </div>
-                <h3 className="mt-4 font-headline text-nv-contact font-bold text-nv-ink">{s.title}</h3>
-                <p className="mt-2 text-nv-label text-nv-muted">{s.text}</p>
               </li>
             ))}
           </ol>
-          <div className="min-w-0 rounded-nv-card border border-nv-line bg-nv-card p-3 nv-card-hover">
-            <div className="flex flex-col rounded-nv-inner bg-nv-page p-5 sm:p-6">
+          <div className="min-w-0 rounded-nv-card border border-nv-line bg-nv-card">
+            <div className="flex flex-col p-6 sm:p-8">
               <h3 className="font-headline text-nv-title font-bold text-nv-ink">The three essentials</h3>
               <p className="mt-2 max-w-[420px] text-nv-label text-nv-muted">
                 Every routine starts with these. Prices are the lowest current price in stock for each step; your

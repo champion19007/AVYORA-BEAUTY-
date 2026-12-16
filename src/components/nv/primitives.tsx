@@ -273,14 +273,3 @@ export function Spinner({ label = 'Loading', className }: { label?: string; clas
 export function Skeleton({ className }: { className?: string }) {
   return <div aria-hidden="true" className={cn('nv-motion animate-pulse rounded-nv-inner bg-nv-line', className)} />;
 }
-
-/* ------------------------------------------------------------- motion -- */
-
-/** Fades and slides children in as they scroll into view; CSS only, final state under reduced motion. */
-export function Reveal({
-  as: Tag = 'div',
-  className,
-  ...props
-}: React.HTMLAttributes<HTMLElement> & { as?: 'div' | 'section' | 'li' }) {
-  return <Tag className={cn('nv-reveal', className)} {...props} />;
-}

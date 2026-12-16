@@ -148,9 +148,6 @@ export function ProductClient({
           {/* Product Info Section: name, price, size choice first */}
           <div className="min-w-0 space-y-6 lg:col-span-5">
             <div className="space-y-3">
-              <span className="text-xs font-semibold uppercase tracking-[0.14em] text-primary">
-                {product.category} Care
-              </span>
               <h1 className="font-headline text-2xl font-bold leading-tight tracking-tight sm:text-3xl lg:text-4xl">
                 {product.name}
               </h1>
@@ -180,9 +177,7 @@ export function ProductClient({
 
             <div className="space-y-5 border-t border-border pt-5">
               <div className="space-y-3">
-                <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-                  Select Size
-                </span>
+                <span className="text-sm font-medium text-foreground">Size</span>
                 <div className="flex flex-wrap gap-2.5">
                   {product.sizes.map((size) => {
                     const soldOut = (stockBySize[size.label] ?? 0) <= 0;

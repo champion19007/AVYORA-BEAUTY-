@@ -636,10 +636,7 @@ export function CheckoutClient({
   return (
     <div className="container mx-auto max-w-6xl px-4 py-8 sm:py-14">
       <header className="mb-8 text-center sm:mb-12">
-        <span className="eyebrow">Checkout</span>
-        <h1 className="mt-2 font-headline text-3xl font-bold tracking-tight sm:text-4xl md:text-5xl">
-          Complete your order
-        </h1>
+        <h1 className="font-headline text-3xl font-bold tracking-tight sm:text-4xl md:text-5xl">Complete your order</h1>
       </header>
 
       <form onSubmit={submit} className="grid grid-cols-1 gap-8 lg:grid-cols-5 lg:gap-12">

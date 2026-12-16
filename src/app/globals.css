@@ -190,6 +190,19 @@
     --nv-duration-overlay: 360ms;
     --nv-duration-control: 220ms;
   }
+  /* Browser surfaces in the brand palette instead of the default blue. */
+  :root {
+    accent-color: var(--nv-accent);
+    caret-color: var(--nv-accent);
+    scrollbar-color: var(--nv-faint) transparent;
+  }
+  ::selection {
+    background: var(--nv-accent-soft);
+    color: var(--nv-ink);
+  }
+  a {
+    text-underline-offset: 0.2em;
+  }
   @media (max-width: 1023px) {
     :root {
       --nv-gutter: 16px;
@@ -220,21 +233,6 @@
   }
   .nv-card-hover:hover {
     box-shadow: 0 14px 34px -14px rgba(17, 22, 19, 0.12);
-  }
-
-  /*
-   * Scroll reveal with no JavaScript: content is visible by default and only
-   * animates where the browser supports view timelines and the visitor has
-   * not asked for reduced motion.
-   */
-  @media (prefers-reduced-motion: no-preference) {
-    @supports (animation-timeline: view()) {
-      .nv-reveal {
-        animation: nv-reveal linear both;
-        animation-timeline: view();
-        animation-range: entry 0% entry 50%;
-      }
-    }
   }
 }
 
@@ -285,17 +283,6 @@
 .font-nv :is(h1, h2, h3, h4, h5, h6) {
   font-family: var(--font-manrope), ui-sans-serif, system-ui, sans-serif;
   letter-spacing: -0.025em;
-}
-
-@keyframes nv-reveal {
-  from {
-    opacity: 0;
-    transform: translateY(12px);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
 }
 
 @media (prefers-reduced-motion: no-preference) {
