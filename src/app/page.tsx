@@ -9,7 +9,6 @@ import {
   Consultation,
   Faq,
   Features,
-  ImageBreak,
   Pricing,
   Results,
   Services,
@@ -42,7 +41,6 @@ export default async function Home() {
         <Services />
         <Testimonials review={await publishedReview()} />
         <Pricing steps={essentialSteps(prices, stock)} />
-        <ImageBreak />
         <Faq />
         <Consultation />
       </>
