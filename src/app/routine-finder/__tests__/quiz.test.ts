@@ -73,8 +73,11 @@ describe('answers to SkinProfileV2', () => {
 describe('questions', () => {
   it('the allergen list appears only after a "Yes", and progress counts only the questions shown', () => {
     expect(activeQuestions({}).some((q) => q.id === 'allergens')).toBe(false);
-    expect(activeQuestions({ allergyHistory: 'yes' }).length).toBe(QUESTIONS.length);
-    expect(activeQuestions({ allergyHistory: 'unknown' }).length).toBe(QUESTIONS.length - 1);
+    // The actives question is the other conditional one: it needs products of their own.
+    const own: Answers = { haveEssentials: ['cleanse'] };
+    expect(activeQuestions({ ...own, allergyHistory: 'yes' }).length).toBe(QUESTIONS.length);
+    expect(activeQuestions({ ...own, allergyHistory: 'unknown' }).length).toBe(QUESTIONS.length - 1);
+    expect(activeQuestions({ allergyHistory: 'unknown' }).length).toBe(QUESTIONS.length - 2);
   });
 
   it('every safety question can be skipped; the required ones cannot', () => {
@@ -100,5 +103,38 @@ describe('questions', () => {
     expect(budgetProblem(10_001)).toMatch(/0 to 10,000/);
     const budget = QUESTIONS.find((q) => q.kind === 'budget')!;
     expect(isAnswered(budget, { budgetRupees: 0 })).toBe(true);
+  });
+});
+
+describe('basic steps the customer already has', () => {
+  const owned = (a: Answers) => {
+    const r = toProfile({ ...REQUIRED, ...a });
+    if (!r.ok) throw new Error('expected a profile');
+    return r.profile;
+  };
+
+  it('"I have one" puts their own product in the step, so nothing is bought for it', () => {
+    const p = owned({ haveEssentials: ['cleanse', 'protect'] });
+    expect(p.ownedItems.map((o) => [o.role, o.label])).toEqual([
+      ['cleanse', 'Your own cleanser'],
+      ['protect', 'Your own sunscreen'],
+    ]);
+  });
+
+  it('a named product for the same step is used instead of the unnamed one', () => {
+    const p = owned({
+      haveEssentials: ['cleanse'],
+      ownedItems: [{ id: 'owned-a', label: 'Gentle Foam', role: 'cleanse', prescribed: false }],
+    });
+    expect(p.ownedItems.map((o) => o.label)).toEqual(['Gentle Foam']);
+  });
+
+  it('asks about actives only when they use products of their own, and keeps an unanswered one unknown', () => {
+    const asked = (a: Answers) => activeQuestions(a).some((q) => q.id === 'ownedActives');
+    expect(asked({})).toBe(false);
+    expect(asked({ haveEssentials: ['moisturise'] })).toBe(true);
+    expect(owned({}).ownedActives).toBeUndefined();
+    expect(owned({ haveEssentials: ['moisturise'] }).ownedActives).toBe('unknown');
+    expect(owned({ haveEssentials: ['moisturise'], ownedActives: 'no' }).ownedActives).toBe('no');
   });
 });

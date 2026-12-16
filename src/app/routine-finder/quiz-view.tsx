@@ -14,6 +14,7 @@ import {
   type Answers,
   type OwnedDraft,
   type Question,
+  ESSENTIALS,
 } from './quiz';
 
 const optionClass = (checked: boolean) =>
@@ -278,6 +279,50 @@ function QuestionBody({
             className="w-full bg-transparent px-2 py-4 text-lg outline-none"
           />
         </div>
+      </div>
+    );
+  }
+
+  if (q.kind === 'essentials') {
+    const have = answers.haveEssentials ?? [];
+    return (
+      <div className="space-y-2.5">
+        {ESSENTIALS.map((e) => (
+          <fieldset
+            key={e.role}
+            className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-border bg-card px-4 py-3 sm:px-5"
+          >
+            <legend className="float-left text-[15px] font-medium">{e.label}</legend>
+            <div className="flex gap-2">
+              {(['need', 'have'] as const).map((choice) => {
+                const checked = have.includes(e.role) === (choice === 'have');
+                return (
+                  <label
+                    key={choice}
+                    className={cn(
+                      'flex min-h-11 cursor-pointer items-center rounded-full border px-4 text-sm transition-colors',
+                      'focus-within:outline focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-primary',
+                      checked ? 'border-primary bg-primary/[0.07] font-medium' : 'border-border hover:border-primary/50'
+                    )}
+                  >
+                    <input
+                      type="radio"
+                      name={`have-${e.role}`}
+                      className="sr-only"
+                      checked={checked}
+                      onChange={() =>
+                        set({
+                          haveEssentials: choice === 'have' ? [...have, e.role] : have.filter((r) => r !== e.role),
+                        })
+                      }
+                    />
+                    {choice === 'have' ? 'I have one' : 'I need one'}
+                  </label>
+                );
+              })}
+            </div>
+          </fieldset>
+        ))}
       </div>
     );
   }

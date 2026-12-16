@@ -20,7 +20,7 @@ import type { SkinProfileV2 } from '../contracts';
 import type { Observation } from './bayes';
 
 /** Bumped whenever a mapping below changes; recorded with every routine. */
-export const ANSWER_ADAPTER_VERSION = 'answers-v2-adapter-1';
+export const ANSWER_ADAPTER_VERSION = 'answers-v2-adapter-2';
 
 export type QuestionPurpose = { decision: string } | { informational: string };
 
@@ -53,6 +53,10 @@ export const QUESTION_PURPOSES: Readonly<Record<keyof Omit<SkinProfileV2, 'schem
   ownedItems: {
     decision:
       'Fills essential steps with what the customer owns, after the same ingredient checks as products we sell.',
+  },
+  ownedActives: {
+    decision:
+      'Only "no" lets a new treatment sit beside owned products whose ingredients are unknown; prescribed products still block it.',
   },
   preferences: {
     informational: 'Eye and body care modules are not part of the face routine yet; kept for when they are.',

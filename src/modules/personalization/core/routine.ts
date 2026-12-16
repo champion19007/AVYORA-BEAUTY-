@@ -144,6 +144,7 @@ export function computeRoutine(input: {
       budgetPaise: profile.budgetPaise,
       maxDailySteps: profile.maxDailySteps,
       ownedItems,
+      ownedActives: profile.ownedActives,
     },
     products,
     variants: a.catalogue.variants,

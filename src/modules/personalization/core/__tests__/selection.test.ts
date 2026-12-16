@@ -263,6 +263,32 @@ describe('owned products', () => {
     expect(reasonsFor(r, 'niacinamide-drops')).toContain('owned_compatibility_unverified');
   });
 
+  it('owned products of unknown ingredients allow a treatment only when the customer says none holds an active', () => {
+    const reasons = (ownedActives?: 'yes' | 'no' | 'unknown') =>
+      reasonsFor(
+        selectProducts(
+          input({
+            knowledge: TEST_KNOWLEDGE,
+            profile: { ownedItems: [owned('moisturise', { coverage: 'unknown' })], ownedActives },
+          })
+        ),
+        'niacinamide-drops'
+      );
+    expect(reasons('no')).not.toContain('owned_compatibility_unverified');
+    for (const answer of ['yes', 'unknown', undefined] as const)
+      expect(reasons(answer)).toContain('owned_compatibility_unverified');
+  });
+
+  it('a prescribed owned product still blocks treatments even when no actives are reported', () => {
+    const r = selectProducts(
+      input({
+        knowledge: TEST_KNOWLEDGE,
+        profile: { ownedItems: [owned('moisturise', { coverage: 'unknown', prescribed: true })], ownedActives: 'no' },
+      })
+    );
+    expect(reasonsFor(r, 'niacinamide-drops')).toContain('prescribed_treatment');
+  });
+
   it('a product with an established conflict with an owned product is excluded', () => {
     // TEST-ONLY interaction rule, not a real one.
     const interactions = [
