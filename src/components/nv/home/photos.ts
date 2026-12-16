@@ -7,13 +7,18 @@
  * freely, caches cannot serve the old one), and a tiny blurred copy is inlined
  * in the HTML to show while the full photo loads.
  *
- * Only two photos are used: every still in the set shares the same sky, so
- * more of them read as one picture repeated. Other sections use solid colour.
+ * The wide shots keep the subject in the right third and leave the left side
+ * as open sky, which is where the section text sits.
  */
 
 import type { StaticImageData } from 'next/image';
 import about from '../../../../public/images/home/campaign-about.jpg';
+import aboutCard from '../../../../public/images/home/campaign-about-card.jpg';
+import consultation from '../../../../public/images/home/campaign-consultation.jpg';
+import imageBreak from '../../../../public/images/home/campaign-image-break.jpg';
+import services from '../../../../public/images/home/campaign-services.jpg';
 import testimonial from '../../../../public/images/home/campaign-testimonial.jpg';
+import vision from '../../../../public/images/home/campaign-vision.jpg';
 
 export type PhotoSlot = {
   src: StaticImageData;
@@ -24,6 +29,8 @@ export type PhotoSlot = {
   pos?: string;
 };
 
+const TEXT_ON_LEFT = 'bg-[linear-gradient(to_right,rgba(0,0,0,0.6),rgba(0,0,0,0.2)_55%,transparent)]';
+
 /** A portrait file on a landscape screen: `center_30%` keeps the face, not the forehead, in frame. */
 export const HERO_IMAGE: PhotoSlot = {
   src: about,
@@ -32,9 +39,28 @@ export const HERO_IMAGE: PhotoSlot = {
 };
 
 export const PHOTO_SLOTS = {
+  about: {
+    src: about,
+    pos: 'object-top',
+    alt: 'A woman with long blonde hair and glowing skin in golden sunlight',
+  },
+  aboutCard: {
+    src: aboutCard,
+    pos: 'object-top',
+    alt: '',
+    scrim: 'bg-[linear-gradient(to_top,rgba(0,0,0,0.6),transparent_60%)]',
+  },
+  vision: { src: vision, pos: 'object-right', alt: '', scrim: TEXT_ON_LEFT },
+  services: { src: services, pos: 'object-right', alt: '', scrim: TEXT_ON_LEFT },
   testimonial: {
     src: testimonial,
     pos: 'object-top',
     alt: 'A smiling woman with curly hair touching her cheek in the sun',
   },
+  imageBreak: {
+    src: imageBreak,
+    pos: 'object-[center_25%]',
+    alt: 'A woman with a blonde bob in a white shirt under a blue sky',
+  },
+  consultation: { src: consultation, pos: 'object-right', alt: '', scrim: TEXT_ON_LEFT },
 } satisfies Record<string, PhotoSlot>;

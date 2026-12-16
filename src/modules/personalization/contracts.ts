@@ -74,6 +74,13 @@ export const skinProfileV2Schema = z
       .array(ownedItemSchema)
       .max(20)
       .refine((items) => new Set(items.map((i) => i.id)).size === items.length, 'owned item ids must be unique'),
+    /**
+     * Whether any owned product contains a common active (retinoid, acid,
+     * vitamin C, benzoyl peroxide), as the customer reports it. Only `no`
+     * lets a new treatment sit beside owned products of unknown ingredients.
+     * Absent in profiles saved before the question existed: treated as unknown.
+     */
+    ownedActives: tri.optional(),
   })
   .strict();
 export type SkinProfileV2 = z.infer<typeof skinProfileV2Schema>;

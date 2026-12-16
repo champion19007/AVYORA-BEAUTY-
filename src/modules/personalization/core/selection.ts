@@ -60,6 +60,8 @@ export type SelectionProfile = {
   /** Steps allowed in each morning and evening session. */
   maxDailySteps: 3 | 4 | 5;
   ownedItems: OwnedItem[];
+  /** Customer-reported: does any owned product contain a common active? Absent means unknown. */
+  ownedActives?: TriState;
 };
 
 /** Authoritative per-SKU offer from the server: price in paise and counted stock (null = not counted, not sellable). */
@@ -267,8 +269,9 @@ function exclusions(product: Product, input: SelectionInput, unknown: string[]):
           );
         }
       }
-      // Actives beside products whose ingredients are not fully known cannot be checked.
-      if (p.ownedItems.some((o) => o.coverage !== 'known')) {
+      // Actives beside products whose ingredients are not fully known cannot be
+      // checked, unless the customer has confirmed none of them holds an active.
+      if (p.ownedItems.some((o) => o.coverage !== 'known') && p.ownedActives !== 'no') {
         reasons.push(
           r(
             'owned_compatibility_unverified',
