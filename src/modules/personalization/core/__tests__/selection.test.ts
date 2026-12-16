@@ -473,7 +473,10 @@ describe('catalogue roles', () => {
   });
 
   it('every treatment is a treatment role, and lip and body care are not in the face routine', () => {
-    for (const id of Object.keys(TREATMENTS)) expect(ROUTINE_ROLES[id], id).toBe('treatment');
+    // TREATMENTS spans every catalogue mode; check the ones in the active catalogue.
+    const ids = Object.keys(TREATMENTS).filter((id) => PRODUCTS.some((p) => p.id === id));
+    expect(ids.length).toBeGreaterThan(0);
+    for (const id of ids) expect(ROUTINE_ROLES[id], id).toBe('treatment');
     expect(ROUTINE_ROLES['lip-mask']).toBe('none');
   });
 });

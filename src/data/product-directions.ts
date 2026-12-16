@@ -69,6 +69,8 @@ export const TREATMENTS: Readonly<Record<string, { class: TreatmentClass; electi
   'papaya-enzyme-powder': { class: 'exfoliant', electiveIrritating: true },
   'niacinamide-drops': { class: 'niacinamide', electiveIrritating: false },
   'copper-peptide': { class: 'peptide', electiveIrritating: false },
+  'avyora-retinol': { class: 'retinoid', electiveIrritating: true },
+  'avyora-vitamin-c-serum': { class: 'vitamin_c', electiveIrritating: true },
 };
 
 export function isTreatment(productId: string): boolean {
