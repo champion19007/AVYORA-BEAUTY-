@@ -62,6 +62,10 @@ const nextConfig: NextConfig = {
   poweredByHeader: false,
   compress: true,
 
+  // A second build folder lets a production preview (`next build` + `next start`)
+  // run beside `next dev`, which owns `.next`; sharing it breaks both.
+  distDir: process.env.NEXT_DIST_DIR || '.next',
+
   images: {
     remotePatterns: [
       { protocol: 'https', hostname: 'images.unsplash.com', port: '', pathname: '/**' },
