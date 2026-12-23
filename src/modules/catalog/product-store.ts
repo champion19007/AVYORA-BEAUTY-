@@ -48,6 +48,19 @@ export const SKIN_TYPES = ['oily', 'dry', 'combination', 'normal', 'sensitive'] 
 /** Where the "coming soon" image lives: shown for any product without photos. */
 export const PLACEHOLDER_IMAGE = '/images/products/coming-soon.jpg';
 
+/**
+ * Launch products with a computer-generated picture in public/images/products/<id>.jpg.
+ * It shows only until the owner uploads a real photo; the admin still says "No photo".
+ */
+export const GENERATED_PHOTOS: ReadonlySet<string> = new Set([
+  'avyora-niacinamide-serum',
+  'avyora-salicylic-acid-serum',
+  'avyora-peptide-serum',
+  'avyora-rich-cream',
+  'avyora-hydrating-toner',
+]);
+const defaultImage = (id: string) => (GENERATED_PHOTOS.has(id) ? `/images/products/${id}.jpg` : PLACEHOLDER_IMAGE);
+
 export type EditableSize = { label: string; pricePaise: number; costPaise: number | null; stock: number | null };
 
 export type EditableProduct = {
@@ -143,7 +156,7 @@ export function toStorefrontProduct(p: EditableProduct): Product {
     slug: p.slug,
     tagline: p.tagline,
     description: p.description,
-    images: p.images.length ? p.images : [PLACEHOLDER_IMAGE],
+    images: p.images.length ? p.images : [defaultImage(p.id)],
     price: sizes[0]?.price ?? 0,
     isBestSeller: p.isBestSeller,
     isNewLaunch: p.isNew,

@@ -1,3 +1,4 @@
+import { existsSync } from 'node:fs';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { CONCERNS } from '@/data/mock-data';
 import { CONCERN_CATALOGUE_TAGS } from '@/modules/personalization/contracts';
@@ -10,6 +11,7 @@ import {
   productInputSchema,
   saveProduct,
   setUpLaunchCatalogue,
+  GENERATED_PHOTOS,
   PLACEHOLDER_IMAGE,
   PLACEHOLDER_DESCRIPTION,
   previewCatalogue,
@@ -76,6 +78,12 @@ describe('product store', () => {
       sizes: [{ label: '150ml', price: 349 }],
       routineSlot: 'gelCleanser',
     });
+    // Generated pictures stand in for a missing photo, and each one is really in the site.
+    for (const id of GENERATED_PHOTOS) {
+      const image = `/images/products/${id}.jpg`;
+      expect(preview.find((p) => p.id === id)?.images).toEqual([image]);
+      expect(existsSync(`public${image}`), image).toBe(true);
+    }
   });
 
   it('grows an existing range without touching what the owner has done', async () => {
