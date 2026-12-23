@@ -42,8 +42,8 @@ export function PublishPanel({
             {onShopSince
               ? `the version published ${new Date(onShopSince).toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' })}`
               : 'the sample products'}
-            . A rebuild takes about 3 minutes; reload this page to check. If it does not change, the rebuild failed: see
-            Vercel&apos;s deployments.
+            . A rebuild takes about 3 minutes; reload this page to check. If it does not change, look at your
+            host&apos;s deployments.
           </p>
         )}
         {state.message && <p className="mt-2 text-emerald-700">{state.message}</p>}
