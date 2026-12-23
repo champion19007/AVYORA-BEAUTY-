@@ -109,13 +109,15 @@ export async function publishCatalogueAction(_prev: PublishState, form: FormData
 
   // Render calls it a deploy hook too (service Settings → Deploy Hook); the old Vercel name still works.
   const hook = process.env.DEPLOY_HOOK_URL ?? process.env.VERCEL_DEPLOY_HOOK_URL;
+  await recordPublish(db, actor, products, preview);
   if (!hook) {
+    // Saved either way: every build writes the recorded products, so any later deploy shows them.
+    revalidatePath('/admin/products');
     return {
-      error:
-        "Publishing needs a deploy hook: copy it from your host (Render: the service's Settings → Deploy Hook) into DEPLOY_HOOK_URL, then redeploy once.",
+      message:
+        "Saved. The shop updates at its next deploy: on Render, press Manual Deploy. To have this button start it, copy the service's Settings → Deploy Hook into DEPLOY_HOOK_URL.",
     };
   }
-  await recordPublish(db, actor, products, preview);
   const res = await fetch(hook, { method: 'POST' }).catch((err) => {
     reportError(err, { scope: 'catalogue.publish' });
     return null;
