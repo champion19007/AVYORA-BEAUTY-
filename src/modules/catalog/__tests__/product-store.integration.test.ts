@@ -11,7 +11,6 @@ import {
   productInputSchema,
   saveProduct,
   setUpLaunchCatalogue,
-  GENERATED_PHOTOS,
   PLACEHOLDER_IMAGE,
   PLACEHOLDER_DESCRIPTION,
   previewCatalogue,
@@ -74,12 +73,11 @@ describe('product store', () => {
     expect(preview.map((p) => p.name)).toEqual(LAUNCH_DRAFTS.map((d) => d.name));
     expect(preview[0]).toMatchObject({
       description: PLACEHOLDER_DESCRIPTION,
-      images: [PLACEHOLDER_IMAGE],
       sizes: [{ label: '150ml', price: 349 }],
       routineSlot: 'gelCleanser',
     });
     // Generated pictures stand in for a missing photo, and each one is really in the site.
-    for (const id of GENERATED_PHOTOS) {
+    for (const { id } of LAUNCH_DRAFTS) {
       const image = `/images/products/${id}.jpg`;
       expect(preview.find((p) => p.id === id)?.images).toEqual([image]);
       expect(existsSync(`public${image}`), image).toBe(true);
