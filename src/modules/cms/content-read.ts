@@ -1,4 +1,4 @@
-import { and, asc, desc, eq } from 'drizzle-orm';
+import { and, asc, desc, eq, sql } from 'drizzle-orm';
 import { db, isDatabaseConfigured } from '@/db';
 import { cmsDocuments, cmsRevisions } from '@/db/schema';
 import { cache, POLICIES } from '@/infrastructure/cache';
@@ -133,8 +133,20 @@ export async function invalidateContent(type: string, slug: string): Promise<voi
 /* Admin reads — never cached                                                   */
 /* -------------------------------------------------------------------------- */
 
+/** For the content list: where each document stands. `draft` carries only its title, not the whole body. */
 export async function documentsOfType(type: ContentType) {
-  return db.select().from(cmsDocuments).where(eq(cmsDocuments.type, type)).orderBy(asc(cmsDocuments.slug));
+  return db
+    .select({
+      id: cmsDocuments.id,
+      slug: cmsDocuments.slug,
+      status: cmsDocuments.status,
+      version: cmsDocuments.version,
+      publishedVersion: cmsDocuments.publishedVersion,
+      draft: sql<unknown>`jsonb_build_object('title', ${cmsDocuments.draft}->'title')`,
+    })
+    .from(cmsDocuments)
+    .where(eq(cmsDocuments.type, type))
+    .orderBy(asc(cmsDocuments.slug));
 }
 
 export async function documentBySlug(type: ContentType, slug: string) {

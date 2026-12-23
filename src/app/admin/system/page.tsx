@@ -1,13 +1,15 @@
 import type { Metadata } from 'next';
 import { isDatabaseConfigured } from '@/db';
-import { systemStatus } from '@/modules/operations/system-status';
+import { DEAD_LIMIT, systemStatus } from '@/modules/operations/system-status';
 import { replayDeadDelivery, replayDeadJob } from './actions';
+import { SubmitButton } from '@/components/admin/submit-button';
 
 export const metadata: Metadata = { title: 'System' };
 export const dynamic = 'force-dynamic';
 
 const label = 'text-[11px] font-semibold uppercase tracking-[0.16em] text-muted-foreground';
-const replayButton = 'text-[11px] font-semibold uppercase tracking-[0.14em] text-primary hover:opacity-70';
+const replayButton =
+  'text-[11px] font-semibold uppercase tracking-[0.14em] text-primary hover:opacity-70 disabled:opacity-50';
 
 function when(date: Date) {
   return date.toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' });
@@ -47,7 +49,10 @@ export default async function SystemPage() {
           ['Queued', count('queued')],
           ['Running', count('running')],
           ['Dead jobs', count('dead')],
-          ['Dead deliveries', status.deadDeliveries.length],
+          [
+            'Dead deliveries',
+            `${status.deadDeliveries.length}${status.deadDeliveries.length === DEAD_LIMIT ? '+' : ''}`,
+          ],
         ].map(([name, value]) => (
           <div key={name} className="rounded-xl border border-border bg-card p-4">
             <dt className={label}>{name}</dt>
@@ -71,6 +76,9 @@ export default async function SystemPage() {
 
       <section>
         <h2 className={label}>Dead jobs</h2>
+        {status.deadJobs.length === DEAD_LIMIT && (
+          <p className="mt-2 text-[14px] text-muted-foreground">Showing the newest {DEAD_LIMIT} only.</p>
+        )}
         <ul className="mt-3 rounded-xl border border-border bg-card">
           {status.deadJobs.length === 0 && <li className="p-4 text-[14px] text-muted-foreground">None.</li>}
           {status.deadJobs.map((job) => (
@@ -89,9 +97,9 @@ export default async function SystemPage() {
               </div>
               <form action={replayDeadJob}>
                 <input type="hidden" name="jobId" value={job.id} />
-                <button type="submit" className={replayButton}>
+                <SubmitButton unstyled className={replayButton}>
                   Replay
-                </button>
+                </SubmitButton>
               </form>
             </li>
           ))}
@@ -100,6 +108,9 @@ export default async function SystemPage() {
 
       <section>
         <h2 className={label}>Dead event deliveries</h2>
+        {status.deadDeliveries.length === DEAD_LIMIT && (
+          <p className="mt-2 text-[14px] text-muted-foreground">Showing the newest {DEAD_LIMIT} only.</p>
+        )}
         <ul className="mt-3 rounded-xl border border-border bg-card">
           {status.deadDeliveries.length === 0 && <li className="p-4 text-[14px] text-muted-foreground">None.</li>}
           {status.deadDeliveries.map((d) => (
@@ -119,9 +130,9 @@ export default async function SystemPage() {
               <form action={replayDeadDelivery}>
                 <input type="hidden" name="eventId" value={d.eventId} />
                 <input type="hidden" name="consumer" value={d.consumer} />
-                <button type="submit" className={replayButton}>
+                <SubmitButton unstyled className={replayButton}>
                   Replay
-                </button>
+                </SubmitButton>
               </form>
             </li>
           ))}

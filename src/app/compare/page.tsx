@@ -39,14 +39,6 @@ export default async function ComparePage({ searchParams }: { searchParams: Prom
     .map((id) => PRODUCTS.find((p) => p.id === id))
     .filter((p): p is Product => Boolean(p))
     .slice(0, 3);
-  const [prices, stock, reviews] = await Promise.all([
-    displayPrices(),
-    catalogueStock(),
-    isDatabaseConfigured()
-      ? reviewAggregates(db).catch(() => ({}))
-      : Promise.resolve({} as Awaited<ReturnType<typeof reviewAggregates>>),
-  ]);
-
   if (chosen.length < 2) {
     return (
       <main className="container mx-auto max-w-3xl py-20">
@@ -60,6 +52,14 @@ export default async function ComparePage({ searchParams }: { searchParams: Prom
       </main>
     );
   }
+
+  const [prices, stock, reviews] = await Promise.all([
+    displayPrices(),
+    catalogueStock(),
+    isDatabaseConfigured()
+      ? reviewAggregates(db).catch(() => ({}))
+      : Promise.resolve({} as Awaited<ReturnType<typeof reviewAggregates>>),
+  ]);
 
   const units = new Set(
     chosen.flatMap((p) =>

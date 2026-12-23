@@ -8,6 +8,7 @@ import { isContentType } from '@/modules/cms/content-types';
 import { publishContent, restoreContent, unpublishContent } from '../../actions';
 import { StatusLabel } from '../../status-label';
 import { ContentEditor } from './editor';
+import { SubmitButton } from '@/components/admin/submit-button';
 
 export const metadata: Metadata = { title: 'Edit content' };
 export const dynamic = 'force-dynamic';
@@ -18,7 +19,7 @@ type Props = {
 };
 
 const buttonClass =
-  'rounded-md border border-border px-4 py-2 text-[11px] font-semibold uppercase tracking-[0.14em] hover:bg-muted';
+  'rounded-md border border-border px-4 py-2 text-[11px] font-semibold uppercase tracking-[0.14em] hover:bg-muted disabled:opacity-50';
 
 export default async function EditContentPage({ params, searchParams }: Props) {
   const { type, slug } = await params;
@@ -80,17 +81,20 @@ export default async function EditContentPage({ params, searchParams }: Props) {
           {(doc.status !== 'published' || doc.publishedVersion !== doc.version) && (
             <form action={publishContent}>
               {hidden}
-              <button type="submit" className={`${buttonClass} bg-primary text-primary-foreground hover:bg-primary/90`}>
+              <SubmitButton
+                unstyled
+                className={`${buttonClass} bg-primary text-primary-foreground hover:bg-primary/90`}
+              >
                 Publish version {doc.version}
-              </button>
+              </SubmitButton>
             </form>
           )}
           {doc.status === 'published' && (
             <form action={unpublishContent}>
               {hidden}
-              <button type="submit" className={buttonClass}>
+              <SubmitButton unstyled className={buttonClass}>
                 Take down
-              </button>
+              </SubmitButton>
             </form>
           )}
           {doc.status === 'published' && type === 'article' && (
@@ -125,12 +129,12 @@ export default async function EditContentPage({ params, searchParams }: Props) {
                   <form action={restoreContent}>
                     {hidden}
                     <input type="hidden" name="revisionId" value={rev.id} />
-                    <button
-                      type="submit"
-                      className="text-[11px] font-semibold uppercase tracking-[0.14em] text-primary hover:opacity-70"
+                    <SubmitButton
+                      unstyled
+                      className="text-[11px] font-semibold uppercase tracking-[0.14em] text-primary hover:opacity-70 disabled:opacity-50"
                     >
                       Restore as draft
-                    </button>
+                    </SubmitButton>
                   </form>
                 )}
               </li>

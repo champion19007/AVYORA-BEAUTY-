@@ -1,4 +1,4 @@
-import { and, eq, gt, isNotNull, isNull, sql } from 'drizzle-orm';
+import { and, eq, gt, inArray, isNotNull, isNull, lte, or, sql } from 'drizzle-orm';
 import type { PgDatabase, PgQueryResultHKT } from 'drizzle-orm/pg-core';
 import * as schema from '@/db/schema';
 import type { Owner } from '@/lib/guest-owner';
@@ -232,7 +232,7 @@ export async function sweepScans(db: Db, storage: PrivateStorage | null, now = n
       .where(
         and(
           isNotNull(s.objectKey),
-          sql`(${s.objectExpiresAt} <= ${now} OR ${s.status} IN ('revoked', 'failed', 'expired', 'completed'))`
+          or(lte(s.objectExpiresAt, now), inArray(s.status, ['revoked', 'failed', 'expired', 'completed']))
         )
       )
       .limit(batch);
@@ -256,7 +256,7 @@ export async function sweepScans(db: Db, storage: PrivateStorage | null, now = n
   }
   const expired = await db
     .delete(s)
-    .where(and(isNull(s.objectKey), sql`${s.expiresAt} <= ${now}`))
+    .where(and(isNull(s.objectKey), lte(s.expiresAt, now)))
     .returning({ id: s.id });
   return { photosDeleted, photoFailures, orphansDeleted, orphanFailures, scansDeleted: expired.length };
 }
@@ -266,11 +266,11 @@ export async function scanHealth(db: Db, now = new Date()) {
   const [row] = await db
     .select({
       pending: sql<number>`count(*) filter (where ${s.status} in ('queued', 'processing'))`,
-      overduePhotos: sql<number>`count(*) filter (where ${s.objectKey} is not null and ${s.objectExpiresAt} <= ${now})`,
+      overduePhotos: sql<number>`count(*) filter (where ${s.objectKey} is not null and ${lte(s.objectExpiresAt, now)})`,
       oldestOverdue: sql<
         string | null
-      >`min(${s.objectExpiresAt}) filter (where ${s.objectKey} is not null and ${s.objectExpiresAt} <= ${now})`,
-      failed24h: sql<number>`count(*) filter (where ${s.status} = 'failed' and ${s.createdAt} > ${new Date(now.getTime() - 86_400_000)})`,
+      >`min(${s.objectExpiresAt}) filter (where ${s.objectKey} is not null and ${lte(s.objectExpiresAt, now)})`,
+      failed24h: sql<number>`count(*) filter (where ${s.status} = 'failed' and ${gt(s.createdAt, new Date(now.getTime() - 86_400_000))})`,
     })
     .from(s);
   const oldest = row.oldestOverdue ? new Date(row.oldestOverdue).getTime() : null;

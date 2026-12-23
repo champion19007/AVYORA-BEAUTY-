@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import { isDatabaseConfigured } from '@/db';
-import { listRestockRequests } from '@/lib/manager-data';
+import { listRestockRequests, RESTOCK_LIMIT } from '@/lib/manager-data';
 
 export const metadata: Metadata = { title: 'Requests' };
 export const dynamic = 'force-dynamic';
@@ -26,7 +26,10 @@ export default async function ManagerRequestsPage() {
   return (
     <div>
       <h1 className="font-headline text-3xl font-normal tracking-tight">Restock requests</h1>
-      <p className="mt-1 text-[15px] text-muted-foreground">The owner sees these and orders the stock.</p>
+      <p className="mt-1 text-[15px] text-muted-foreground">
+        The owner sees these and orders the stock.
+        {requests.length === RESTOCK_LIMIT && ` Showing ${RESTOCK_LIMIT} only: open ones first, then the newest.`}
+      </p>
 
       {requests.length === 0 ? (
         <p className="mt-8 rounded-xl border border-border bg-card p-10 text-center text-[15px] text-muted-foreground">

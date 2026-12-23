@@ -5,6 +5,7 @@ import { Plus } from 'lucide-react';
 import { auth } from '@/auth';
 import { isDatabaseConfigured } from '@/db';
 import { listAddresses } from '@/lib/addresses';
+import { PendingButton } from '../pending-button';
 import { makeDefaultAddress, removeAddress } from './actions';
 
 export const metadata: Metadata = {
@@ -13,6 +14,8 @@ export const metadata: Metadata = {
 };
 
 export const dynamic = 'force-dynamic';
+
+const TEXT_BUTTON = 'h-auto p-0 text-[13px] font-normal transition-opacity hover:no-underline hover:opacity-70';
 
 /**
  * The address book.
@@ -94,9 +97,9 @@ export default async function AddressesPage() {
               {/* Plain forms so both actions work without JavaScript. */}
               <form action={removeAddress}>
                 <input type="hidden" name="id" value={address.id} />
-                <button type="submit" className="text-primary transition-opacity hover:opacity-70">
+                <PendingButton variant="link" className={TEXT_BUTTON} pendingText="Removing…">
                   Remove
-                </button>
+                </PendingButton>
               </form>
 
               {!address.isDefault && (
@@ -104,9 +107,9 @@ export default async function AddressesPage() {
                   <span className="text-border">|</span>
                   <form action={makeDefaultAddress}>
                     <input type="hidden" name="id" value={address.id} />
-                    <button type="submit" className="text-primary transition-opacity hover:opacity-70">
+                    <PendingButton variant="link" className={TEXT_BUTTON} pendingText="Saving…">
                       Set as Default
-                    </button>
+                    </PendingButton>
                   </form>
                 </>
               )}

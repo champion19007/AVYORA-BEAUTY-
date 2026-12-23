@@ -90,13 +90,20 @@ const stockCap = (stock: SessionState['stock'], skuId: string) => {
 type Slot = RoutineSnapshot['days'][number]['am'][number];
 type Line = { key: string; slot: Slot; skuId?: string; pricePaise?: number; unavailable?: boolean; reasons: string[] };
 
-function useNow(intervalMs: number) {
-  const [now, setNow] = useState(() => Date.now());
+/** Whether `expiresAt` has passed, checked every few seconds; re-renders the page only when it does. */
+function useExpired(expiresAt: number | null) {
+  const passed = () => expiresAt !== null && Date.now() > expiresAt;
+  const [expired, setExpired] = useState(() => (passed() ? expiresAt : null));
   useEffect(() => {
-    const t = setInterval(() => setNow(Date.now()), intervalMs);
+    if (expiresAt === null) return;
+    const t = setInterval(() => {
+      if (Date.now() <= expiresAt) return;
+      setExpired(expiresAt);
+      clearInterval(t);
+    }, 5_000);
     return () => clearInterval(t);
-  }, [intervalMs]);
-  return now;
+  }, [expiresAt]);
+  return expiresAt !== null && expired === expiresAt;
 }
 
 /** Each scheduled product or owned item once, with its first occurrence's slot. */
@@ -137,11 +144,10 @@ export function ResultsView({
   onEdit: () => void;
   onRestart: () => void;
 }) {
-  const now = useNow(5_000);
   const { result, profile } = state;
   const busy = state.phase === 'computing';
   const saving = state.save.status === 'saving';
-  const pricesStale = state.pricesExpireAt !== null && now > state.pricesExpireAt;
+  const pricesStale = useExpired(state.pricesExpireAt);
   const { unlocked, unlock } = useRoutineUnlock();
 
   if (!result) {
@@ -329,6 +335,7 @@ export function ResultsView({
             <AnswersThatMattered result={result} />
             <Uncertainty result={result} />
             <AssistantPanel
+              loadRelease={session.loadRelease}
               routine={{
                 result,
                 validity: state.saved?.validity ?? (state.save.status === 'saved' ? 'current' : 'session'),

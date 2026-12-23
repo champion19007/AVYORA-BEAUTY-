@@ -17,7 +17,8 @@ vi.mock('@/db', () => ({ db, getDatabase: () => db, isDatabaseConfigured: () => 
 
 const { saveDraft, publishDocument, unpublishDocument, restoreRevision, STALE_CONTENT_MESSAGE } =
   await import('../cms-commands');
-const { productCopy, publishedArticle, publishedArticles, invalidateContent } = await import('../content-read');
+const { documentsOfType, productCopy, publishedArticle, publishedArticles, invalidateContent } =
+  await import('../content-read');
 const { uploadMedia, sniffImageType } = await import('../media');
 const { cache, POLICIES } = await import('@/infrastructure/cache');
 
@@ -54,6 +55,32 @@ beforeEach(async () => {
     sql`truncate cms_documents, cms_revisions, media_assets, audit_logs, domain_events restart identity cascade`
   );
   await cache.invalidateNamespace(POLICIES.content);
+});
+
+describe('the content list', () => {
+  it('reads the draft title and where each document stands, without the bodies', async () => {
+    await saveDraft(
+      {
+        type: 'article',
+        slug: 'spf',
+        body: { title: 'Sun care', excerpt: 'x', body: 'Long text' },
+        expectedVersion: 0,
+      },
+      owner
+    );
+    await save(); // product copy has no title
+    const [article] = await documentsOfType('article');
+    const [doc] = await db.select().from(cmsDocuments).where(eq(cmsDocuments.slug, 'spf'));
+    expect(article).toEqual({
+      id: doc.id,
+      slug: 'spf',
+      status: doc.status,
+      version: doc.version,
+      publishedVersion: doc.publishedVersion,
+      draft: { title: 'Sun care' },
+    });
+    expect((await documentsOfType('product_copy'))[0].draft).toEqual({ title: null });
+  });
 });
 
 describe('drafts', () => {

@@ -1,5 +1,5 @@
 import { INGREDIENTS } from '@/modules/ingredients/dictionary';
-import { skinProfileV2Schema, type ConcernId, type SkinProfileV2 } from '@/modules/personalization/contracts';
+import type { ConcernId, SkinProfileV2 } from '@/modules/personalization/contracts';
 
 /**
  * The routine finder's questions and how answers become a `SkinProfileV2`.
@@ -7,7 +7,8 @@ import { skinProfileV2Schema, type ConcernId, type SkinProfileV2 } from '@/modul
  * Safety questions offer "prefer not to say" or "not sure", and can be
  * skipped; all three are kept as `unknown`, never read as "no". Experience,
  * routine size, budget and owned products are separate, required steps.
- * Pure: shared by the page and its tests.
+ * Pure: shared by the page and its tests. `toProfile` lives in `to-profile.ts`
+ * so the validator it needs is not downloaded with the first question.
  */
 
 export type OwnedDraft = {
@@ -226,7 +227,7 @@ export const QUESTIONS: Question[] = [
   },
 ];
 
-const namedOwned = (answers: Answers) => (answers.ownedItems ?? []).filter((o) => o.label.trim());
+export const namedOwned = (answers: Answers) => (answers.ownedItems ?? []).filter((o) => o.label.trim());
 /** Whether the customer uses any product of their own, named or not. */
 export const hasOwnProducts = (answers: Answers) =>
   (answers.haveEssentials?.length ?? 0) > 0 || namedOwned(answers).length > 0;
@@ -253,61 +254,4 @@ export function budgetProblem(value: number | undefined): string | null {
   if (value < 0 || value > MAX_BUDGET_RUPEES)
     return `Enter an amount from 0 to ${MAX_BUDGET_RUPEES.toLocaleString('en-IN')}.`;
   return null;
-}
-
-/**
- * A validated profile, or the first missing required answer. Unanswered
- * safety questions become `unknown`. An allergen we cannot name means no
- * listed ingredient can be ruled out, so the allergy stays unspecified.
- */
-export function toProfile(
-  answers: Answers
-): { ok: true; profile: SkinProfileV2 } | { ok: false; missing: keyof Answers } {
-  for (const id of ['experience', 'adherence', 'maxDailySteps', 'budgetRupees'] as const) {
-    if (id === 'budgetRupees' ? budgetProblem(answers.budgetRupees) !== null : answers[id] === undefined)
-      return { ok: false, missing: id };
-  }
-  const allergyHistory = answers.allergyHistory ?? 'unknown';
-  const allergens = allergyHistory === 'yes' ? (answers.allergens ?? []) : [];
-  const profile = skinProfileV2Schema.parse({
-    schemaVersion: 2,
-    ageBand: answers.ageBand ?? 'unknown',
-    skinType: answers.skinType ?? 'unknown',
-    reactivity: answers.reactivity ?? 'unknown',
-    pregnancy: answers.pregnancy ?? 'unknown',
-    nursing: answers.nursing ?? 'unknown',
-    currentlyIrritated: answers.currentlyIrritated ?? 'unknown',
-    allergyHistory,
-    prescribedTreatment: answers.prescribedTreatment ?? 'unknown',
-    priorities: (answers.priorities ?? []).slice(0, 3),
-    budgetPaise: answers.budgetRupees! * 100,
-    maxDailySteps: Number(answers.maxDailySteps),
-    experience: answers.experience,
-    adherence: answers.adherence,
-    allergyIngredientIds: allergens.includes(UNLISTED_ALLERGEN) ? [] : allergens,
-    preferences: { eyeCare: false, bodyCare: false },
-    ownedItems: [
-      ...namedOwned(answers).map((o) => ({
-        id: o.id,
-        label: o.label.trim().slice(0, 80),
-        ingredientIds: [],
-        coverage: 'unknown',
-        prescribed: o.prescribed,
-        role: o.role,
-      })),
-      // A step marked "have one" without a named product: an unnamed one of theirs fills it.
-      ...ESSENTIALS.filter(
-        (e) => answers.haveEssentials?.includes(e.role) && !namedOwned(answers).some((o) => o.role === e.role)
-      ).map((e) => ({
-        id: `own-${e.role}`,
-        label: e.own,
-        ingredientIds: [],
-        coverage: 'unknown',
-        prescribed: false,
-        role: e.role,
-      })),
-    ].slice(0, 20),
-    ...(hasOwnProducts(answers) ? { ownedActives: answers.ownedActives ?? 'unknown' } : {}),
-  });
-  return { ok: true, profile };
 }

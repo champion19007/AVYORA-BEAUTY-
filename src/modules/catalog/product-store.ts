@@ -1,5 +1,5 @@
 import { and, asc, eq, inArray, notInArray, sql } from 'drizzle-orm';
-import type { PgDatabase, PgQueryResultHKT } from 'drizzle-orm/pg-core';
+import type { PgColumn, PgDatabase, PgQueryResultHKT } from 'drizzle-orm/pg-core';
 import { z } from 'zod';
 import * as schema from '@/db/schema';
 import { SAMPLE_PRODUCTS, type Product } from '@/data/mock-data';
@@ -75,13 +75,19 @@ export type EditableProduct = {
 
 const SAMPLES = new Map(SAMPLE_PRODUCTS.map((p) => [p.id, p]));
 
-/** Every product, any status, merged with sample defaults. Sorted for the admin list. */
-export async function listEditableProducts(db: Db): Promise<EditableProduct[]> {
+/** Every product, any status, merged with sample defaults, or just the one with `id`. Sorted for the admin list. */
+export async function listEditableProducts(db: Db, id?: string): Promise<EditableProduct[]> {
+  // Without an id every condition is undefined, which `where` reads as no condition.
+  const only = (column: PgColumn) => (id === undefined ? undefined : eq(column, id));
   const [products, variants, prices, stock] = await Promise.all([
-    db.select().from(P).orderBy(asc(P.sortOrder), asc(P.name)),
-    db.select().from(V).where(eq(V.active, true)).orderBy(asc(V.sortOrder), asc(V.sizeLabel)),
-    db.select().from(schema.productPricing),
-    db.select().from(schema.inventory),
+    db.select().from(P).where(only(P.id)).orderBy(asc(P.sortOrder), asc(P.name)),
+    db
+      .select()
+      .from(V)
+      .where(and(eq(V.active, true), only(V.productId)))
+      .orderBy(asc(V.sortOrder), asc(V.sizeLabel)),
+    db.select().from(schema.productPricing).where(only(schema.productPricing.productId)),
+    db.select().from(schema.inventory).where(only(schema.inventory.productId)),
   ]);
   const priceByKey = new Map(prices.map((r) => [skuKey(r.productId, r.size), r.price]));
   const stockByKey = new Map(stock.map((r) => [skuKey(r.productId, r.size), r.quantity]));
@@ -125,7 +131,7 @@ export async function listEditableProducts(db: Db): Promise<EditableProduct[]> {
 }
 
 export async function getEditableProduct(db: Db, id: string): Promise<EditableProduct | null> {
-  return (await listEditableProducts(db)).find((p) => p.id === id) ?? null;
+  return (await listEditableProducts(db, id))[0] ?? null;
 }
 
 /** The storefront's shape. Prices are rupees there (the catalogue's convention); checkout re-reads paise. */

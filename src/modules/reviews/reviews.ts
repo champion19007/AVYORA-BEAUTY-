@@ -65,6 +65,10 @@ export async function submitReview(
   return row ? { ok: true, id: row.id, verified: orderId !== null } : { ok: false, code: 'exists' };
 }
 
+/** The most reviews each moderation list returns. */
+export const PENDING_REVIEWS_LIMIT = 100;
+export const PUBLISHED_REVIEWS_LIMIT = 200;
+
 /** Awaiting moderation, oldest first. Shows the text only; no reviewer contact details. */
 export async function pendingReviews(db: Db) {
   return db
@@ -80,7 +84,7 @@ export async function pendingReviews(db: Db) {
     .from(r)
     .where(eq(r.published, false))
     .orderBy(r.createdAt)
-    .limit(100);
+    .limit(PENDING_REVIEWS_LIMIT);
 }
 
 /**
@@ -124,7 +128,7 @@ export async function publishedReviews(db: Db) {
     .from(r)
     .where(eq(r.published, true))
     .orderBy(desc(r.createdAt))
-    .limit(200);
+    .limit(PUBLISHED_REVIEWS_LIMIT);
 }
 
 /** Published reviews and the aggregate derived from them alone. */

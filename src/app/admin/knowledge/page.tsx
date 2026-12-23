@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import { db, isDatabaseConfigured } from '@/db';
 import { getStaffSession } from '@/lib/staff-auth';
-import { listReleases, validateRepositoryKnowledge } from '@/modules/knowledge/admin';
+import { listReleases, RELEASES_LIMIT, validateRepositoryKnowledge } from '@/modules/knowledge/admin';
 import { KnowledgeForms } from './knowledge-forms';
 
 export const metadata: Metadata = { title: 'Knowledge' };
@@ -74,6 +74,9 @@ export default async function KnowledgePage() {
           <h2 id="releases-heading" className="text-xl font-medium">
             Releases
           </h2>
+          {state.releases.length === RELEASES_LIMIT && (
+            <p className="mt-2 text-muted-foreground">Showing the newest {RELEASES_LIMIT} only.</p>
+          )}
           {state.releases.length === 0 ? (
             <p className="mt-2 text-muted-foreground">
               No release has been stored yet. The storefront shows a session-only preview until one is published.

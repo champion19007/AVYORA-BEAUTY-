@@ -2,6 +2,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { createMigratedDb } from '@/test/migrated-db';
 import {
   LAUNCH_DRAFTS,
+  getEditableProduct,
   liveCatalogue,
   listEditableProducts,
   productInputSchema,
@@ -50,6 +51,12 @@ describe('product store', () => {
     expect(wash.status).toBe('live');
     expect(wash.description).toContain('pH 5.5');
     expect(wash.sizes[0]).toMatchObject({ label: '150ml', costPaise: null });
+  });
+
+  it('reads one product exactly as the full list has it', async () => {
+    const all = await listEditableProducts(db());
+    expect(await getEditableProduct(db(), 'face-wash')).toEqual(all.find((p) => p.id === 'face-wash'));
+    expect(await getEditableProduct(db(), 'no-such-product')).toBeNull();
   });
 
   it('launch set-up hides every existing product and adds the five drafts, once', async () => {

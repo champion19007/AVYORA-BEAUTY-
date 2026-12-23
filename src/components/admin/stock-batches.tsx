@@ -1,5 +1,5 @@
 import { Input } from '@/components/ui/input';
-import { Button } from '@/components/ui/button';
+import { SubmitButton } from './submit-button';
 import { adjustBatchAction, receiveStockAction } from '@/app/manager/actions';
 import { MIN_SHELF_LIFE_DAYS } from '@/lib/inventory';
 import type { BatchRow } from '@/lib/manager-data';
@@ -72,9 +72,9 @@ export function StockBatches({
                   <option key={r}>{r}</option>
                 ))}
               </select>
-              <Button type="submit" variant="outline" className={buttonClass}>
+              <SubmitButton variant="outline" className={buttonClass}>
                 Apply
-              </Button>
+              </SubmitButton>
             </form>
           )}
         </div>
@@ -97,9 +97,9 @@ export function StockBatches({
             Units
             <Input name="quantity" type="number" min={1} required className="h-9 w-20 rounded-md" />
           </label>
-          <Button type="submit" variant="outline" className={buttonClass}>
+          <SubmitButton variant="outline" className={buttonClass}>
             Receive
-          </Button>
+          </SubmitButton>
         </form>
       </details>
     </div>

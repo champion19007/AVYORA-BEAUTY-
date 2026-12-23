@@ -34,11 +34,16 @@ export function QuizView({
   onChange,
   onFinish,
   onExit,
+  onNearEnd,
+  finishing,
 }: {
   answers: Answers;
   onChange: (a: Answers) => void;
   onFinish: (a: Answers) => void;
   onExit: () => void;
+  /** Called once a few questions remain, to load what the results need. */
+  onNearEnd: () => void;
+  finishing: 'idle' | 'busy' | 'failed';
 }) {
   const questions = activeQuestions(answers);
   const [index, setIndex] = useState(0);
@@ -50,6 +55,11 @@ export function QuizView({
   useEffect(() => {
     headingRef.current?.focus();
   }, [q.id]);
+  const nearEnd = index >= questions.length - 4;
+  useEffect(() => {
+    if (nearEnd) onNearEnd();
+  }, [nearEnd, onNearEnd]);
+  const busy = finishing === 'busy';
   const go = (i: number) => {
     setShowErrors(false);
     setIndex(i);
@@ -90,7 +100,7 @@ export function QuizView({
         }}
         noValidate
       >
-        <fieldset aria-describedby={error ? errorId : undefined}>
+        <fieldset disabled={busy} aria-describedby={error ? errorId : undefined}>
           <legend className="contents">
             <h1
               ref={headingRef}
@@ -119,19 +129,26 @@ export function QuizView({
               {error}
             </p>
           )}
+          {last && finishing === 'failed' && (
+            <p role="alert" className="mt-4 text-sm text-destructive">
+              We could not build your routine. Check your connection and try again.
+            </p>
+          )}
         </fieldset>
 
         <div className="sticky bottom-0 -mx-5 mt-6 flex flex-wrap items-center gap-3 border-t border-border bg-background/95 px-5 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:static sm:mx-0 sm:mt-10 sm:border-0 sm:bg-transparent sm:p-0">
           <Button
             type="button"
             variant="ghost"
+            disabled={busy}
             onClick={() => (index === 0 ? onExit() : go(index - 1))}
             className="gap-2 rounded-full"
           >
             <ArrowLeft className="h-4 w-4" aria-hidden="true" /> Back
           </Button>
-          <Button type="submit" className="h-11 flex-1 gap-2 rounded-full px-8 sm:flex-none">
-            {last ? 'See my routine' : 'Continue'} <ArrowRight className="h-4 w-4" aria-hidden="true" />
+          <Button type="submit" disabled={busy} className="h-11 flex-1 gap-2 rounded-full px-8 sm:flex-none">
+            {busy ? 'Building your routine…' : last ? 'See my routine' : 'Continue'}{' '}
+            <ArrowRight className="h-4 w-4" aria-hidden="true" />
           </Button>
           {q.kind === 'single' && q.skippable && (
             <Button type="button" variant="link" onClick={skip} className="text-muted-foreground">

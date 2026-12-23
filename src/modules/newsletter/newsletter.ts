@@ -1,5 +1,5 @@
 import { createHash, randomBytes } from 'node:crypto';
-import { and, eq, lt, sql } from 'drizzle-orm';
+import { and, eq, gt, lt, sql } from 'drizzle-orm';
 import type { PgDatabase, PgQueryResultHKT } from 'drizzle-orm/pg-core';
 import * as schema from '@/db/schema';
 import { emailDeliveryConfigured } from '@/lib/notify';
@@ -100,7 +100,7 @@ export async function confirmSubscription(db: Db, token: string, now = new Date(
       and(
         eq(n.tokenHash, hashToken(token)),
         eq(n.status, 'pending'),
-        sql`${n.createdAt} > ${new Date(now.getTime() - PENDING_DAYS * 86_400_000)}`
+        gt(n.createdAt, new Date(now.getTime() - PENDING_DAYS * 86_400_000))
       )
     )
     .returning({ id: n.id });

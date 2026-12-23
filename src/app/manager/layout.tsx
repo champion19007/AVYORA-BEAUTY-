@@ -5,6 +5,7 @@ import { LogOut } from 'lucide-react';
 import { getStaffSession } from '@/lib/staff-auth';
 import { ConsoleNav, type NavGroup } from '@/components/admin/console-nav';
 import { managerSignOut } from './actions';
+import { SubmitButton } from '@/components/admin/submit-button';
 
 export const metadata: Metadata = {
   title: { default: 'Stockroom', template: '%s · Avyora Stockroom' },
@@ -44,20 +45,21 @@ export default async function ManagerLayout({ children }: { children: React.Reac
     <div className="min-h-screen w-full bg-muted/20">
       <header className="border-b border-border bg-background">
         <div className="mx-auto flex max-w-7xl items-center gap-4 px-4 py-3">
-          <Link href="/manager" className="font-headline text-xl font-normal tracking-tight">
+          <Link href="/manager" prefetch={false} className="font-headline text-xl font-normal tracking-tight">
             Avyora <span className="text-muted-foreground">Stockroom</span>
           </Link>
           <span className="ml-auto hidden text-xs uppercase tracking-[0.16em] text-muted-foreground sm:inline">
             {session.username} · {session.role}
           </span>
           <form action={managerSignOut} className="ml-auto sm:ml-0">
-            <button
-              type="submit"
-              className="flex items-center gap-2 rounded-md px-3 py-2 text-xs font-semibold uppercase tracking-[0.16em] text-muted-foreground transition-colors hover:text-primary"
+            <SubmitButton
+              pendingLabel="Signing out…"
+              unstyled
+              className="flex items-center gap-2 rounded-md px-3 py-2 text-xs font-semibold uppercase tracking-[0.16em] text-muted-foreground transition-colors hover:text-primary disabled:opacity-50"
             >
               <LogOut className="h-4 w-4" aria-hidden="true" />
               Sign out
-            </button>
+            </SubmitButton>
           </form>
         </div>
       </header>

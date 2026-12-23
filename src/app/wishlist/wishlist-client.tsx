@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { Heart } from 'lucide-react';
 import { useApp } from '@/lib/store';
 import { getProductById } from '@/lib/catalogue';
+import type { SkuPrice } from '@/modules/catalog/sku-price';
 import { ProductCard } from '@/components/product/product-card';
 import { Button } from '@/components/ui/button';
 
@@ -16,7 +17,7 @@ import { Button } from '@/components/ui/button';
  * silently — a retired SKU should quietly disappear from the list, not render
  * a broken card.
  */
-export function WishlistClient() {
+export function WishlistClient({ prices }: { prices: Record<string, SkuPrice> }) {
   const { wishlist } = useApp();
 
   const products = wishlist.map((id) => getProductById(id)).filter((p): p is NonNullable<typeof p> => Boolean(p));
@@ -49,7 +50,7 @@ export function WishlistClient() {
       ) : (
         <div className="mt-10 grid grid-cols-2 gap-x-5 gap-y-10 lg:grid-cols-4">
           {products.map((product) => (
-            <ProductCard key={product.id} product={product} />
+            <ProductCard key={product.id} product={product} prices={prices} />
           ))}
         </div>
       )}

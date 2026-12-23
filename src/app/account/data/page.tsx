@@ -3,7 +3,7 @@ import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { ShieldCheck } from 'lucide-react';
 import { auth } from '@/auth';
-import { Button } from '@/components/ui/button';
+import { PendingButton } from '../pending-button';
 import { deleteAccountAction, deleteSkinDataAction } from './actions';
 
 export const metadata: Metadata = {
@@ -84,13 +84,13 @@ export default async function AccountDataPage({
           <label className="flex items-center gap-2 text-sm">
             <input type="checkbox" name="confirm" value="yes" required /> Yes, delete my skin data
           </label>
-          <Button
-            type="submit"
+          <PendingButton
             variant="outline"
             className="rounded-md px-6 text-xs font-semibold uppercase tracking-[0.2em]"
+            pendingText="Deleting…"
           >
             Delete skin data
-          </Button>
+          </PendingButton>
         </form>
 
         <form action={deleteAccountAction} className="mt-8 space-y-3 border-t border-border pt-6 text-[15px]">
@@ -113,13 +113,13 @@ export default async function AccountDataPage({
               className="block h-10 w-48 rounded-md border border-input bg-background px-3"
             />
           </label>
-          <Button
-            type="submit"
+          <PendingButton
             variant="destructive"
             className="rounded-md px-6 text-xs font-semibold uppercase tracking-[0.2em]"
+            pendingText="Deleting…"
           >
             Delete account
-          </Button>
+          </PendingButton>
         </form>
       </section>
     </div>

@@ -2,6 +2,7 @@
 
 import { useActionState } from 'react';
 import { Button } from '@/components/ui/button';
+import { keepFields } from '@/components/admin/keep-fields';
 import type { ProfitSettings } from '@/modules/offers/profit';
 import { saveProfitSettingsAction, toggleOfferAction, type SettingsState, type ToggleState } from './actions';
 
@@ -13,7 +14,7 @@ export function OfferSwitch({ id, active }: { id: string; active: boolean }) {
       <input type="hidden" name="id" value={id} />
       <input type="hidden" name="active" value={String(!active)} />
       <Button type="submit" variant={active ? 'outline' : 'default'} className="h-8 px-3 text-xs" disabled={pending}>
-        {active ? 'Stop' : 'Start'}
+        {pending ? (active ? 'Stopping…' : 'Starting…') : active ? 'Stop' : 'Start'}
       </Button>
       {state.error && (
         <p role="alert" className="max-w-xs text-right text-xs text-destructive">
@@ -27,7 +28,7 @@ export function OfferSwitch({ id, active }: { id: string; active: boolean }) {
 export function ProfitSettingsForm({ settings }: { settings: ProfitSettings }) {
   const [state, save, pending] = useActionState<SettingsState, FormData>(saveProfitSettingsAction, {});
   return (
-    <form action={save} className="flex flex-wrap items-end gap-4">
+    <form action={save} onSubmit={keepFields(save)} className="flex flex-wrap items-end gap-4">
       <label className="text-sm font-medium">
         Minimum profit over cost (%)
         <input
@@ -47,7 +48,7 @@ export function ProfitSettingsForm({ settings }: { settings: ProfitSettings }) {
         />
       </label>
       <Button type="submit" variant="outline" disabled={pending}>
-        Save
+        {pending ? 'Saving…' : 'Save'}
       </Button>
       {state.saved && <p className="text-sm text-emerald-700">Saved.</p>}
       {state.error && (

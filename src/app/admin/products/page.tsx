@@ -16,6 +16,7 @@ import {
 } from '@/modules/catalog/product-store';
 import { setUpLaunchAction } from './actions';
 import { PublishPanel } from './publish-panel';
+import { SubmitButton } from '@/components/admin/submit-button';
 
 export const metadata: Metadata = { title: 'Products' };
 export const dynamic = 'force-dynamic';
@@ -104,7 +105,7 @@ export default async function ProductsPage({ searchParams }: { searchParams: Pro
             the shop until you publish.
           </p>
           <form action={setUpLaunchAction} className="mt-4">
-            <Button type="submit">Set up launch range</Button>
+            <SubmitButton>Set up launch range</SubmitButton>
           </form>
         </section>
       )}

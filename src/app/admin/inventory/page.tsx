@@ -2,15 +2,15 @@ import type { Metadata } from 'next';
 import { AlertTriangle } from 'lucide-react';
 import { isDatabaseConfigured } from '@/db';
 import Link from 'next/link';
-import { listInventory, listOrders, listUntrackedSkus } from '@/lib/admin-data';
+import { listInventory, listOrdersToShip, TO_SHIP_LIMIT, untrackedSkus } from '@/lib/admin-data';
 import { formatPaise } from '@/lib/money';
-import { needsShipping } from '@/lib/order-progress';
 import { StatusPill } from '../status-pill';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { setBackorder } from '../actions';
-import { listBatches, ordersForBatch } from '@/lib/manager-data';
+import { BATCH_ORDERS_LIMIT, listBatches, ordersForBatch } from '@/lib/manager-data';
 import { StockBatches, StockError } from '@/components/admin/stock-batches';
+import { SubmitButton } from '@/components/admin/submit-button';
 
 export const metadata: Metadata = { title: 'Inventory' };
 export const dynamic = 'force-dynamic';
@@ -37,15 +37,13 @@ export default async function AdminInventoryPage({
     );
   }
 
-  // ponytail: scans the 200 newest orders; move to a status-filtered query if the backlog ever outgrows that.
-  const [rows, untracked, recent, batches, batchOrders] = await Promise.all([
+  const [rows, toShip, batches, batchOrders] = await Promise.all([
     listInventory(),
-    listUntrackedSkus(),
-    listOrders(200),
+    listOrdersToShip(),
     listBatches(),
     batch?.trim() ? ordersForBatch(batch) : Promise.resolve(null),
   ]);
-  const toShip = recent.filter(needsShipping).reverse(); // oldest first: ship in the order they came in
+  const untracked = untrackedSkus(rows);
 
   return (
     <div className="space-y-10">
@@ -56,6 +54,7 @@ export default async function AdminInventoryPage({
         </h2>
         <p className="mt-1 text-[15px] text-muted-foreground">
           Paid or cash-on-delivery orders not yet sent, oldest first. Open one to mark it packed and shipped.
+          {toShip.length === TO_SHIP_LIMIT && ` Showing the oldest ${TO_SHIP_LIMIT} only.`}
         </p>
         {toShip.length === 0 ? (
           <p className="mt-4 rounded-xl border border-border bg-card p-6 text-center text-[15px] text-muted-foreground">
@@ -156,13 +155,13 @@ export default async function AdminInventoryPage({
                         <input type="hidden" name="productId" value={row.productId} />
                         <input type="hidden" name="size" value={row.size} />
                         <input type="hidden" name="allow" value={String(!row.allowBackorder)} />
-                        <button
-                          type="submit"
-                          className="text-[13px] text-primary hover:opacity-70"
+                        <SubmitButton
+                          unstyled
+                          className="text-[13px] text-primary hover:opacity-70 disabled:opacity-50"
                           title="Selling past zero, for made-to-order or pre-order items"
                         >
                           {row.allowBackorder ? 'On — turn off' : 'Off — turn on'}
-                        </button>
+                        </SubmitButton>
                       </form>
                     </td>
                   </tr>
@@ -227,6 +226,11 @@ export default async function AdminInventoryPage({
             Find orders
           </Button>
         </form>
+        {batchOrders?.length === BATCH_ORDERS_LIMIT && (
+          <p role="alert" className="mt-4 text-[15px] font-medium text-destructive">
+            Showing the newest {BATCH_ORDERS_LIMIT} only. Older orders may have received this batch too.
+          </p>
+        )}
         {batchOrders && (
           <div className="mt-4 overflow-x-auto rounded-xl border border-border bg-card">
             {batchOrders.length === 0 ? (

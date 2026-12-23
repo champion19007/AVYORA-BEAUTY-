@@ -3,9 +3,9 @@ import { AlertTriangle } from 'lucide-react';
 import { isDatabaseConfigured } from '@/db';
 import { listBatches, listManagerStock } from '@/lib/manager-data';
 import { Input } from '@/components/ui/input';
-import { Button } from '@/components/ui/button';
 import { StockBatches, StockError } from '@/components/admin/stock-batches';
 import { requestRestock } from '../actions';
+import { SubmitButton } from '@/components/admin/submit-button';
 
 export const metadata: Metadata = { title: 'Stock' };
 export const dynamic = 'force-dynamic';
@@ -107,13 +107,12 @@ export default async function ManagerStockPage({ searchParams }: { searchParams:
                           aria-label={`Request more ${row.productName} ${row.size}`}
                           className="h-10 w-20 rounded-md"
                         />
-                        <Button
-                          type="submit"
+                        <SubmitButton
                           variant="ghost"
                           className="h-10 rounded-md px-3 text-[11px] font-semibold uppercase tracking-[0.14em] text-primary"
                         >
                           Request
-                        </Button>
+                        </SubmitButton>
                       </form>
                     )}
                   </td>

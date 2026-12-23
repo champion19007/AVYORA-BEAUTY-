@@ -1,13 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import {
-  activeQuestions,
-  budgetProblem,
-  isAnswered,
-  QUESTIONS,
-  toProfile,
-  UNLISTED_ALLERGEN,
-  type Answers,
-} from '../quiz';
+import { activeQuestions, budgetProblem, isAnswered, QUESTIONS, UNLISTED_ALLERGEN, type Answers } from '../quiz';
+import { toProfile } from '../to-profile';
 
 const REQUIRED: Answers = { experience: 'new', adherence: 'medium', maxDailySteps: 3, budgetRupees: 1500 };
 

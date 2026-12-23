@@ -1,4 +1,8 @@
 import { z } from 'zod';
+import { INDIAN_STATES } from './indian-states';
+
+// The form imports the list from its own file, which does not bring the validator into the browser.
+export { INDIAN_STATES };
 
 /**
  * Address validation and constants — deliberately free of database imports.
@@ -11,46 +15,6 @@ import { z } from 'zod';
  *
  * Nothing here may import from `@/db`.
  */
-
-/** The 28 states and 8 union territories, as couriers expect them. */
-export const INDIAN_STATES = [
-  'Andaman and Nicobar Islands',
-  'Andhra Pradesh',
-  'Arunachal Pradesh',
-  'Assam',
-  'Bihar',
-  'Chandigarh',
-  'Chhattisgarh',
-  'Dadra and Nagar Haveli and Daman and Diu',
-  'Delhi',
-  'Goa',
-  'Gujarat',
-  'Haryana',
-  'Himachal Pradesh',
-  'Jammu and Kashmir',
-  'Jharkhand',
-  'Karnataka',
-  'Kerala',
-  'Ladakh',
-  'Lakshadweep',
-  'Madhya Pradesh',
-  'Maharashtra',
-  'Manipur',
-  'Meghalaya',
-  'Mizoram',
-  'Nagaland',
-  'Odisha',
-  'Puducherry',
-  'Punjab',
-  'Rajasthan',
-  'Sikkim',
-  'Tamil Nadu',
-  'Telangana',
-  'Tripura',
-  'Uttar Pradesh',
-  'Uttarakhand',
-  'West Bengal',
-] as const;
 
 /**
  * Validation for an Indian delivery address.

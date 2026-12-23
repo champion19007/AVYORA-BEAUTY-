@@ -46,7 +46,7 @@ const routineRoute = await import('@/app/api/routines/[id]/route');
 const { storeRelease, activateRelease } = await import('@/modules/knowledge/releases');
 const { resetQuoteClient } = await import('@/lib/quote-client');
 const { RoutineSession } = await import('../routine-session');
-const { toProfile } = await import('../quiz');
+const { toProfile } = await import('../to-profile');
 
 const compiled = compileRelease(productionInput().input, { fixture: false });
 if (!compiled.ok) throw new Error(compiled.errors.join('\n'));

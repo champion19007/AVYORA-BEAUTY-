@@ -94,6 +94,7 @@ export function ScanFlow({ hosted, signedIn }: { hosted: boolean; signedIn: bool
   const [issues, setIssues] = useState<QualityIssue[]>([]);
   const [outcome, setOutcome] = useState<Outcome | null>(null);
   const [deleting, setDeleting] = useState(false);
+  const [checking, setChecking] = useState(false);
   const videoRef = useRef<HTMLVideoElement>(null);
   const streamRef = useRef<MediaStream | null>(null);
   /** The current operation; replaced (and the old one aborted) on every new action, so stale responses are ignored. */
@@ -141,7 +142,8 @@ export function ScanFlow({ hosted, signedIn }: { hosted: boolean; signedIn: bool
       return setProblem({ title: 'Unsupported file', detail: IMAGE_PROBLEM_TEXT.unsupported_type });
     if (blob.size > MAX_UPLOAD_BYTES)
       return setProblem({ title: 'Unsupported file', detail: IMAGE_PROBLEM_TEXT.too_large });
-    const checked = await checkLocally(blob);
+    setChecking(true);
+    const checked = await checkLocally(blob).finally(() => setChecking(false));
     if (checked.problem) return setProblem(checked.problem);
     setPhoto({ blob, url: URL.createObjectURL(blob) });
     setIssues(checked.issues);
@@ -202,10 +204,7 @@ export function ScanFlow({ hosted, signedIn }: { hosted: boolean; signedIn: bool
       if (status === 'failed' || status === 'revoked' || r.status === 404)
         return (setOutcome({ scanId: id, analysis: 'failed', photo: 'deleted' }), setStep('done'));
     }
-    if (!signal.aborted) {
-      setOutcome({ scanId: id, analysis: 'failed', photo: 'stored' });
-      setStep('done');
-    }
+    if (!signal.aborted) setStep('done');
   };
 
   const send = async () => {
@@ -254,6 +253,8 @@ export function ScanFlow({ hosted, signedIn }: { hosted: boolean; signedIn: bool
       const scan = up.json?.scan as { analysis: Outcome['analysis'] | 'queued'; photo: Outcome['photo'] };
       discardPhoto();
       if (scan.analysis === 'queued') {
+        // Holds if they stop waiting or the wait runs out: the photo is still stored, and can be deleted.
+        setOutcome({ scanId: id, analysis: 'failed', photo: 'stored' });
         setStep('processing');
         return poll(id, signal);
       }
@@ -368,6 +369,11 @@ export function ScanFlow({ hosted, signedIn }: { hosted: boolean; signedIn: bool
 
       {step === 'capture' && (
         <section className="mt-8 grid gap-8 md:grid-cols-2">
+          {checking && (
+            <p role="status" className="text-[15px] md:col-span-2">
+              Checking your photo…
+            </p>
+          )}
           <div>
             <h2 className="text-lg font-medium">Use your camera</h2>
             <video
@@ -447,7 +453,14 @@ export function ScanFlow({ hosted, signedIn }: { hosted: boolean; signedIn: bool
       {step === 'processing' && (
         <section className="mt-8 space-y-4 text-[15px]" role="status">
           <p>Checking your photo. This can take up to a minute.</p>
-          <Button variant="outline" className="rounded-full" onClick={() => opRef.current?.abort()}>
+          <Button
+            variant="outline"
+            className="rounded-full"
+            onClick={() => {
+              opRef.current?.abort();
+              setStep('done');
+            }}
+          >
             Stop waiting
           </Button>
         </section>

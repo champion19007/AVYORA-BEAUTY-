@@ -85,9 +85,9 @@ describe('publication invalidates the public pages that show it', () => {
     expect(revalidatePath.mock.calls.flat().sort()).toEqual(['/journal', '/journal/how-to-patch-test', '/sitemap.xml']);
   });
 
-  it('a price or stock change: the product page, the listing and home', async () => {
+  it('a price or stock change: the product page, the listing, the wishlist and home', async () => {
     await revalidateProduct('retinol');
-    expect(revalidatePath.mock.calls.flat().sort()).toEqual(['/', '/collections', '/products/retinol']);
+    expect(revalidatePath.mock.calls.flat().sort()).toEqual(['/', '/collections', '/products/retinol', '/wishlist']);
   });
 });
 

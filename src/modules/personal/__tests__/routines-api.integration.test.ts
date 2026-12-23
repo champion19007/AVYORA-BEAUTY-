@@ -553,7 +553,10 @@ describe('guest to account', () => {
 
     sessionUser = 'user-a';
     const list = (await json(await routes.GET(request('GET')))).routines;
-    expect(list.map((r: { id: string }) => r.id)).toEqual([routine.id]);
+    // Dates and validity only: the answers and the plan are read when a routine is opened.
+    expect(list).toEqual([
+      { id: routine.id, createdAt: routine.createdAt, expiresAt: routine.expiresAt, validity: 'current' },
+    ]);
     expect(cookieJar[GUEST_OWNER_COOKIE]).toBeUndefined();
     const [row] = await db.select().from(schema.routineResults);
     expect(row).toMatchObject({ userId: 'user-a', anonymousOwnerHash: null });

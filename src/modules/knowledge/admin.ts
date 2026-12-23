@@ -75,6 +75,9 @@ export async function revokeKnowledge(
   return revokeRelease(db, releaseId, actor, reason.trim());
 }
 
+/** The most releases `listReleases` returns. */
+export const RELEASES_LIMIT = 50;
+
 /** Stored releases, newest first, and which one is active. */
 export async function listReleases(db: Db) {
   const [rows, [active]] = await Promise.all([
@@ -91,7 +94,7 @@ export async function listReleases(db: Db) {
       })
       .from(schema.kbReleases)
       .orderBy(desc(schema.kbReleases.storedAt))
-      .limit(50),
+      .limit(RELEASES_LIMIT),
     db.select().from(schema.kbActiveRelease),
   ]);
   return { releases: rows, activeId: active?.releaseId ?? null, previousId: active?.previousReleaseId ?? null };

@@ -3,6 +3,7 @@
 import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
 import { cookies } from 'next/headers';
+import { after } from 'next/server';
 import { eq, and } from 'drizzle-orm';
 import { db, isDatabaseConfigured } from '@/db';
 import { orders, inventory, restockRequests } from '@/db/schema';
@@ -155,11 +156,14 @@ export async function updateOrderStatus(formData: FormData): Promise<void> {
     after: { status: next },
   }).catch(() => {});
 
-  // Also kept as an analytics event; the audit row is the record of who did it.
-  await recordEvent({
-    name: 'admin.order_status_changed',
-    props: { orderNumber, from: order.status, to: next },
-  }).catch(() => {});
+  // Also kept as an analytics event; the audit row is the record of who did it,
+  // so the operator does not wait for this one.
+  after(() =>
+    recordEvent({
+      name: 'admin.order_status_changed',
+      props: { orderNumber, from: order.status, to: next },
+    })
+  );
 
   revalidatePath('/admin/orders');
   revalidatePath(`/admin/orders/${orderNumber}`);
@@ -281,9 +285,10 @@ export async function savePrice(_prev: PriceFormState, formData: FormData): Prom
   if (!result.ok) return { error: result.message, conflict: result.code === 'conflict' };
 
   revalidatePath('/admin/pricing');
-  // The storefront reads these, so its cached pages must be rebuilt.
-  revalidatePath('/collections');
-  revalidatePath('/', 'layout');
+  // Every product page can show this price in its recommendations. Home, the
+  // listing and the wishlist are refreshed by revalidateProduct; no other cached page has live prices,
+  // so the rest of the site is not thrown away and rebuilt.
+  revalidatePath('/products/[slug]', 'page');
   await revalidateProduct(productId);
 
   return { saved: true };
@@ -453,6 +458,6 @@ export async function moderateReviewAction(formData: FormData): Promise<void> {
     });
   }
   revalidatePath('/admin/reviews');
-  // The product pages show published reviews.
-  revalidatePath('/products/[slug]', 'page');
+  // The product pages show published reviews. A rejected one was never on them.
+  if (decision !== 'reject') revalidatePath('/products/[slug]', 'page');
 }

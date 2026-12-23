@@ -508,6 +508,9 @@ export type ReturnCase = {
   suggested: number;
 };
 
+/** The most cases `listReturnCases` returns. */
+export const RETURN_CASES_LIMIT = 100;
+
 /** The admin's queue: open cases first, then the most recent closed ones. */
 export async function listReturnCases(): Promise<ReturnCase[]> {
   const requests = await db
@@ -517,11 +520,25 @@ export async function listReturnCases(): Promise<ReturnCase[]> {
       sql`case when ${returnRequests.status} in ('requested', 'approved', 'received') then 0 else 1 end`,
       desc(returnRequests.createdAt)
     )
-    .limit(100);
+    .limit(RETURN_CASES_LIMIT);
   if (requests.length === 0) return [];
   const orderIds = [...new Set(requests.map((r) => r.orderId))];
   const [orderRows, itemRows] = await Promise.all([
-    db.select().from(orders).where(inArray(orders.id, orderIds)),
+    db
+      .select({
+        id: orders.id,
+        orderNumber: orders.orderNumber,
+        email: orders.email,
+        paymentProvider: orders.paymentProvider,
+        paymentStatus: orders.paymentStatus,
+        total: orders.total,
+        refundedTotal: orders.refundedTotal,
+        shipping: orders.shipping,
+        status: orders.status,
+        shippingAddress: orders.shippingAddress,
+      })
+      .from(orders)
+      .where(inArray(orders.id, orderIds)),
     db.select().from(orderItems).where(inArray(orderItems.orderId, orderIds)),
   ]);
   return requests.flatMap((request) => {

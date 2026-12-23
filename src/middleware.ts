@@ -1,5 +1,6 @@
 import { NextResponse, type NextRequest } from 'next/server';
-import { SESSION_COOKIE, getAdminConfig, verifySessionToken } from '@/lib/auth';
+import { SESSION_COOKIE } from '@/lib/auth';
+import { staffSessionFrom } from '@/lib/staff-auth';
 import { contentSecurityPolicy, isAllowedCrawler, isBlockedAgent, securityHeaders } from '@/lib/security';
 import { edgeRateLimit } from '@/lib/edge-rate-limit';
 import { trustedClientIp } from '@/lib/client-ip';
@@ -61,24 +62,23 @@ export async function middleware(request: NextRequest) {
   // Exact segment match, not a prefix: `startsWith('/admin')` also matches
   // `/admin-login`, which made the operator login page redirect to itself.
   //
-  // `/manager` is gated the same way. The middleware only checks that *a*
-  // valid staff session exists; which console a role may actually open is
-  // decided by the layouts, which can tell an owner from a manager. Putting
-  // that distinction here as well would mean maintaining it in two places.
-  const isStaffArea =
-    path === '/admin' || path.startsWith('/admin/') || path === '/manager' || path.startsWith('/manager/');
+  // The role is checked here too, not only in the layouts. Next renders a page
+  // alongside its layout, so when only the layout redirects, the page's data is
+  // already in the response: a manager could read the owner's figures that way.
+  const isOwnerArea = path === '/admin' || path.startsWith('/admin/');
+  const isStaffArea = isOwnerArea || path === '/manager' || path.startsWith('/manager/');
 
   if (isStaffArea) {
-    const config = getAdminConfig();
     const token = request.cookies.get(SESSION_COOKIE)?.value;
-    const session = config ? await verifySessionToken(token, config.sessionSecret) : null;
+    const session = await staffSessionFrom(token);
 
-    if (!session) {
+    if (!session || (isOwnerArea && session.role !== 'owner')) {
       // The operator entrance, not the customer one.
       const loginUrl = new URL('/admin-login', request.url);
       loginUrl.searchParams.set('next', path);
       const redirect = NextResponse.redirect(loginUrl);
-      if (token) redirect.cookies.set(SESSION_COOKIE, '', { path: '/', maxAge: 0 });
+      // A manager who opened an owner page is still signed in to the stockroom.
+      if (token && !session) redirect.cookies.set(SESSION_COOKIE, '', { path: '/', maxAge: 0 });
       return redirect;
     }
   }
@@ -132,5 +132,11 @@ export const config = {
         { type: 'header', key: 'purpose', value: 'prefetch' },
       ],
     },
+    /*
+     * The consoles again, with no exemption: a caller chooses its own headers, so
+     * claiming to be a prefetch must not skip the staff sign-in check above.
+     */
+    '/admin/:path*',
+    '/manager/:path*',
   ],
 };

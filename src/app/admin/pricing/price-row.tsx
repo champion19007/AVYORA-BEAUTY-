@@ -3,6 +3,7 @@
 import { useActionState } from 'react';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
+import { keepFields } from '@/components/admin/keep-fields';
 import { savePrice, type PriceFormState } from '../actions';
 
 /**
@@ -46,7 +47,7 @@ export function PriceRow({
   const [state, action, pending] = useActionState<PriceFormState, FormData>(savePrice, {});
 
   return (
-    <form action={action} className="border-b border-border p-4 last:border-0">
+    <form action={action} onSubmit={keepFields(action)} className="border-b border-border p-4 last:border-0">
       <input type="hidden" name="productId" value={productId} />
       <input type="hidden" name="size" value={size} />
       <input type="hidden" name="version" value={version} />

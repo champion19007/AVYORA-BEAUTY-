@@ -10,8 +10,8 @@ export const dynamic = 'force-dynamic';
 
 export default async function EditProductPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  const product = await getEditableProduct(db, id);
+  const [product, props] = await Promise.all([getEditableProduct(db, id), editorProps()]);
   if (!product) notFound();
   // Keyed by save time so the form starts from the stored values after a save or a publish.
-  return <ProductEditor key={product.updatedAt.toISOString()} product={product} {...await editorProps()} />;
+  return <ProductEditor key={product.updatedAt.toISOString()} product={product} {...props} />;
 }

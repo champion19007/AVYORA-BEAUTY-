@@ -1,10 +1,10 @@
 import type { Metadata } from 'next';
 import { isDatabaseConfigured } from '@/db';
-import { listRestockRequests } from '@/lib/manager-data';
-import { Button } from '@/components/ui/button';
+import { listRestockRequests, RESTOCK_LIMIT } from '@/lib/manager-data';
 import { answerSupportRequest, resolveRestockRequest } from '../actions';
 import { db } from '@/db';
-import { listSupportRequests } from '@/modules/support/support';
+import { listSupportRequests, SUPPORT_LIMIT } from '@/modules/support/support';
+import { SubmitButton } from '@/components/admin/submit-button';
 
 export const metadata: Metadata = { title: 'Restock requests' };
 export const dynamic = 'force-dynamic';
@@ -28,9 +28,8 @@ export default async function AdminRequestsPage() {
     );
   }
 
-  const requests = await listRestockRequests();
+  const [requests, support] = await Promise.all([listRestockRequests(), listSupportRequests(db).catch(() => [])]);
   const open = requests.filter((r) => r.status === 'open');
-  const support = await listSupportRequests(db).catch(() => []);
   const openSupport = support.filter((r) => r.status === 'open');
 
   return (
@@ -42,6 +41,7 @@ export default async function AdminRequestsPage() {
         <p className="mt-1 text-[15px] text-muted-foreground">
           {openSupport.length === 0 ? 'Nothing waiting.' : `${openSupport.length} waiting for a reply.`} Reply by email
           from the support mailbox, then mark it answered.
+          {support.length === SUPPORT_LIMIT && ` Showing the newest ${SUPPORT_LIMIT} only.`}
         </p>
         {support.length > 0 && (
           <ul className="mt-6 divide-y divide-border rounded-xl border border-border bg-card">
@@ -70,9 +70,7 @@ export default async function AdminRequestsPage() {
                       placeholder="How it was answered (optional)"
                       className="h-10 min-w-[280px] flex-1 rounded-md border border-border bg-background px-3 text-sm"
                     />
-                    <Button type="submit" className="h-10 rounded-md px-4 text-sm">
-                      Mark answered
-                    </Button>
+                    <SubmitButton className="h-10 rounded-md px-4 text-sm">Mark answered</SubmitButton>
                   </form>
                 ) : (
                   <p className="text-[13px] text-muted-foreground">
@@ -89,6 +87,7 @@ export default async function AdminRequestsPage() {
       <h2 className="text-3xl font-medium tracking-tight">Restock requests</h2>
       <p className="mt-1 text-[15px] text-muted-foreground">
         {open.length === 0 ? 'Nothing outstanding.' : `${open.length} waiting on you.`}
+        {requests.length === RESTOCK_LIMIT && ` Showing ${RESTOCK_LIMIT} only: open ones first, then the newest.`}
       </p>
 
       {requests.length === 0 ? (
@@ -120,23 +119,19 @@ export default async function AdminRequestsPage() {
                   <form action={resolveRestockRequest}>
                     <input type="hidden" name="id" value={request.id} />
                     <input type="hidden" name="outcome" value="ordered" />
-                    <Button
-                      type="submit"
-                      className="h-10 rounded-md px-4 text-[11px] font-semibold uppercase tracking-[0.14em]"
-                    >
+                    <SubmitButton className="h-10 rounded-md px-4 text-[11px] font-semibold uppercase tracking-[0.14em]">
                       Ordered
-                    </Button>
+                    </SubmitButton>
                   </form>
                   <form action={resolveRestockRequest}>
                     <input type="hidden" name="id" value={request.id} />
                     <input type="hidden" name="outcome" value="declined" />
-                    <Button
-                      type="submit"
+                    <SubmitButton
                       variant="outline"
                       className="h-10 rounded-md px-4 text-[11px] font-semibold uppercase tracking-[0.14em]"
                     >
                       Decline
-                    </Button>
+                    </SubmitButton>
                   </form>
                 </div>
               ) : (
