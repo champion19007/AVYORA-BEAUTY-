@@ -1,4 +1,6 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { CONCERNS } from '@/data/mock-data';
+import { CONCERN_CATALOGUE_TAGS } from '@/modules/personalization/contracts';
 import { createMigratedDb } from '@/test/migrated-db';
 import {
   LAUNCH_DRAFTS,
@@ -59,28 +61,49 @@ describe('product store', () => {
     expect(await getEditableProduct(db(), 'no-such-product')).toBeNull();
   });
 
-  it('launch set-up hides every existing product and adds the five drafts, once', async () => {
+  it('launch set-up hides every existing product and adds the drafts, once', async () => {
     const first = await setUpLaunchCatalogue(db(), 'owner');
     expect(first.created).toBe(LAUNCH_DRAFTS.length);
     expect(first.hidden).toBeGreaterThan(20);
     expect(await setUpLaunchCatalogue(db(), 'owner')).toEqual({ hidden: 0, created: 0 });
     expect(await liveCatalogue(db())).toEqual([]);
-    // Nothing is live yet, but a preview shows exactly the six, at their placeholder prices.
+    // Nothing is live yet, but a preview shows exactly the range, at their placeholder prices.
     const preview = await previewCatalogue(db());
-    expect(preview.map((p) => p.name)).toEqual([
-      'Face Wash',
-      'Cleanser',
-      'Moisturiser',
-      'Mineral Sunscreen',
-      'Vitamin C Serum',
-      'Retinol Serum',
-    ]);
+    expect(preview.map((p) => p.name)).toEqual(LAUNCH_DRAFTS.map((d) => d.name));
     expect(preview[0]).toMatchObject({
       description: PLACEHOLDER_DESCRIPTION,
       images: [PLACEHOLDER_IMAGE],
       sizes: [{ label: '150ml', price: 349 }],
       routineSlot: 'gelCleanser',
     });
+  });
+
+  it('grows an existing range without touching what the owner has done', async () => {
+    // As a shop that launched with the first drafts: one missing, one with no concerns, one the owner tagged, one of their own.
+    await ctx.client.exec(`
+      DELETE FROM inventory WHERE product_id = 'avyora-rich-cream';
+      DELETE FROM product_pricing WHERE product_id = 'avyora-rich-cream';
+      DELETE FROM catalog_variants WHERE product_id = 'avyora-rich-cream';
+      DELETE FROM catalog_products WHERE id = 'avyora-rich-cream';
+      UPDATE catalog_products SET concerns = '[]' WHERE id = 'avyora-face-wash';
+      UPDATE catalog_products SET concerns = '["texture"]' WHERE id = 'avyora-retinol';
+      UPDATE catalog_products SET status = 'live' WHERE id = 'face-wash';`);
+    expect(await setUpLaunchCatalogue(db(), 'owner')).toEqual({ hidden: 0, created: 1 });
+    const by = new Map((await listEditableProducts(db())).map((p) => [p.id, p]));
+    expect(by.get('avyora-face-wash')!.concerns).toEqual(['face-wash', 'acne', 'oil-control']);
+    expect(by.get('avyora-retinol')!.concerns).toEqual(['texture']);
+    expect(by.get('face-wash')!.status).toBe('live');
+    await ctx.client.exec(`UPDATE catalog_products SET status = 'hidden' WHERE id = 'face-wash'`);
+  });
+
+  it('covers every concern the routine finder asks about, with tags the shop filter offers', () => {
+    const offered = new Set(CONCERNS.map((c) => c.id));
+    for (const d of LAUNCH_DRAFTS) expect(d.concerns.filter((c) => !offered.has(c))).toEqual([]);
+    for (const [concern, tags] of Object.entries(CONCERN_CATALOGUE_TAGS))
+      expect(
+        LAUNCH_DRAFTS.filter((d) => d.concerns.some((c) => tags.includes(c))).length,
+        concern
+      ).toBeGreaterThanOrEqual(2);
   });
 
   it('creates a product with its size, price, cost and an empty stock row', async () => {
@@ -115,8 +138,8 @@ describe('product store', () => {
   it('publishes only live products, with the placeholder image and routine slot', async () => {
     const live = await liveCatalogue(db());
     expect(live.map((p) => p.id)).toEqual(['mineral-sunscreen-spf-50']);
-    // The preview adds the six drafts around it.
-    expect((await previewCatalogue(db())).length).toBe(7);
+    // The preview adds the launch drafts around it.
+    expect((await previewCatalogue(db())).length).toBe(LAUNCH_DRAFTS.length + 1);
     expect(live[0]).toMatchObject({ images: [PLACEHOLDER_IMAGE], routineSlot: 'sunscreen', price: 599 });
   });
 

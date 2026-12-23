@@ -1,7 +1,7 @@
 import { and, desc, eq, isNotNull } from 'drizzle-orm';
 import { db, isDatabaseConfigured } from '@/db';
 import { reviews } from '@/db/schema';
-import { PRODUCTS, type Product } from '@/data/mock-data';
+import { CONCERNS, PRODUCTS, type Product } from '@/data/mock-data';
 import { ROUTINE_ROLES } from '@/data/routine-roles';
 import type { DisplayPrices, StockByKey } from '@/modules/catalog/storefront-data';
 
@@ -44,7 +44,8 @@ const toLanding = (p: Product, prices: DisplayPrices, stock: StockByKey): Landin
   slug: p.slug,
   name: p.name,
   image: p.images[0],
-  concerns: p.concerns.slice(0, 2),
+  // The shop's own names ("Breakouts"), not the raw tags ("acne").
+  concerns: p.concerns.flatMap((id) => CONCERNS.find((c) => c.id === id)?.name ?? []).slice(0, 2),
   skus: offersFor(p, prices, stock),
 });
 
