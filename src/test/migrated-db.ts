@@ -4,6 +4,16 @@ import { migrate } from 'drizzle-orm/pglite/migrator';
 import * as schema from '@/db/schema';
 
 /**
+ * The live driver (postgres-js, as Drizzle sets it up) throws on a Date it is
+ * handed as is; PGlite accepts one. That difference hid retention sweeps that
+ * crashed in production, so the test database refuses them too. Compare with
+ * `lte(column, date)`, which converts it, not with sql`${column} <= ${date}`.
+ */
+function refuseRawDates(query: string, params: unknown[]) {
+  if (params.some((p) => p instanceof Date)) throw new Error(`Raw Date in a query parameter: ${query.slice(0, 120)}`);
+}
+
+/**
  * A real Postgres for integration tests, built from the real migrations.
  *
  * Integration tests used to create their tables with hand-written DDL copied
@@ -22,7 +32,7 @@ import * as schema from '@/db/schema';
  */
 export async function createMigratedDb() {
   const client = new PGlite();
-  const db = drizzle(client, { schema });
+  const db = drizzle(client, { schema, logger: { logQuery: refuseRawDates } });
   await migrate(db, { migrationsFolder: 'drizzle' });
   return { client, db };
 }

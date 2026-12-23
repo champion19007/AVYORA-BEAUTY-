@@ -1,14 +1,28 @@
 'use client';
 
-import { useEffect, useState, useSyncExternalStore } from 'react';
+import { useCallback, useEffect, useState, useSyncExternalStore } from 'react';
+import dynamic from 'next/dynamic';
 import Link from 'next/link';
-import { ArrowRight } from 'lucide-react';
+import { ArrowRight, Loader2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { recordRoutineCompleted } from './actions';
 import { QuizView } from './quiz-view';
-import { ResultsView } from './results-view';
-import { activeQuestions, toProfile, type Answers } from './quiz';
+import { activeQuestions, type Answers } from './quiz';
 import { RoutineSession } from './routine-session';
+
+// Only needed after the last answer (or for a saved routine), so neither is part of the first download.
+const loadResults = () => import('./results-view');
+const loadProfile = () => import('./to-profile');
+const ResultsView = dynamic(() => loadResults().then((m) => m.ResultsView), {
+  ssr: false,
+  loading: () => (
+    <div className="mx-auto max-w-3xl px-6 py-24 text-center">
+      <p role="status" className="flex items-center justify-center gap-3 text-lg">
+        <Loader2 className="h-5 w-5 animate-spin" aria-hidden="true" /> Building your routine
+      </p>
+    </div>
+  ),
+});
 
 /** Face scanning is optional and not built yet; its entry point stays hidden unless this flag is set. */
 const FACE_SCAN_ENABLED = process.env.NEXT_PUBLIC_FACE_SCAN === '1';
@@ -74,6 +88,13 @@ export default function RoutineFinderPage() {
   const state = useSyncExternalStore(session.subscribe, session.getState, session.getState);
   const [stage, setStage] = useState<Stage>('intro');
   const [answers, setAnswers] = useState<Answers>({});
+  const [finishing, setFinishing] = useState<'idle' | 'busy' | 'failed'>('idle');
+
+  const warm = useCallback(() => {
+    // A failure here is retried, and reported, by finish().
+    Promise.all([loadResults(), loadProfile()]).catch(() => {});
+    session.warm();
+  }, [session]);
 
   // Reload: a saved routine in the address bar is fetched again (owner only).
   useEffect(() => {
@@ -94,8 +115,12 @@ export default function RoutineFinderPage() {
     if (state.savedUnavailable) setSavedParam(null);
   }, [state.savedUnavailable]);
 
-  const finish = (a: Answers) => {
-    const built = toProfile(a);
+  const finish = async (a: Answers) => {
+    setFinishing('busy');
+    const loaded = await Promise.all([loadProfile(), loadResults()]).catch(() => null);
+    setFinishing(loaded ? 'idle' : 'failed');
+    if (!loaded) return;
+    const built = loaded[0].toProfile(a);
     if (!built.ok) return;
     setStage('results');
     setSavedParam(null);
@@ -104,7 +129,16 @@ export default function RoutineFinderPage() {
   };
 
   if (stage === 'quiz') {
-    return <QuizView answers={answers} onChange={setAnswers} onFinish={finish} onExit={() => setStage('intro')} />;
+    return (
+      <QuizView
+        answers={answers}
+        onChange={setAnswers}
+        onFinish={finish}
+        onExit={() => setStage('intro')}
+        onNearEnd={warm}
+        finishing={finishing}
+      />
+    );
   }
   // Results also show while a saved routine from the address bar loads or is open.
   const showResults = (stage === 'results' || state.phase !== 'idle') && !state.savedUnavailable;

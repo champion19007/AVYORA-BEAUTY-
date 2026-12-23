@@ -59,23 +59,26 @@ export type ProductSales = {
 export async function productSales(days = 30): Promise<ProductSales[]> {
   const since = new Date(Date.now() - days * 24 * 60 * 60 * 1000);
 
-  const rows = await readWith('eventual', (db) =>
-    db
-      .select({
-        productId: orderItems.productId,
-        size: orderItems.size,
-        productName: sql<string>`max(${orderItems.productName})`,
-        units: sum(orderItems.quantity),
-        revenue: sum(orderItems.lineTotal),
-      })
-      .from(orderItems)
-      .innerJoin(orders, eq(orders.id, orderItems.orderId))
-      .where(and(gte(orders.createdAt, since), SOLD))
-      .groupBy(orderItems.productId, orderItems.size)
-      .orderBy(desc(sum(orderItems.quantity)))
-  );
-
-  const stock = await readWith('eventual', (db) => db.select().from(inventory));
+  const [rows, stock] = await Promise.all([
+    readWith('eventual', (db) =>
+      db
+        .select({
+          productId: orderItems.productId,
+          size: orderItems.size,
+          productName: sql<string>`max(${orderItems.productName})`,
+          units: sum(orderItems.quantity),
+          revenue: sum(orderItems.lineTotal),
+        })
+        .from(orderItems)
+        .innerJoin(orders, eq(orders.id, orderItems.orderId))
+        .where(and(gte(orders.createdAt, since), SOLD))
+        .groupBy(orderItems.productId, orderItems.size)
+        .orderBy(desc(sum(orderItems.quantity)))
+    ),
+    readWith('eventual', (db) =>
+      db.select({ productId: inventory.productId, size: inventory.size, quantity: inventory.quantity }).from(inventory)
+    ),
+  ]);
   const stockBySku = new Map(stock.map((s) => [`${s.productId}::${s.size}`, s.quantity]));
 
   return rows.map((row) => {

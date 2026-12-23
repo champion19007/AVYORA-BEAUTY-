@@ -39,6 +39,20 @@ const globalForDb = globalThis as unknown as {
   __avyoraReplica?: Database;
 };
 
+/**
+ * How long an unused connection stays open.
+ *
+ * Four minutes inside a long-lived Next.js server (Render, Docker): a click
+ * after reading a page for a while reuses the connection instead of paying for
+ * a new TLS handshake. Under Neon's default five minutes to suspend, so we
+ * close first. Twenty seconds on Vercel, where instances are many and hold
+ * their connections while frozen, and in scripts and tests (Next sets
+ * NEXT_RUNTIME, they do not), where an open connection delays the exit.
+ */
+export function idleTimeoutSeconds(): number {
+  return process.env.NEXT_RUNTIME === 'nodejs' && !process.env.VERCEL ? 240 : 20;
+}
+
 function createClient(url = process.env.DATABASE_URL): Sql {
   if (!url) {
     throw new Error('DATABASE_URL is not set. Copy .env.example to .env.local and point it at your Postgres instance.');
@@ -49,7 +63,7 @@ function createClient(url = process.env.DATABASE_URL): Sql {
     // instance exhausts Postgres connection limits. Keep it small and let the
     // platform's pooler do the multiplexing.
     max: Number(process.env.DATABASE_POOL_MAX) || (process.env.NODE_ENV === 'production' ? 5 : 2),
-    idle_timeout: 20,
+    idle_timeout: idleTimeoutSeconds(),
     connect_timeout: 10,
     prepare: false, // required when running through a transaction-mode pooler
   });

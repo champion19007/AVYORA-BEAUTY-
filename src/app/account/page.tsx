@@ -1,12 +1,14 @@
+import { Suspense } from 'react';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { MapPin, Package, ShieldCheck, Sparkles, LifeBuoy, LogIn } from 'lucide-react';
 import { auth } from '@/auth';
-import { isDatabaseConfigured } from '@/db';
+import { desc, eq } from 'drizzle-orm';
+import { db, isDatabaseConfigured } from '@/db';
+import { orders as ordersTable } from '@/db/schema';
 import { listAddresses } from '@/lib/addresses';
 import { ConditionsNotice } from '@/components/conditions-notice';
-import { getOrdersForUser } from '@/lib/orders';
 import { formatPaise } from '@/lib/money';
 
 export const metadata: Metadata = {
@@ -17,6 +19,15 @@ export const metadata: Metadata = {
 
 /** Per-customer, so never cached or statically rendered. */
 export const dynamic = 'force-dynamic';
+
+/** Newest first, totals only: the tile shows a count and the last total, not the orders themselves. */
+const orderTotals = (userId: string) =>
+  db
+    .select({ total: ordersTable.total })
+    .from(ordersTable)
+    .where(eq(ordersTable.userId, userId))
+    .orderBy(desc(ordersTable.createdAt))
+    .limit(50);
 
 /**
  * The account dashboard.
@@ -44,7 +55,7 @@ export default async function AccountPage() {
   const user = session.user;
 
   const [orders, addresses] = isDatabaseConfigured()
-    ? await Promise.all([getOrdersForUser(userId), listAddresses(userId)])
+    ? await Promise.all([orderTotals(userId), listAddresses(userId)])
     : [[], []];
 
   const defaultAddress = addresses.find((a) => a.isDefault) ?? addresses[0];
@@ -68,10 +79,13 @@ export default async function AccountPage() {
       {/*
         Sits under the header, before the navigation cards, because it is the
         one thing on this page that changes daily and might alter what someone
-        does tonight. It renders nothing at all on an ordinary day.
+        does tonight. It renders nothing at all on an ordinary day. It may ask a
+        weather service, so it streams in rather than holding the page back.
       */}
       <div className="mt-10">
-        <ConditionsNotice postalCode={defaultAddress?.postalCode ?? null} />
+        <Suspense fallback={null}>
+          <ConditionsNotice postalCode={defaultAddress?.postalCode ?? null} />
+        </Suspense>
       </div>
 
       <div className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">

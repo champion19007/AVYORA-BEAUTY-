@@ -1,4 +1,4 @@
-import { and, asc, eq, gt, gte, isNotNull, isNull, sql } from 'drizzle-orm';
+import { and, asc, eq, gt, gte, isNotNull, isNull, lte, sql } from 'drizzle-orm';
 import type { PgDatabase, PgQueryResultHKT } from 'drizzle-orm/pg-core';
 import * as schema from '@/db/schema';
 import { ownerColumns, type Owner } from '@/lib/guest-owner';
@@ -178,6 +178,16 @@ export async function insertRoutine(
 }
 
 export type Validity = 'current' | 'outdated' | 'revoked';
+const validityOf = (r: {
+  releaseStatus: string | null;
+  activeId: string | null;
+  kbRelease: string | null;
+}): Validity =>
+  r.releaseStatus === 'revoked' || r.releaseStatus === null
+    ? 'revoked'
+    : r.activeId === r.kbRelease
+      ? 'current'
+      : 'outdated';
 
 /**
  * An owned routine that may still be shown: saved through the versioned
@@ -212,12 +222,7 @@ export async function getRoutine(db: Db, owner: Owner, id: string, now = new Dat
       asc(schema.routineScheduleSlots.session),
       asc(schema.routineScheduleSlots.position)
     );
-  const validity: Validity =
-    row.releaseStatus === 'revoked' || row.releaseStatus === null
-      ? 'revoked'
-      : row.activeId === row.routine.kbRelease
-        ? 'current'
-        : 'outdated';
+  const validity = validityOf({ ...row, kbRelease: row.routine.kbRelease });
   return {
     id: row.routine.id,
     createdAt: row.routine.createdAt.toISOString(),
@@ -232,18 +237,35 @@ export async function getRoutine(db: Db, owner: Owner, id: string, now = new Dat
   };
 }
 
-/** Ids of this owner's showable routines, newest first. */
+/**
+ * This owner's showable routines, newest first: dates and validity only, in
+ * one query. Opening one reads the rest (getRoutine).
+ */
 export async function listRoutines(db: Db, owner: Owner, now = new Date()) {
   const rows = await db
-    .select({ id: rr.id })
+    .select({
+      id: rr.id,
+      createdAt: rr.createdAt,
+      expiresAt: rr.expiresAt,
+      kbRelease: rr.kbRelease,
+      releaseStatus: schema.kbReleases.status,
+      activeId: schema.kbActiveRelease.releaseId,
+    })
     .from(rr)
     .innerJoin(schema.consentRecords, eq(schema.consentRecords.id, rr.consentId))
+    .leftJoin(schema.kbReleases, eq(schema.kbReleases.id, rr.kbRelease))
+    .leftJoin(schema.kbActiveRelease, eq(schema.kbActiveRelease.singleton, true))
     .where(
       and(ownedBy(owner), gte(rr.schemaVersion, 2), gt(rr.expiresAt, now), isNull(schema.consentRecords.withdrawnAt))
     )
     .orderBy(sql`${rr.createdAt} DESC`)
     .limit(50);
-  return rows.map((r) => r.id);
+  return rows.map((r) => ({
+    id: r.id,
+    createdAt: r.createdAt.toISOString(),
+    expiresAt: r.expiresAt!.toISOString(),
+    validity: validityOf(r),
+  }));
 }
 
 export type RoutineState = Validity | 'expired' | 'consent_withdrawn';
@@ -279,11 +301,7 @@ export async function routineHistory(db: Db, owner: Owner, now = new Date()) {
         ? 'consent_withdrawn'
         : r.expiresAt !== null && r.expiresAt <= now
           ? 'expired'
-          : r.releaseStatus === 'revoked' || r.releaseStatus === null
-            ? 'revoked'
-            : r.activeId === r.kbRelease
-              ? 'current'
-              : 'outdated';
+          : validityOf(r);
     return {
       id: r.id,
       createdAt: r.createdAt.toISOString(),
@@ -398,8 +416,8 @@ export async function claimGuestRecords(db: Db, userId: string, ownerHash: strin
 export async function purgeExpiredRoutines(db: Db, now = new Date()): Promise<number> {
   const routines = await db
     .delete(rr)
-    .where(and(gte(rr.schemaVersion, 1), isNotNull(rr.expiresAt), sql`${rr.expiresAt} <= ${now}`))
+    .where(and(gte(rr.schemaVersion, 1), isNotNull(rr.expiresAt), lte(rr.expiresAt, now)))
     .returning({ id: rr.id });
-  await db.delete(schema.skinProfiles).where(sql`${schema.skinProfiles.expiresAt} <= ${now}`);
+  await db.delete(schema.skinProfiles).where(lte(schema.skinProfiles.expiresAt, now));
   return routines.length;
 }

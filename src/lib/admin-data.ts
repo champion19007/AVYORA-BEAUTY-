@@ -1,4 +1,4 @@
-import { and, count, desc, eq, gte, inArray, sum } from 'drizzle-orm';
+import { and, count, desc, eq, getTableColumns, gte, inArray, or, sql } from 'drizzle-orm';
 import { db } from '@/db';
 import { catalogProducts, orders, orderItems, inventory, users } from '@/db/schema';
 import { allProducts, getProductById } from '@/lib/catalogue';
@@ -29,63 +29,59 @@ export type OrderSummary = {
   shippingState: string | null;
 };
 
+const ORDER_SUMMARY = {
+  id: orders.id,
+  orderNumber: orders.orderNumber,
+  email: orders.email,
+  status: orders.status,
+  paymentStatus: orders.paymentStatus,
+  paymentProvider: orders.paymentProvider,
+  total: orders.total,
+  // Drizzle leaves the columns of a single-table select unqualified, and a bare `id` in here would
+  // mean order_items.id. Both sides are therefore qualified by hand.
+  itemCount: sql<number>`(select coalesce(sum(oi.quantity), 0) from ${orderItems} oi where oi.order_id = ${orders}.id)`
+    .mapWith(Number)
+    .as('item_count'),
+  createdAt: orders.createdAt,
+  shippingCity: sql<string | null>`${orders.shippingAddress}->>'city'`,
+  shippingState: sql<string | null>`${orders.shippingAddress}->>'state'`,
+};
+
 /** Orders newest first, with the line count and destination for the list view. */
 export async function listOrders(limit = 50, offset = 0): Promise<OrderSummary[]> {
-  const rows = await db.select().from(orders).orderBy(desc(orders.createdAt)).limit(limit).offset(offset);
+  return db.select(ORDER_SUMMARY).from(orders).orderBy(desc(orders.createdAt)).limit(limit).offset(offset);
+}
 
-  if (rows.length === 0) return [];
+/** The most orders `listOrdersToShip` returns. */
+export const TO_SHIP_LIMIT = 50;
 
-  /*
-   * Item counts come from one grouped query over just this page of orders.
-   *
-   * The obvious version is a correlated subquery in the select list, and it
-   * was wrong: Drizzle rendered the columns unqualified, so `where "order_id"
-   * = "id"` resolved "id" to order_items.id — an integer — rather than
-   * orders.id, and Postgres rejected it with `operator does not exist: text =
-   * integer`. Two plain queries avoid the ambiguity entirely and still avoid
-   * the N+1.
-   */
-  const counts = await db
-    .select({
-      orderId: orderItems.orderId,
-      quantity: sum(orderItems.quantity),
-    })
-    .from(orderItems)
+/** Orders waiting to be packed or sent, oldest first. The SQL form of `needsShipping` (lib/order-progress). */
+export async function listOrdersToShip(): Promise<OrderSummary[]> {
+  return db
+    .select(ORDER_SUMMARY)
+    .from(orders)
     .where(
-      inArray(
-        orderItems.orderId,
-        rows.map((r) => r.id)
+      or(
+        inArray(orders.status, ['paid', 'fulfilled']),
+        and(eq(orders.status, 'pending'), eq(orders.paymentProvider, 'cod'))
       )
     )
-    .groupBy(orderItems.orderId);
-
-  const countByOrder = new Map(counts.map((c) => [c.orderId, Number(c.quantity ?? 0)]));
-
-  return rows.map((row) => {
-    const address = row.shippingAddress as Record<string, string> | null;
-    return {
-      id: row.id,
-      orderNumber: row.orderNumber,
-      email: row.email,
-      status: row.status,
-      paymentStatus: row.paymentStatus,
-      paymentProvider: row.paymentProvider,
-      total: row.total,
-      itemCount: countByOrder.get(row.id) ?? 0,
-      createdAt: row.createdAt,
-      shippingCity: address?.city ?? null,
-      shippingState: address?.state ?? null,
-    };
-  });
+    .orderBy(orders.createdAt)
+    .limit(TO_SHIP_LIMIT);
 }
 
 /** One order with its lines, for the detail view. */
 export async function getOrderDetail(orderNumber: string) {
-  const [order] = await db.select().from(orders).where(eq(orders.orderNumber, orderNumber)).limit(1);
+  const [[order], items] = await Promise.all([
+    db.select().from(orders).where(eq(orders.orderNumber, orderNumber)).limit(1),
+    db
+      .select(getTableColumns(orderItems))
+      .from(orderItems)
+      .innerJoin(orders, eq(orders.id, orderItems.orderId))
+      .where(eq(orders.orderNumber, orderNumber)),
+  ]);
 
   if (!order) return null;
-
-  const items = await db.select().from(orderItems).where(eq(orderItems.orderId, order.id));
   return { ...order, items };
 }
 
@@ -111,32 +107,45 @@ export async function getDashboardStats(): Promise<DashboardStats> {
   const startOfToday = new Date();
   startOfToday.setHours(0, 0, 0, 0);
 
-  const [[today], [total], [paid], [unpaid], [unfulfilled], [customerCount], stock] = await Promise.all([
-    db.select({ n: count() }).from(orders).where(gte(orders.createdAt, startOfToday)),
-    db.select({ n: count() }).from(orders),
+  // One pass over each table, rather than one per figure.
+  const [[order], [customerCount], [stock]] = await Promise.all([
     db
-      .select({ n: count(), amount: sum(orders.total) })
-      .from(orders)
-      .where(eq(orders.paymentStatus, 'paid')),
-    db.select({ n: count() }).from(orders).where(eq(orders.paymentStatus, 'unpaid')),
-    db
-      .select({ n: count() })
-      .from(orders)
-      .where(and(eq(orders.paymentStatus, 'paid'), eq(orders.status, 'paid'))),
+      .select({
+        today: sql<number>`count(*) filter (where ${gte(orders.createdAt, startOfToday)})`.mapWith(Number),
+        total: count(),
+        // Null until something has been paid for.
+        revenue: sql<number | null>`sum(${orders.total}) filter (where ${eq(orders.paymentStatus, 'paid')})`.mapWith(
+          Number
+        ),
+        unpaid: sql<number>`count(*) filter (where ${eq(orders.paymentStatus, 'unpaid')})`.mapWith(Number),
+        unfulfilled:
+          sql<number>`count(*) filter (where ${and(eq(orders.paymentStatus, 'paid'), eq(orders.status, 'paid'))})`.mapWith(
+            Number
+          ),
+      })
+      .from(orders),
     db.select({ n: count() }).from(users),
-    db.select().from(inventory),
+    db
+      .select({
+        low: sql<number>`count(*) filter (where ${inventory.quantity} > 0 and ${inventory.quantity} <= ${inventory.lowStockThreshold})`.mapWith(
+          Number
+        ),
+        out: sql<number>`count(*) filter (where ${inventory.quantity} <= 0 and not ${inventory.allowBackorder})`.mapWith(
+          Number
+        ),
+      })
+      .from(inventory),
   ]);
 
   return {
-    ordersToday: today?.n ?? 0,
-    ordersTotal: total?.n ?? 0,
-    // `sum` comes back as a numeric string, and Number(null) is 0, not NaN.
-    revenuePaid: Number(paid?.amount ?? 0),
-    awaitingPayment: unpaid?.n ?? 0,
-    awaitingFulfilment: unfulfilled?.n ?? 0,
-    customers: customerCount?.n ?? 0,
-    lowStock: stock.filter((s) => s.quantity > 0 && s.quantity <= s.lowStockThreshold).length,
-    outOfStock: stock.filter((s) => s.quantity <= 0 && !s.allowBackorder).length,
+    ordersToday: order.today,
+    ordersTotal: order.total,
+    revenuePaid: order.revenue ?? 0,
+    awaitingPayment: order.unpaid,
+    awaitingFulfilment: order.unfulfilled,
+    customers: customerCount.n,
+    lowStock: stock.low,
+    outOfStock: stock.out,
   };
 }
 
@@ -190,13 +199,13 @@ export async function listInventory(): Promise<InventoryRow[]> {
  * unlimited, so they sell forever. That is the safe default for launch and a
  * silent hole once stock control matters, so the operator is shown which SKUs
  * are still uncounted.
+ *
+ * Takes the rows `listInventory` already read, so one page does not read the table twice.
  */
-export async function listUntrackedSkus(): Promise<{ productId: string; productName: string; size: string }[]> {
-  const tracked = new Set(
-    (await db.select({ productId: inventory.productId, size: inventory.size }).from(inventory)).map(
-      (r) => `${r.productId}::${r.size}`
-    )
-  );
+export function untrackedSkus(
+  rows: Pick<InventoryRow, 'productId' | 'size'>[]
+): { productId: string; productName: string; size: string }[] {
+  const tracked = new Set(rows.map((r) => `${r.productId}::${r.size}`));
 
   const missing: { productId: string; productName: string; size: string }[] = [];
 

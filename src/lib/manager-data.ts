@@ -51,6 +51,10 @@ export type DispatchOrder = {
   courier: { awb: string; name: string; labelUrl: string | null; status: string | null } | null;
 };
 
+/** The most orders the dispatch queue, and restock requests their list, return. */
+export const DISPATCH_LIMIT = 100;
+export const RESTOCK_LIMIT = 100;
+
 /**
  * Orders still to be dealt with, oldest first.
  *
@@ -63,7 +67,20 @@ export type DispatchOrder = {
  */
 export async function listDispatchQueue(): Promise<DispatchOrder[]> {
   const rows = await db
-    .select()
+    .select({
+      id: orders.id,
+      orderNumber: orders.orderNumber,
+      status: orders.status,
+      paymentStatus: orders.paymentStatus,
+      paymentProvider: orders.paymentProvider,
+      fraudStatus: orders.fraudStatus,
+      attentionReason: orders.attentionReason,
+      codConfirmedAt: orders.codConfirmedAt,
+      createdAt: orders.createdAt,
+      shippingAddress: orders.shippingAddress,
+      awb: orders.awb,
+      shipment: orders.shipment,
+    })
     .from(orders)
     .where(
       and(
@@ -75,37 +92,34 @@ export async function listDispatchQueue(): Promise<DispatchOrder[]> {
       )
     )
     .orderBy(orders.createdAt)
-    .limit(100);
+    .limit(DISPATCH_LIMIT);
 
   if (rows.length === 0) return [];
 
-  const lines = await db
-    .select()
-    .from(orderItems)
-    .where(
-      inArray(
-        orderItems.orderId,
-        rows.map((r) => r.id)
-      )
-    );
-
-  const picks = lines.length
-    ? await db
-        .select({
-          orderItemId: orderItemLots.orderItemId,
-          quantity: orderItemLots.quantity,
-          code: stockLots.batchCode,
-          expiresOn: stockLots.expiresOn,
-        })
-        .from(orderItemLots)
-        .innerJoin(stockLots, eq(stockLots.id, orderItemLots.lotId))
-        .where(
-          inArray(
-            orderItemLots.orderItemId,
-            lines.map((l) => l.id)
-          )
-        )
-    : [];
+  const orderIds = rows.map((r) => r.id);
+  const [lines, picks] = await Promise.all([
+    db
+      .select({
+        id: orderItems.id,
+        orderId: orderItems.orderId,
+        productName: orderItems.productName,
+        size: orderItems.size,
+        quantity: orderItems.quantity,
+      })
+      .from(orderItems)
+      .where(inArray(orderItems.orderId, orderIds)),
+    db
+      .select({
+        orderItemId: orderItemLots.orderItemId,
+        quantity: orderItemLots.quantity,
+        code: stockLots.batchCode,
+        expiresOn: stockLots.expiresOn,
+      })
+      .from(orderItemLots)
+      .innerJoin(stockLots, eq(stockLots.id, orderItemLots.lotId))
+      .innerJoin(orderItems, eq(orderItems.id, orderItemLots.orderItemId))
+      .where(inArray(orderItems.orderId, orderIds)),
+  ]);
 
   const linesByOrder = new Map<string, typeof lines>();
   for (const line of lines) {
@@ -175,7 +189,14 @@ export type ManagerStockRow = {
  */
 export async function listManagerStock(): Promise<ManagerStockRow[]> {
   const [stock, openRequests] = await Promise.all([
-    db.select().from(inventory),
+    db
+      .select({
+        productId: inventory.productId,
+        size: inventory.size,
+        quantity: inventory.quantity,
+        lowStockThreshold: inventory.lowStockThreshold,
+      })
+      .from(inventory),
     db
       .select({ productId: restockRequests.productId, size: restockRequests.size })
       .from(restockRequests)
@@ -228,7 +249,7 @@ export async function listRestockRequests(onlyOpen = false): Promise<RestockRequ
     .from(restockRequests)
     .where(onlyOpen ? eq(restockRequests.status, 'open') : undefined)
     .orderBy(sql`case when ${restockRequests.status} = 'open' then 0 else 1 end`, desc(restockRequests.createdAt))
-    .limit(100);
+    .limit(RESTOCK_LIMIT);
 
   return rows.map((row) => ({
     id: row.id,
@@ -290,6 +311,9 @@ export type BatchOrderRow = {
   expiresOn: string | null;
 };
 
+/** The most lines `ordersForBatch` returns. */
+export const BATCH_ORDERS_LIMIT = 500;
+
 /**
  * Who received a batch: for a complaint or a recall.
  *
@@ -315,7 +339,7 @@ export async function ordersForBatch(batchCode: string): Promise<BatchOrderRow[]
     .innerJoin(orders, eq(orders.id, orderItems.orderId))
     .where(eq(stockLots.batchCode, batchCode.trim().toUpperCase()))
     .orderBy(desc(orders.createdAt))
-    .limit(500);
+    .limit(BATCH_ORDERS_LIMIT);
 
   return rows.map((r) => {
     const address = (r.shippingAddress ?? {}) as { fullName?: string; phone?: string };

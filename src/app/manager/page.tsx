@@ -1,10 +1,10 @@
 import { isDatabaseConfigured } from '@/db';
-import { listDispatchQueue } from '@/lib/manager-data';
+import { DISPATCH_LIMIT, listDispatchQueue } from '@/lib/manager-data';
 import { orderProgress } from '@/lib/order-progress';
-import { Button } from '@/components/ui/button';
 import { advanceDispatch, confirmCodByPhone, dispatchActionLabel, nextDispatchSteps } from './actions';
 import { BookCourier } from './book-courier';
 import { getShiprocketConfig, trackingUrl } from '@/modules/shipping/shiprocket';
+import { SubmitButton } from '@/components/admin/submit-button';
 
 export const dynamic = 'force-dynamic';
 
@@ -56,6 +56,7 @@ export default async function DispatchPage() {
         {queue.length === 0
           ? 'Nothing waiting.'
           : `${queue.length} order${queue.length === 1 ? '' : 's'} to work, oldest first.`}
+        {queue.length === DISPATCH_LIMIT && ` Showing the oldest ${DISPATCH_LIMIT} only.`}
       </p>
 
       {queue.length === 0 ? (
@@ -125,9 +126,9 @@ export default async function DispatchPage() {
                     {order.awaitingCodConfirmation && order.status === 'pending' && !order.attentionReason && (
                       <form action={confirmCodByPhone}>
                         <input type="hidden" name="orderNumber" value={order.orderNumber} />
-                        <Button type="submit" variant="outline" className="h-9 rounded-md px-4 text-[13px]">
+                        <SubmitButton variant="outline" className="h-9 rounded-md px-4 text-[13px]">
                           Customer confirmed by phone
-                        </Button>
+                        </SubmitButton>
                       </form>
                     )}
                   </div>
@@ -221,12 +222,9 @@ export default async function DispatchPage() {
                       <form key={status} action={advanceDispatch}>
                         <input type="hidden" name="orderNumber" value={order.orderNumber} />
                         <input type="hidden" name="status" value={status} />
-                        <Button
-                          type="submit"
-                          className="rounded-md px-5 py-5 text-[11px] font-semibold uppercase tracking-[0.16em]"
-                        >
+                        <SubmitButton className="rounded-md px-5 py-5 text-[11px] font-semibold uppercase tracking-[0.16em]">
                           {label}
-                        </Button>
+                        </SubmitButton>
                       </form>
                     ))}
                   </div>

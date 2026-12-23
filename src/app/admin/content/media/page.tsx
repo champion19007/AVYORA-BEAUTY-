@@ -8,6 +8,9 @@ import { UploadForm } from './upload-form';
 export const metadata: Metadata = { title: 'Media' };
 export const dynamic = 'force-dynamic';
 
+/** How many images the page shows. */
+const SHOWN = 60;
+
 export default async function MediaPage() {
   if (!isDatabaseConfigured()) {
     return (
@@ -18,7 +21,7 @@ export default async function MediaPage() {
   }
 
   const storage = objectStorage();
-  const assets = await recentMedia();
+  const assets = await recentMedia(SHOWN);
 
   return (
     <div className="space-y-8">
@@ -34,6 +37,7 @@ export default async function MediaPage() {
           {storage
             ? `JPEG, PNG, WebP or AVIF, up to 4 MB. Stored in ${storage.kind}.`
             : 'Uploads are off: no object storage is configured on this deployment.'}
+          {assets.length === SHOWN && ` Showing the newest ${SHOWN} only.`}
         </p>
       </div>
 

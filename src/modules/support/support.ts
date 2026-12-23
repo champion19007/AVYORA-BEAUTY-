@@ -10,13 +10,16 @@ import * as schema from '@/db/schema';
  */
 type Db = PgDatabase<PgQueryResultHKT, typeof schema>;
 
+/** The most requests `listSupportRequests` returns, newest first. */
+export const SUPPORT_LIMIT = 200;
+
 export async function listSupportRequests(db: Db, status: 'open' | 'all' = 'all') {
   return db
     .select()
     .from(schema.supportRequests)
     .where(status === 'open' ? eq(schema.supportRequests.status, 'open') : sql`true`)
     .orderBy(desc(schema.supportRequests.createdAt))
-    .limit(200);
+    .limit(SUPPORT_LIMIT);
 }
 
 export async function markSupportAnswered(

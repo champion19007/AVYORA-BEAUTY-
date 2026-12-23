@@ -1,7 +1,7 @@
 'use client';
 
 import { useActionState } from 'react';
-import { Button } from '@/components/ui/button';
+import { SubmitButton } from '@/components/admin/submit-button';
 import { publishCatalogueAction, type PublishState } from './actions';
 
 export function PublishPanel({
@@ -57,14 +57,18 @@ export function PublishPanel({
         {/* Shows drafts too, labelled as samples, with ordering off: for before the real details are in. */}
         <form action={publish}>
           <input type="hidden" name="mode" value="preview" />
-          <Button type="submit" variant="outline" disabled={pending || draftCount + liveCount === 0}>
+          <SubmitButton
+            variant="outline"
+            pendingLabel="Publishing preview…"
+            disabled={pending || draftCount + liveCount === 0}
+          >
             Publish as preview (not for sale)
-          </Button>
+          </SubmitButton>
         </form>
         <form action={publish}>
-          <Button type="submit" disabled={pending || liveCount === 0}>
-            {pending ? 'Publishing…' : 'Publish to shop'}
-          </Button>
+          <SubmitButton pendingLabel="Publishing…" disabled={pending || liveCount === 0}>
+            Publish to shop
+          </SubmitButton>
         </form>
       </div>
     </section>

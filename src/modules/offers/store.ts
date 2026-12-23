@@ -1,4 +1,4 @@
-import { and, count, desc, eq, inArray, isNull, ne, or } from 'drizzle-orm';
+import { and, count, desc, eq, inArray, isNotNull, isNull, ne, or } from 'drizzle-orm';
 import type { PgDatabase, PgQueryResultHKT } from 'drizzle-orm/pg-core';
 import { z } from 'zod';
 import * as schema from '@/db/schema';
@@ -49,7 +49,7 @@ async function usageCounts(db: Db): Promise<Record<string, number>> {
   const rows = await db
     .select({ offerId: schema.orders.offerId, n: count() })
     .from(schema.orders)
-    .where(ne(schema.orders.status, 'cancelled'))
+    .where(and(isNotNull(schema.orders.offerId), ne(schema.orders.status, 'cancelled')))
     .groupBy(schema.orders.offerId);
   return Object.fromEntries(rows.filter((r) => r.offerId).map((r) => [r.offerId!, Number(r.n)]));
 }
@@ -59,6 +59,12 @@ export type OfferRow = Offer & { used: number; createdAt: Date };
 export async function listOffers(db: Db): Promise<OfferRow[]> {
   const [rows, usage] = await Promise.all([db.select().from(O).orderBy(desc(O.createdAt)), usageCounts(db)]);
   return rows.map((r) => ({ ...toOffer(r), used: usage[r.id] ?? 0, createdAt: r.createdAt }));
+}
+
+/** One offer, for the editor, which does not show how often it was used. */
+export async function getOffer(db: Db, id: string): Promise<Offer | null> {
+  const [row] = await db.select().from(O).where(eq(O.id, id)).limit(1);
+  return row ? toOffer(row) : null;
 }
 
 /** Cost per unit for every SKU that has one, by `product::size`. */

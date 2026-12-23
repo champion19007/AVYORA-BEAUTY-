@@ -128,7 +128,5 @@ export async function GET(request: Request) {
     { policy: 'routineRead', subject: { kind: 'ip', address: trustedClientIp(request.headers) } },
   ]);
   if (!limited.allowed) return limitResponse(limited);
-  const ids = await listRoutines(db, owner);
-  const routines = (await Promise.all(ids.map((id) => getRoutine(db, owner, id)))).filter((r) => r !== null);
-  return privateJson({ routines });
+  return privateJson({ routines: await listRoutines(db, owner) });
 }

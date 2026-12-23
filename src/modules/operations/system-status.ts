@@ -5,6 +5,9 @@ import { queueDepth } from '@/infrastructure/jobs/queue';
 import { cache } from '@/infrastructure/cache';
 import { scanHealth } from '@/modules/scans/sessions';
 
+/** The most dead jobs, and dead deliveries, listed. */
+export const DEAD_LIMIT = 50;
+
 /**
  * What the operations console shows about background work: how much is
  * waiting, and what has given up and needs a person.
@@ -27,7 +30,7 @@ export async function systemStatus() {
       .from(jobs)
       .where(eq(jobs.status, 'dead'))
       .orderBy(desc(jobs.updatedAt))
-      .limit(50),
+      .limit(DEAD_LIMIT),
     db
       .select({
         eventId: eventDeliveries.eventId,
@@ -42,7 +45,7 @@ export async function systemStatus() {
       .innerJoin(domainEvents, eq(domainEvents.id, eventDeliveries.eventId))
       .where(eq(eventDeliveries.status, 'dead'))
       .orderBy(desc(eventDeliveries.updatedAt))
-      .limit(50),
+      .limit(DEAD_LIMIT),
     scanHealth(db as never).catch(() => null),
   ]);
 

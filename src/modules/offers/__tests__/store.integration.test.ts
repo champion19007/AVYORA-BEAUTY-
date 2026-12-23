@@ -4,7 +4,7 @@ import { createMigratedDb } from '@/test/migrated-db';
 // pricingMap reads the app's db; point it at no overrides so catalogue prices apply.
 vi.mock('@/lib/pricing', () => ({ pricingMap: async () => new Map() }));
 
-const { quoteBag, saveOffer, setOfferActive, listOffers, offerInputSchema } = await import('../store');
+const { quoteBag, saveOffer, setOfferActive, getOffer, listOffers, offerInputSchema } = await import('../store');
 
 let ctx: Awaited<ReturnType<typeof createMigratedDb>>;
 const db = () => ctx.db as never;
@@ -76,7 +76,10 @@ describe('offers store', () => {
     await ctx.client.exec(
       `INSERT INTO orders (id, order_number, email, subtotal, total, offer_id) VALUES ('o2', 'AVY-USE001', 'b@example.test', 1, 1, '${saved.id}')`
     );
-    expect((await listOffers(db()))[0].used).toBe(1);
+    const [listed] = await listOffers(db());
+    expect(listed.used).toBe(1);
+    expect(listed).toMatchObject((await getOffer(db(), listed.id))!);
+    expect(await getOffer(db(), 'no-such-offer')).toBeNull();
     expect((await quoteBag(db(), [wash], { email: 'c@example.test' })).applied).toBeNull();
   });
 

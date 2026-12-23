@@ -2,7 +2,7 @@ import { PRODUCTS } from '@/data/mock-data';
 import type { ReleaseResponse } from '@/app/api/catalog/release/route';
 import { catalogRecords } from '@/modules/catalog/catalog-records';
 import type { SkinProfileV2 } from '@/modules/personalization/contracts';
-import { computeRoutine, type RoutineSnapshot } from '@/modules/personalization/core/routine';
+import type { RoutineSnapshot } from '@/modules/personalization/core/routine';
 import type { Offer } from '@/modules/personalization/core/selection';
 import { requestQuote } from '@/lib/quote-client';
 
@@ -98,6 +98,8 @@ const ALL_SKUS = variants
   .map((v) => v.legacyStockKey)
   .sort()
   .join(',');
+/** The engine is only needed once the questions are answered, so it is not part of the first download. */
+const loadEngine = () => import('@/modules/personalization/core/routine');
 const isAbort = (e: unknown) => e instanceof DOMException && e.name === 'AbortError';
 
 type ErrorBody = {
@@ -125,8 +127,9 @@ export class RoutineSession {
     for (const l of this.listeners) l();
   }
 
-  private loadRelease(force = false): Promise<ReleaseResponse> {
-    if (!this.release || force) {
+  /** The knowledge release, fetched once per visit and shared with the assistant under the routine. */
+  loadRelease = (): Promise<ReleaseResponse> => {
+    if (!this.release) {
       this.release = this.fetchImpl('/api/catalog/release').then(async (r) => {
         if (!r.ok) throw new Error(`release ${r.status}`);
         return (await r.json()) as ReleaseResponse;
@@ -134,6 +137,13 @@ export class RoutineSession {
       this.release.catch(() => (this.release = null));
     }
     return this.release;
+  };
+
+  /** Fetches the engine and the release before the last answer, so finishing the questions adds no wait. */
+  warm() {
+    // A failure here is retried, and reported, by compute().
+    loadEngine().catch(() => {});
+    this.loadRelease().catch(() => {});
   }
 
   /** Recomputes the whole plan for these inputs with fresh prices. Superseded calls change nothing. */
@@ -153,7 +163,8 @@ export class RoutineSession {
       save: { status: 'session' },
     });
     try {
-      const [release, quote] = await Promise.all([
+      const [{ computeRoutine }, release, quote] = await Promise.all([
+        loadEngine(),
         this.loadRelease(),
         requestQuote(ALL_SKUS, { signal: controller.signal, fetchImpl: this.fetchImpl }),
       ]);

@@ -228,23 +228,28 @@ export async function requestRestock(formData: FormData): Promise<void> {
   if (!productId || !size) return;
   if (!Number.isInteger(requested) || requested <= 0 || requested > 100_000) return;
 
-  const [existing] = await db
-    .select({ id: restockRequests.id })
-    .from(restockRequests)
-    .where(
-      and(eq(restockRequests.productId, productId), eq(restockRequests.size, size), eq(restockRequests.status, 'open'))
-    )
-    .limit(1);
+  const [[existing], [stock]] = await Promise.all([
+    db
+      .select({ id: restockRequests.id })
+      .from(restockRequests)
+      .where(
+        and(
+          eq(restockRequests.productId, productId),
+          eq(restockRequests.size, size),
+          eq(restockRequests.status, 'open')
+        )
+      )
+      .limit(1),
+    db
+      .select({ quantity: inventory.quantity })
+      .from(inventory)
+      .where(and(eq(inventory.productId, productId), eq(inventory.size, size)))
+      .limit(1),
+  ]);
 
   // One open request per SKU. A second is not more information, it is noise on
   // the owner's list.
   if (existing) return;
-
-  const [stock] = await db
-    .select({ quantity: inventory.quantity })
-    .from(inventory)
-    .where(and(eq(inventory.productId, productId), eq(inventory.size, size)))
-    .limit(1);
 
   await db.insert(restockRequests).values({
     productId,

@@ -1,10 +1,15 @@
 import type { Metadata } from 'next';
 import { BadgeCheck } from 'lucide-react';
 import { db, isDatabaseConfigured } from '@/db';
-import { Button } from '@/components/ui/button';
 import { getProductById } from '@/lib/catalogue';
-import { pendingReviews, publishedReviews } from '@/modules/reviews/reviews';
+import {
+  PENDING_REVIEWS_LIMIT,
+  pendingReviews,
+  PUBLISHED_REVIEWS_LIMIT,
+  publishedReviews,
+} from '@/modules/reviews/reviews';
 import { moderateReviewAction } from '../actions';
+import { SubmitButton } from '@/components/admin/submit-button';
 
 export const metadata: Metadata = { title: 'Reviews' };
 export const dynamic = 'force-dynamic';
@@ -17,9 +22,9 @@ function Decide({ id, decision, label, primary }: { id: string; decision: string
     <form action={moderateReviewAction}>
       <input type="hidden" name="id" value={id} />
       <input type="hidden" name="decision" value={decision} />
-      <Button type="submit" variant={primary ? 'default' : 'outline'} className="h-9 rounded-md px-4 text-sm">
+      <SubmitButton variant={primary ? 'default' : 'outline'} className="h-9 rounded-md px-4 text-sm">
         {label}
-      </Button>
+      </SubmitButton>
     </form>
   );
 }
@@ -66,6 +71,7 @@ export default async function ReviewsPage() {
           {waiting.length === 0 ? 'Nothing waiting.' : `${waiting.length} waiting for you.`} Publish genuine
           experiences; reject anything with personal details, medical claims or abuse. &quot;Verified buyer&quot; means
           their order of that product was delivered.
+          {waiting.length === PENDING_REVIEWS_LIMIT && ` Showing the oldest ${PENDING_REVIEWS_LIMIT} only.`}
         </p>
         {waiting.length > 0 && (
           <ul className="mt-6 divide-y divide-border rounded-xl border border-border bg-card">
@@ -83,6 +89,9 @@ export default async function ReviewsPage() {
         <h2 id="live-heading" className="text-xl font-medium tracking-tight">
           On the shop ({live.length})
         </h2>
+        {live.length === PUBLISHED_REVIEWS_LIMIT && (
+          <p className="mt-1 text-[15px] text-muted-foreground">Showing the newest {PUBLISHED_REVIEWS_LIMIT} only.</p>
+        )}
         {live.length === 0 ? (
           <p className="mt-1 text-[15px] text-muted-foreground">No published reviews yet.</p>
         ) : (

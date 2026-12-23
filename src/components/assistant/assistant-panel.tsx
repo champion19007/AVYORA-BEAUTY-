@@ -22,7 +22,21 @@ import { answer, buildIndex, MAX_QUERY_CHARS, type Answer, type RoutineContext }
 
 type Turn = { id: number; question: string; answer: Answer };
 
-export function AssistantPanel({ routine, className }: { routine?: RoutineContext; className?: string }) {
+const fetchRelease = (signal: AbortSignal): Promise<ReleaseResponse> =>
+  fetch('/api/catalog/release', { signal }).then((r) =>
+    r.ok ? r.json() : Promise.reject(new Error(String(r.status)))
+  );
+
+export function AssistantPanel({
+  routine,
+  className,
+  loadRelease = fetchRelease,
+}: {
+  routine?: RoutineContext;
+  className?: string;
+  /** A stable function; the routine page passes its own so the release is not downloaded twice. */
+  loadRelease?: (signal: AbortSignal) => Promise<ReleaseResponse>;
+}) {
   const [release, setRelease] = useState<ReleaseResponse | null>(null);
   const [failed, setFailed] = useState(false);
   const [turns, setTurns] = useState<Turn[]>([]);
@@ -32,12 +46,11 @@ export function AssistantPanel({ routine, className }: { routine?: RoutineContex
 
   useEffect(() => {
     const controller = new AbortController();
-    fetch('/api/catalog/release', { signal: controller.signal })
-      .then((r) => (r.ok ? r.json() : Promise.reject(new Error(String(r.status)))))
-      .then(setRelease)
-      .catch((e) => e?.name !== 'AbortError' && setFailed(true));
+    loadRelease(controller.signal)
+      .then((r) => !controller.signal.aborted && setRelease(r))
+      .catch(() => !controller.signal.aborted && setFailed(true));
     return () => controller.abort();
-  }, []);
+  }, [loadRelease]);
 
   const index = useMemo(() => (release ? buildIndex(release, PRODUCTS) : null), [release]);
 
@@ -51,7 +64,8 @@ export function AssistantPanel({ routine, className }: { routine?: RoutineContex
   };
 
   useEffect(() => {
-    logRef.current?.lastElementChild?.scrollIntoView({ block: 'nearest' });
+    // Only for a new answer: on the results page, scrolling on arrival dragged the whole page down here.
+    if (turns.length) logRef.current?.lastElementChild?.scrollIntoView({ block: 'nearest' });
   }, [turns.length]);
 
   return (

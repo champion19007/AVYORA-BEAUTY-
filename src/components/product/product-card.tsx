@@ -40,7 +40,7 @@ export function ProductCard({
   compare?: { selected: boolean; disabled: boolean; onToggle: () => void };
   /**
    * Display prices in paise, keyed `productId::size`, resolved by the same rule
-   * checkout charges with. Absent (the wishlist, say) falls back to the
+   * checkout charges with. Absent falls back to the
    * catalogue — correct unless the owner has overridden the price.
    */
   prices?: Record<string, SkuPrice>;

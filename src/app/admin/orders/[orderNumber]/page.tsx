@@ -5,9 +5,9 @@ import { MapPin, Receipt, Truck } from 'lucide-react';
 import { isDatabaseConfigured } from '@/db';
 import { getOrderDetail } from '@/lib/admin-data';
 import { formatPaise } from '@/lib/money';
-import { Button } from '@/components/ui/button';
 import { StatusPill } from '../../status-pill';
 import { allowedNextStatuses, resolveAttention, resolveRiskHold, updateOrderStatus } from '../../actions';
+import { SubmitButton } from '@/components/admin/submit-button';
 
 export const metadata: Metadata = { title: 'Order' };
 export const dynamic = 'force-dynamic';
@@ -157,12 +157,12 @@ export default async function AdminOrderPage({ params }: { params: Promise<{ ord
                     className="mt-1 h-10 w-full rounded-md border border-border bg-background px-3 text-[14px]"
                   />
                 </label>
-                <button
-                  type="submit"
-                  className="h-10 rounded-md border border-border px-4 text-[13px] font-medium hover:bg-accent"
+                <SubmitButton
+                  unstyled
+                  className="h-10 rounded-md border border-border px-4 text-[13px] font-medium hover:bg-accent disabled:opacity-50"
                 >
                   Clear the hold
-                </button>
+                </SubmitButton>
               </form>
             </section>
           )}
@@ -195,12 +195,12 @@ export default async function AdminOrderPage({ params }: { params: Promise<{ ord
                     <input type="hidden" name="orderId" value={order.id} />
                     <input type="hidden" name="orderNumber" value={order.orderNumber} />
                     <input type="hidden" name="decision" value={decision} />
-                    <button
-                      type="submit"
-                      className="rounded-md border border-border px-4 py-2 text-[13px] font-medium hover:bg-accent"
+                    <SubmitButton
+                      unstyled
+                      className="rounded-md border border-border px-4 py-2 text-[13px] font-medium hover:bg-accent disabled:opacity-50"
                     >
                       {label}
-                    </button>
+                    </SubmitButton>
                   </form>
                 ))}
               </div>
@@ -228,13 +228,12 @@ export default async function AdminOrderPage({ params }: { params: Promise<{ ord
                   <form key={status} action={updateOrderStatus}>
                     <input type="hidden" name="orderNumber" value={order.orderNumber} />
                     <input type="hidden" name="status" value={status} />
-                    <Button
-                      type="submit"
+                    <SubmitButton
                       variant={status === 'cancelled' ? 'outline' : 'default'}
                       className="rounded-md px-5 py-5 text-[11px] font-semibold uppercase tracking-[0.16em]"
                     >
                       Mark {status}
-                    </Button>
+                    </SubmitButton>
                   </form>
                 ))}
               </div>

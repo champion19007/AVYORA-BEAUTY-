@@ -6,7 +6,7 @@ import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { INDIAN_STATES } from '@/lib/address-schema';
+import { INDIAN_STATES } from '@/lib/indian-states';
 import type { Address } from '@/lib/addresses';
 import { saveAddress, type AddressFormState } from './actions';
 

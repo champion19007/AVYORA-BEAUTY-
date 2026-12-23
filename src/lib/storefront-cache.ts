@@ -33,8 +33,9 @@ export async function revalidateProduct(productId: string): Promise<void> {
   // The detail page is keyed by slug, not id.
   if (product) revalidatePath(`/products/${product.slug}`);
 
-  // Listing and home both render product cards.
+  // The listing, the wishlist and home all render product cards.
   revalidatePath('/collections');
+  revalidatePath('/wishlist');
   revalidatePath('/');
 }
 

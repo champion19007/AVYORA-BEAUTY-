@@ -1,12 +1,18 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { isDatabaseConfigured } from '@/db';
-import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { StockError } from '@/components/admin/stock-batches';
 import { formatPaise } from '@/lib/money';
-import { KIND_LABEL, listReturnCases, type ReturnCase, type ReturnKind } from '@/modules/returns/returns';
+import {
+  KIND_LABEL,
+  listReturnCases,
+  RETURN_CASES_LIMIT,
+  type ReturnCase,
+  type ReturnKind,
+} from '@/modules/returns/returns';
 import { decideReturnAction, receiveReturnAction, refreshRefundAction, refundReturnAction } from './actions';
+import { SubmitButton } from '@/components/admin/submit-button';
 
 export const metadata: Metadata = { title: 'Returns & refunds' };
 export const dynamic = 'force-dynamic';
@@ -41,9 +47,9 @@ function Act({
       {Object.entries(fields ?? {}).map(([k, v]) => (
         <input key={k} type="hidden" name={k} value={v} />
       ))}
-      <Button type="submit" variant={primary ? 'default' : 'outline'} className={small}>
+      <SubmitButton variant={primary ? 'default' : 'outline'} className={small}>
         {label}
-      </Button>
+      </SubmitButton>
     </form>
   );
 }
@@ -80,9 +86,9 @@ function Case({ c }: { c: ReturnCase }) {
             <input type="hidden" name="id" value={r.id} />
             <input type="hidden" name="decision" value="reject" />
             <Input name="note" placeholder="Reason, sent to the customer" className="h-9 w-72 rounded-md" />
-            <Button type="submit" variant="outline" className={small}>
+            <SubmitButton variant="outline" className={small}>
               Reject
-            </Button>
+            </SubmitButton>
           </form>
         </div>
       )}
@@ -115,9 +121,9 @@ function Case({ c }: { c: ReturnCase }) {
               <Input name="reference" className="h-9 w-56 rounded-md" />
             </label>
           )}
-          <Button type="submit" className={small}>
+          <SubmitButton className={small}>
             {!paid ? 'Close, nothing to refund' : cod ? 'Record UPI refund' : 'Refund through Cashfree'}
-          </Button>
+          </SubmitButton>
         </form>
       )}
 
@@ -164,6 +170,8 @@ export default async function AdminReturnsPage({ searchParams }: { searchParams:
         <p className="mt-1 text-[15px] text-muted-foreground">
           {open === 0 ? 'Nothing waiting.' : `${open} open.`} Sealed returns go back on sale into the batch they came
           from; anything opened or damaged is written off.
+          {cases.length === RETURN_CASES_LIMIT &&
+            ` Showing ${RETURN_CASES_LIMIT} cases only: open ones first, then the newest.`}
         </p>
       </div>
       <StockError error={error} />

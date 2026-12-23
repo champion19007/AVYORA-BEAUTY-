@@ -4,6 +4,7 @@ import { useActionState } from 'react';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Button } from '@/components/ui/button';
+import { keepFields } from '@/components/admin/keep-fields';
 import { saveContent, type ContentFormState } from '../../actions';
 
 const labelClass = 'block text-[11px] font-semibold uppercase tracking-[0.14em] text-muted-foreground';
@@ -31,7 +32,11 @@ export function ContentEditor({
   const text = (key: string) => String(initial[key] ?? '');
 
   return (
-    <form action={action} className="space-y-5 rounded-xl border border-border bg-card p-5">
+    <form
+      action={action}
+      onSubmit={keepFields(action)}
+      className="space-y-5 rounded-xl border border-border bg-card p-5"
+    >
       <input type="hidden" name="type" value={type} />
       <input type="hidden" name="version" value={version} />
 

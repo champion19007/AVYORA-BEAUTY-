@@ -1,6 +1,6 @@
 'use client';
 
-import { useActionState, useState } from 'react';
+import { useActionState, useDeferredValue, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { ArrowLeft, CheckCircle2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -86,8 +86,10 @@ export function OfferEditor({
     endsAt: endsAt ? new Date(endsAt) : null,
     active,
   };
-  // Cheap: a few dozen SKUs, so it simply runs on every keystroke.
-  const problems = offerProblems(draft, skus, settings);
+  // Formatting the prices of every failing SKU takes long enough to feel while
+  // typing, so the check follows just behind the keystroke. The server re-checks on save.
+  const checkedDraft = useDeferredValue(draft);
+  const problems = useMemo(() => offerProblems(checkedDraft, skus, settings), [checkedDraft, skus, settings]);
 
   const payload = JSON.stringify({
     ...(offer ? { id: offer.id } : {}),
