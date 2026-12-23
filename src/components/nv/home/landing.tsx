@@ -300,8 +300,7 @@ export function Services() {
         />
         <div className={`${COLUMN} relative py-16 sm:py-20 lg:py-28`}>
           <h2 id="services-heading" className="max-w-[600px] font-headline text-nv-statement font-semibold text-white">
-            Shop the range,{' '}
-            <span className="text-nv-faint">build a routine from it or look up an ingredient.</span>
+            Shop the range, <span className="text-nv-faint">build a routine from it or look up an ingredient.</span>
           </h2>
           <ul className="mt-10 border-t border-white/20 lg:mt-14">
             {[
