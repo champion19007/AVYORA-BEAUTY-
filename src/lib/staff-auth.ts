@@ -85,17 +85,22 @@ export function findStaffCredential(username: string): StaffCredential | null {
   return staffCredentials().find((c) => c.username === username) ?? null;
 }
 
+/** The current staff session, or null. */
+export async function getStaffSession(): Promise<StaffSession | null> {
+  return staffSessionFrom((await cookies()).get(SESSION_COOKIE)?.value);
+}
+
 /**
- * The current staff session, or null.
+ * The staff session a cookie value stands for, or null. The middleware and the
+ * pages both ask this, so they cannot disagree about who is staff.
  *
  * Fails closed: no secret, no cookie, a bad signature, an expired token or an
  * unrecognised role all return null.
  */
-export async function getStaffSession(): Promise<StaffSession | null> {
+export async function staffSessionFrom(token: string | undefined): Promise<StaffSession | null> {
   const secret = process.env.SESSION_SECRET;
   if (!secret || secret.length < 32) return null;
 
-  const token = (await cookies()).get(SESSION_COOKIE)?.value;
   const payload = await verifySessionToken(token, secret);
   if (!payload) return null;
 
