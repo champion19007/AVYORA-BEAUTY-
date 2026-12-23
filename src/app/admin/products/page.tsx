@@ -75,7 +75,8 @@ export default async function ProductsPage({ searchParams }: { searchParams: Pro
   const notInFinder = PRODUCTS.filter((p) => !inRelease.has(p.id));
   const query = (q ?? '').trim().toLowerCase();
   const products = query ? all.filter((p) => p.name.toLowerCase().includes(query)) : all;
-  const needsLaunchSetup = !LAUNCH_DRAFTS.every((d) => all.some((p) => p.id === d.id));
+  const missingDrafts = LAUNCH_DRAFTS.filter((d) => !all.some((p) => p.id === d.id));
+  const firstSetup = missingDrafts.length === LAUNCH_DRAFTS.length;
   const publishedAt = published ? new Date(published.requestedAt) : null;
   const unpublished = publishedAt ? all.filter((p) => p.updatedAt > publishedAt).length : all.length;
 
@@ -96,16 +97,20 @@ export default async function ProductsPage({ searchParams }: { searchParams: Pro
         </Link>
       </div>
 
-      {needsLaunchSetup && (
+      {missingDrafts.length > 0 && (
         <section className="rounded-xl border border-primary/30 bg-primary/5 p-5">
-          <h2 className="font-medium">Set up your launch range</h2>
+          <h2 className="font-medium">{firstSetup ? 'Set up your launch range' : 'Complete your range'}</h2>
           <p className="mt-1 max-w-2xl text-sm text-muted-foreground">
-            Creates the six launch drafts ({LAUNCH_DRAFTS.map((d) => d.name).join(', ')}) for you to fill in, and hides
-            the {all.length} sample products. Hidden products are kept and can be switched back on. Nothing changes on
-            the shop until you publish.
+            Creates {missingDrafts.length} draft{missingDrafts.length === 1 ? '' : 's'} (
+            {missingDrafts.map((d) => d.name).join(', ')}) for you to fill in, so the routine finder has a product for
+            every concern it asks about.{' '}
+            {firstSetup
+              ? `Hides the ${all.length} sample products; they are kept and can be switched back on.`
+              : 'Your other products keep their details; those with no concern chosen get one.'}{' '}
+            Nothing changes on the shop until you publish.
           </p>
           <form action={setUpLaunchAction} className="mt-4">
-            <SubmitButton>Set up launch range</SubmitButton>
+            <SubmitButton>{firstSetup ? 'Set up launch range' : 'Add these products'}</SubmitButton>
           </form>
         </section>
       )}

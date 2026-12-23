@@ -529,6 +529,8 @@ export const CONCERNS = [
   { id: 'dryness', name: 'Dryness', image: getImg('ha-toner'), hint: 'plump skin' },
   { id: 'barrier-repair', name: 'Barrier support', image: getImg('ceramide-cream'), hint: 'healthy skin' },
   { id: 'acne', name: 'Breakouts', image: getImg('lha-liquid'), hint: 'clear skin' },
+  { id: 'oil-control', name: 'Shine', image: getImg('lha-liquid'), hint: 'matte skin' },
+  { id: 'dark-spots', name: 'Uneven tone', image: getImg('galacto-essence'), hint: 'even skin' },
   { id: 'texture', name: 'Texture', image: getImg('pha-fluid'), hint: 'smooth skin' },
   { id: 'glass-skin', name: 'Dullness', image: getImg('galacto-essence'), hint: 'radiant skin' },
   { id: 'aging', name: 'Fine lines', image: getImg('retinal-ampoule'), hint: 'youthful skin' },

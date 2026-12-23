@@ -262,7 +262,7 @@ describe('conflicts and irritation across the week', () => {
     const interactions = [
       { a: 'niacinamide', b: 'retinal', tier: 3 as const, summary: 'test', advice: 'test', citation: null },
     ];
-    const base = selectProducts(selInput(k));
+    const base = selectProducts(selInput(k, { priorities: ['aging', 'dark-spots'] }));
     const p = planWeek(withTreatments(base, ['niacinamide-drops', 'retinol']), ctxFor(k, { interactions }));
     expect(daysWith(p.days, 'niacinamide-drops')).toHaveLength(4);
     expect(daysWith(p.days, 'retinol')).toEqual([]);
@@ -271,7 +271,7 @@ describe('conflicts and irritation across the week', () => {
   });
 
   it('an irritating active is never scheduled while skin is irritated, even if handed one', () => {
-    const base = selectProducts(selInput(TEST));
+    const base = selectProducts(selInput(TEST, { priorities: ['aging', 'dark-spots'] }));
     const p = planWeek(withTreatments(base, ['retinol']), ctxFor(TEST, { currentlyIrritated: 'yes' }));
     expect(daysWith(p.days, 'retinol')).toEqual([]);
     expect(p.excluded.find((e) => e.productId === 'retinol')?.reasons.map((r) => r.code)).toContain('cannot_schedule');

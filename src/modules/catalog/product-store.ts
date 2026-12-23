@@ -345,10 +345,11 @@ export async function saveProduct(
 /* -------------------------------------------------------------------------- */
 
 /**
- * The launch range: the six products the shop opens with. Created as drafts
- * with a placeholder line and a placeholder size and price (borrowed from the
- * closest sample) so they can be shown as a preview before the real details
- * are entered. Every placeholder is overwritten in the product editor.
+ * The launch range: at least one product for every concern the routine finder
+ * asks about. Created as drafts with a placeholder line and a placeholder size
+ * and price (borrowed from the closest sample) so they can be shown as a
+ * preview before the real details are entered. Every placeholder is
+ * overwritten in the product editor.
  */
 export const LAUNCH_DRAFTS: {
   id: string;
@@ -357,6 +358,8 @@ export const LAUNCH_DRAFTS: {
   routineSlot: string;
   size: string;
   pricePaise: number;
+  /** Shop concern tags. The routine finder ranks by these, so every concern it asks about needs a product. */
+  concerns: string[];
 }[] = [
   {
     id: 'avyora-face-wash',
@@ -365,6 +368,7 @@ export const LAUNCH_DRAFTS: {
     routineSlot: 'gelCleanser',
     size: '150ml',
     pricePaise: 34900,
+    concerns: ['face-wash', 'acne', 'oil-control'],
   },
   {
     id: 'avyora-cleanser',
@@ -373,6 +377,7 @@ export const LAUNCH_DRAFTS: {
     routineSlot: 'cleansingBalm',
     size: '100ml',
     pricePaise: 79900,
+    concerns: ['face-wash', 'dryness'],
   },
   {
     id: 'avyora-moisturiser',
@@ -381,6 +386,7 @@ export const LAUNCH_DRAFTS: {
     routineSlot: 'moisturizerLight',
     size: '50ml',
     pricePaise: 54900,
+    concerns: ['oil-control'],
   },
   {
     id: 'avyora-mineral-sunscreen',
@@ -389,6 +395,7 @@ export const LAUNCH_DRAFTS: {
     routineSlot: 'sunscreen',
     size: '50ml',
     pricePaise: 64900,
+    concerns: ['protect'],
   },
   {
     id: 'avyora-vitamin-c-serum',
@@ -397,6 +404,7 @@ export const LAUNCH_DRAFTS: {
     routineSlot: 'vitaminC',
     size: '30ml',
     pricePaise: 49900,
+    concerns: ['dark-spots', 'glass-skin'],
   },
   {
     id: 'avyora-retinol',
@@ -405,6 +413,52 @@ export const LAUNCH_DRAFTS: {
     routineSlot: 'retinol',
     size: '30ml',
     pricePaise: 39900,
+    concerns: ['aging', 'texture'],
+  },
+  {
+    id: 'avyora-niacinamide-serum',
+    name: 'Niacinamide Serum',
+    category: 'serum',
+    routineSlot: 'niacinamide',
+    size: '30ml',
+    pricePaise: 44900,
+    concerns: ['oil-control', 'acne', 'dark-spots'],
+  },
+  {
+    id: 'avyora-salicylic-acid-serum',
+    name: 'Salicylic Acid Serum',
+    category: 'exfoliator',
+    routineSlot: 'exfoliantOily',
+    size: '30ml',
+    pricePaise: 44900,
+    concerns: ['acne', 'oil-control', 'texture'],
+  },
+  {
+    id: 'avyora-peptide-serum',
+    name: 'Peptide Serum',
+    category: 'serum',
+    routineSlot: 'peptide',
+    size: '30ml',
+    pricePaise: 119900,
+    concerns: ['aging'],
+  },
+  {
+    id: 'avyora-rich-cream',
+    name: 'Rich Cream',
+    category: 'moisturizer',
+    routineSlot: 'moisturizerRich',
+    size: '50ml',
+    pricePaise: 54900,
+    concerns: ['dryness', 'barrier-repair'],
+  },
+  {
+    id: 'avyora-hydrating-toner',
+    name: 'Hydrating Toner',
+    category: 'toner',
+    routineSlot: 'tonerHydrating',
+    size: '200ml',
+    pricePaise: 39900,
+    concerns: ['dryness'],
   },
 ];
 
@@ -412,19 +466,27 @@ export const LAUNCH_DRAFTS: {
 export const PLACEHOLDER_DESCRIPTION = 'Full details, ingredients and photos are coming soon.';
 
 /**
- * One-time set-up: every other product becomes hidden (kept, editable,
- * switchable back on), and the launch range is created as drafts with a
- * placeholder size and price and no stock. Safe to run twice: drafts that
- * exist are left alone, and so are their sizes and prices.
+ * Creates the launch range as drafts with a placeholder size and price and no
+ * stock. The first run also hides every other product (kept, editable,
+ * switchable back on). Safe to run again when the range grows: it adds only
+ * what is missing, hides nothing the owner has since added, and fills in
+ * concerns only where the owner has chosen none.
  */
 export async function setUpLaunchCatalogue(db: Db, actor: string): Promise<{ hidden: number; created: number }> {
   return db.transaction(async (tx) => {
     const launchIds = LAUNCH_DRAFTS.map((d) => d.id);
-    const hidden = await tx
-      .update(P)
-      .set({ status: 'hidden', published: false, updatedBy: actor, updatedAt: new Date() })
-      .where(and(notInArray(P.id, launchIds), inArray(P.status, ['live', 'draft'])))
-      .returning({ id: P.id });
+    const existing = await tx.select({ id: P.id, concerns: P.concerns }).from(P).where(inArray(P.id, launchIds));
+    const hidden = existing.length
+      ? []
+      : await tx
+          .update(P)
+          .set({ status: 'hidden', published: false, updatedBy: actor, updatedAt: new Date() })
+          .where(and(notInArray(P.id, launchIds), inArray(P.status, ['live', 'draft'])))
+          .returning({ id: P.id });
+    for (const row of existing.filter((e) => !e.concerns?.length)) {
+      const { concerns } = LAUNCH_DRAFTS.find((d) => d.id === row.id)!;
+      await tx.update(P).set({ concerns, updatedBy: actor, updatedAt: new Date() }).where(eq(P.id, row.id));
+    }
     const created = await tx
       .insert(P)
       .values(
@@ -434,6 +496,7 @@ export async function setUpLaunchCatalogue(db: Db, actor: string): Promise<{ hid
           name: d.name,
           category: d.category,
           routineSlot: d.routineSlot,
+          concerns: d.concerns,
           description: PLACEHOLDER_DESCRIPTION,
           status: 'draft',
           published: false,

@@ -225,6 +225,9 @@ function exclusions(product: Product, input: SelectionInput, unknown: string[]):
     if (!t) {
       reasons.push(r('not_classified', 'builtin:treatment', 'Not classified as a treatment.'));
     } else {
+      // Never an extra nobody asked for: with concerns named, a treatment must be for one of them.
+      if (p.priorities.length > 0 && !product.concerns.some((c) => p.priorities.includes(c)))
+        reasons.push(r('not_for_your_concerns', 'builtin:treatment', 'Not for the concerns you chose.'));
       if (p.currentlyIrritated === 'yes' && t.electiveIrritating)
         reasons.push(r('irritated', 'builtin:irritation', 'Left out while your skin is irritated.'));
       if (p.reactivity === 'very_high' && t.electiveIrritating)

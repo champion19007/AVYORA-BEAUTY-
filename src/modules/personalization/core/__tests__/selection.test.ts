@@ -359,6 +359,15 @@ describe('treatments', () => {
     ]);
   });
 
+  it('a ready treatment for something else is not added just because nothing better fits', () => {
+    const forOthers = selectProducts(input({ profile: { priorities: ['aging'] }, knowledge: TEST_KNOWLEDGE }));
+    expect(catalogueIds(forOthers.treatments)).toEqual([]);
+    expect(reasonsFor(forOthers, 'niacinamide-drops')).toEqual(['not_for_your_concerns']);
+    // With no concern named there is nothing to match against.
+    const noConcern = selectProducts(input({ profile: { priorities: [] }, knowledge: TEST_KNOWLEDGE }));
+    expect(catalogueIds(noConcern.treatments)).toEqual(['niacinamide-drops']);
+  });
+
   it('unknown safety answers keep treatments out but not essentials', () => {
     const r = selectProducts(input({ knowledge: TEST_KNOWLEDGE, profile: { pregnancy: 'unknown' } }));
     expect(r.unknownSafetyAnswers).toEqual(['pregnancy']);

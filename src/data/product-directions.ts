@@ -71,6 +71,9 @@ export const TREATMENTS: Readonly<Record<string, { class: TreatmentClass; electi
   'copper-peptide': { class: 'peptide', electiveIrritating: false },
   'avyora-retinol': { class: 'retinoid', electiveIrritating: true },
   'avyora-vitamin-c-serum': { class: 'vitamin_c', electiveIrritating: true },
+  'avyora-niacinamide-serum': { class: 'niacinamide', electiveIrritating: false },
+  'avyora-salicylic-acid-serum': { class: 'exfoliant', electiveIrritating: true },
+  'avyora-peptide-serum': { class: 'peptide', electiveIrritating: false },
 };
 
 export function isTreatment(productId: string): boolean {

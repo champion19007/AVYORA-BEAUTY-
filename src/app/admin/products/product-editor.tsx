@@ -279,7 +279,10 @@ export function ProductEditor({
                 </label>
               ))}
             </div>
-            <span className={hint}>Customers find it under these in the shop&apos;s concern filter.</span>
+            <span className={hint}>
+              Used by the shop&apos;s concern filter, and by the routine finder to match products to what a customer
+              asks for.
+            </span>
           </fieldset>
         </Section>
 
