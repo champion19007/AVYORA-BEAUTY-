@@ -49,17 +49,11 @@ export const SKIN_TYPES = ['oily', 'dry', 'combination', 'normal', 'sensitive'] 
 export const PLACEHOLDER_IMAGE = '/images/products/coming-soon.jpg';
 
 /**
- * Launch products with a computer-generated picture in public/images/products/<id>.jpg.
- * It shows only until the owner uploads a real photo; the admin still says "No photo".
+ * Every launch product has a computer-generated picture in public/images/products/<id>.jpg.
+ * It shows only until the owner adds a real photo; the admin still says "No photo".
  */
-export const GENERATED_PHOTOS: ReadonlySet<string> = new Set([
-  'avyora-niacinamide-serum',
-  'avyora-salicylic-acid-serum',
-  'avyora-peptide-serum',
-  'avyora-rich-cream',
-  'avyora-hydrating-toner',
-]);
-const defaultImage = (id: string) => (GENERATED_PHOTOS.has(id) ? `/images/products/${id}.jpg` : PLACEHOLDER_IMAGE);
+const defaultImage = (id: string) =>
+  LAUNCH_DRAFTS.some((d) => d.id === id) ? `/images/products/${id}.jpg` : PLACEHOLDER_IMAGE;
 
 export type EditableSize = { label: string; pricePaise: number; costPaise: number | null; stock: number | null };
 
